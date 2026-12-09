@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Missy and a Matchy</title>
-<meta name="claude:search" content="Missy and a Matchy is an endless mobile sorting puzzle. Players tap columns to move chunky coloured shapes, stacking a piece only onto the same shape or the same colour, and a column glows green as a set once it holds five of one shape or five of one colour. Levels grow from 2 to 10 columns to finish, adding shapes and colours as they go. A world map to level 100 winds through ten themed lands (meadow, beach, jungle, desert, autumn woods, snowy peaks, crystal caves, volcano, candy land, starry sky) that also restyle the pillars. Players can report bugs and ideas from inside the game. Coins from every 10th level, adverts or the coin shop buy boosts: a one-piece bank, easier stars, more moves under the move limit, or two sets finished automatically. Chunky 3D tokens sit in glass tubes, with glossy candy-style buttons, in the family of ball-sort and water-sort puzzles.">
+<meta name="claude:search" content="Missy and a Matchy is an endless mobile sorting puzzle. Players tap jars to move chunky coloured shapes, stacking a piece only onto the same shape or the same colour, and a jar glows green as a set once it holds five of one shape or five of one colour. Levels grow from 2 to 10 jars to finish, adding shapes and colours as they go. A world map to level 100 winds through ten themed lands (meadow, beach, jungle, desert, autumn woods, snowy peaks, crystal caves, volcano, candy land, starry sky) that also restyle the jars. Players can report bugs and ideas from inside the game. Coins from every 10th level, adverts or the coin shop buy boosts: a one-piece bank, easier stars, more moves under the move limit, or two sets finished automatically. Chunky 3D tokens sit in glass tubes, with glossy candy-style buttons, in the family of ball-sort and water-sort puzzles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -239,8 +239,11 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .frx.arm{color:#fff;background:var(--accent)}
 .frempty{text-align:center;color:var(--muted);font-weight:700;padding:24px 10px;line-height:1.5}
 /* friends on the map */
-.mfr{position:absolute;z-index:1;display:flex;flex-direction:column;gap:3px;transform:translate(-100%,-50%);margin-left:-36px;pointer-events:none}
-.mfr span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 13px Fredoka,Nunito,sans-serif;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.mfr{position:absolute;z-index:3;display:flex;gap:2px;transform:translate(-50%,-100%);margin-top:-44px;pointer-events:none;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
+.mfr b{display:flex;align-items:center;gap:4px;background:#fff;border-radius:99px;padding:2px 8px 2px 2px;font:800 12px Nunito,sans-serif;color:#2A2140;white-space:nowrap;position:relative}
+.mfr b::after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:#fff}
+.mfr.me{margin-left:58px}
+.mfr span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 13px Fredoka,Nunito,sans-serif;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 /* changelog */
 .verbtn{margin:2px auto 0;background:none;border:0;color:var(--ink2,inherit);opacity:.7;font:800 13px Nunito,sans-serif;padding:8px 14px;border-radius:99px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 @media (hover:hover){.verbtn:hover{opacity:1;background:rgba(127,127,127,.14)}}
@@ -316,6 +319,14 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 .bal span{display:flex;align-items:center;gap:6px}
 .bal .cn{width:26px;height:26px}
 .blist{display:grid;gap:10px;margin-top:16px;text-align:left}
+#bList{grid-template-columns:repeat(2,minmax(0,1fr));text-align:center}
+.bcard{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--bg);border-radius:18px;padding:12px 8px 10px;box-shadow:inset 0 2px 4px rgba(0,0,0,.08);transition:opacity .2s,filter .2s}
+.bcard .bi{--c:#A05EE0;--e:#62309E;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;border:2px solid var(--e);background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 3px 0 var(--e)}
+.bcard .bi svg{filter:drop-shadow(0 2px 0 var(--e))}
+.bcard b{font:600 17px/1.1 Fredoka,Nunito,sans-serif}
+.bcard small{flex:1;color:var(--muted);font-size:12px;font-weight:700;line-height:1.3}
+.bcard .price{width:100%;justify-content:center}
+.bcard.used{opacity:.45;filter:grayscale(1)}
 .brow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg);border-radius:18px;padding:10px 10px 10px 10px;box-shadow:inset 0 2px 4px rgba(0,0,0,.08)}
 .brow .bi{--c:#A05EE0;--e:#62309E;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;border:2px solid var(--e);background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 3px 0 var(--e)}
 .brow .bi svg{filter:drop-shadow(0 2px 0 var(--e))}
@@ -397,12 +408,12 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>How to play</h2></div>
  <div class="scroll-y">
   <button class="ghost tutbtn" id="howTut" style="width:100%;margin:4px 0 14px">Play the tutorial</button>
-  <div class="card"><canvas data-mini="0"></canvas><div><h3>Same shape</h3><p>Tap a column to lift its top piece, then tap where it goes. It can land on the same shape, whatever the colour.</p></div></div>
+  <div class="card"><canvas data-mini="0"></canvas><div><h3>Same shape</h3><p>Tap a jar to lift its top piece, then tap where it goes. It can land on the same shape, whatever the colour.</p></div></div>
   <div class="card"><canvas data-mini="1"></canvas><div><h3>Or same colour</h3><p>It can also land on the same colour, whatever the shape.</p></div></div>
-  <div class="card"><canvas data-mini="2"></canvas><div><h3>No match, no move</h3><p>Empty columns take anything. Otherwise the two pieces must share a shape or a colour.</p></div></div>
+  <div class="card"><canvas data-mini="2"></canvas><div><h3>No match, no move</h3><p>Empty jars take anything. Otherwise the two pieces must share a shape or a colour.</p></div></div>
   <div class="card"><canvas data-mini="3"></canvas><div><h3>Five makes a set</h3><p>Five of one shape, or five of one colour, glows green. Sets never lock, so you can still take pieces back out.</p></div></div>
   <div class="card"><canvas data-mini="4"></canvas><div><h3>The bank</h3><p>A boost: one spare spot under the board that takes any single piece. Tap the bank to park a lifted piece, and tap it again to pick it back up.</p></div></div>
-  <div class="card"><canvas data-mini="5"></canvas><div><h3>Tall columns</h3><p>Some levels have a column that holds 6 or 7. It only counts as a set when every spot is filled, so you need the extras. The purple tag shows how full it is.</p></div></div>
+  <div class="card"><canvas data-mini="5"></canvas><div><h3>Tall jars</h3><p>Some levels have a jar that holds 6 or 7. It only counts as a set when every spot is filled, so you need the extras. The purple tag shows how full it is.</p></div></div>
   <div class="card"><canvas data-mini="6"></canvas><div><h3>Black duds</h3><p>Duds have no shape and no colour. A dud can be dropped on anything, but nothing except another dud stacks on top of one, and they never count toward a set. Park them where they won't block you.</p></div></div>
   <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets glowing at the same time, with every coloured piece in a set. Levels add shapes and colours as you climb, with the odd breather and the odd tough one along the way. The star targets under your move count show how many moves earn SUPER!, three stars and two. Each level also has a move limit, from 1.5 to 2.5 times the fewest moves depending on how hard it is. Undo is free and gives the move back.</p></div></div>
   <div class="card wide"><div><h3>Coins and boosts</h3><p>Stuck? Tap Boosts to spend coins on a bank that holds one piece, easier stars, breathing room (easier stars and many more moves), or two sets finished for you. Boosts never cost you a star. Earn coins by clearing every 10th level, by watching an advert, or in the coin shop.</p></div></div>
@@ -426,7 +437,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <div class="scroll-y">
   <div class="set"><div><b>Sound</b><small>Pops, chimes and fanfares</small></div><button class="sw" role="switch" data-k="sound" aria-label="Sound"></button></div>
   <div class="set"><div><b>Vibration</b><small>A little buzz on each move</small></div><button class="sw" role="switch" data-k="vib" aria-label="Vibration"></button></div>
-  <div class="set"><div><b>Show where it fits</b><small>Outline the columns a lifted piece can go to</small></div><button class="sw" role="switch" data-k="hints" aria-label="Show where it fits"></button></div>
+  <div class="set"><div><b>Show where it fits</b><small>Outline the jars a lifted piece can go to</small></div><button class="sw" role="switch" data-k="hints" aria-label="Show where it fits"></button></div>
   <button class="danger" id="resetBtn">Reset progress</button>
   <p class="note">Levels never run out. Every level is built from its number, so level 40 is the same puzzle for everyone.</p>
  </div>
@@ -570,12 +581,18 @@ function cfg(L){
  // shapes). Those levels fade their spare pillars: pieces still stack there, but sets never count
  let pick=0;
  if(L>=25&&mood!=='rest'&&hsh(L,11)<.4)pick=N>=7&&hsh(L,12)<.45?2:1;
+ // after 25, about a third of levels swap one spare jar for a wildcard jar (anything, any order)
+ const wild=L>25&&hsh(L,13)<.35?1:0;
+ // after 30, most levels have a no-go jar or two: each refuses one shape or one colour
+ const ban=L>30&&hsh(L,14)<.75?(N>=8&&hsh(L,15)<.5?2:1):0;
+ // after 40, some levels have no-touch pieces: each can never sit right next to one shape
+ const tab=L>40&&mood!=='rest'&&hsh(L,16)<.4?(N>=7?3:2):0;
  // duds need somewhere to be parked, so a level with them gets one more spare column
  const E2=E+(duds?1:0);
  const f=Math.min(.62,.4+L*.012)*(mood==='rest'?.72:mood==='spike'?1.12:1)*(.92+hsh(L,2)*.16);
  // move limit: 1.5x par on the easiest levels up to 2.5x on the hardest, where it takes more feeling out
- const hard=Math.max(0,Math.min(1,(B-2)/8*.7+(mood==='spike'?.2:mood==='rest'?-.15:0)+(long?.1:0)+(duds?.1:0)+(pick?.1:0)+A*.2));
- return{B,N,S,K,E:E2,A,mood,mys,long,lcap,duds,pick,slack:Math.round((1.5+hard)*100)/100,mess:Math.round((CAP*N+long*(lcap-CAP))*f)};
+ const hard=Math.max(0,Math.min(1,(B-2)/8*.7+(mood==='spike'?.2:mood==='rest'?-.15:0)+(long?.1:0)+(duds?.1:0)+(pick?.1:0)+(ban?.05:0)+(tab?.06:0)-(wild?.05:0)+A*.2));
+ return{B,N,S,K,E:E2,A,mood,mys,long,lcap,duds,pick,wild,ban,tab,slack:Math.round((1.5+hard)*100)/100,mess:Math.round((CAP*N+long*(lcap-CAP))*f)};
 }
 function tier(L){const n=cfg(L).B;return n<=2?'Warm-up':n<=4?'Easy':n<=6?'Tricky':n<=8?'Hard':L<45?'Expert':'Master'}
 const dud=p=>p.s<0;
@@ -586,8 +603,15 @@ const fits=(p,q)=>dud(p)||match(p,q);
 // Pillar rules, parallel to the columns: null is a normal pillar; {t:'c',v:[..]} takes only those
 // three colours and {t:'s',v:[..]} only those three shapes (never a dud); {t:'x'} is a faded pillar
 // where pieces stack the usual way but a set never counts.
-const accepts=(rule,p)=>!rule||rule.t==='x'||(!dud(p)&&(rule.t==='c'?rule.v.includes(p.c):rule.v.includes(p.s)));
+// {t:'w'} is a wildcard jar: it takes any piece in any order. {t:'n',a:'s'|'c',v} is a no-go jar
+// that refuses one shape (or one colour).
+const accepts=(rule,p)=>!rule||rule.t==='x'||rule.t==='w'||(rule.t==='n'?(rule.a==='c'?p.c!==rule.v:p.s!==rule.v):!dud(p)&&(rule.t==='c'?rule.v.includes(p.c):rule.v.includes(p.s)));
 const faded=rule=>!!rule&&rule.t==='x';
+const wildJar=rule=>!!rule&&rule.t==='w';
+// can p sit on q in a jar with this rule? A wildcard jar doesn't care
+// a no-touch piece (p.nt = a shape) can never sit right next to a piece of that shape, either way
+const taboo=(p,q)=>!!p&&!!q&&(p.nt>=0&&p.nt===q.s||q.nt>=0&&q.nt===p.s);
+const stacks=(rule,p,q)=>!q||!taboo(p,q)&&(wildJar(rule)||fits(p,q));
 function complete(col,cap=CAP,rule){if(faded(rule)||col.length!==cap||dud(col[0]))return null;const s=col.every(p=>p.s===col[0].s),c=col.every(p=>p.c===col[0].c);return s||c?{s,c}:null}
 // the level is won when N sets are made and every coloured piece is in one; duds may sit anywhere else
 // (a faded pillar must end with nothing but duds in it)
@@ -602,7 +626,7 @@ const mess=cols=>cols.reduce((t,c)=>t+c.length-run(c),0);
 // play a forward move list under the game rules; moves used to win, or -1
 function replay(cols0,caps,mv,N,rules=[]){const cols=cols0.map(c=>c.slice());
  for(let i=0;i<mv.length;i++){if(cleared(cols,caps,N,null,rules))return i;const[a,b]=mv[i],A=cols[a],B=cols[b];
-  if(!A.length||B.length>=caps[b]||!accepts(rules[b],A[A.length-1])||(B.length&&!fits(A[A.length-1],B[B.length-1])))return -1;B.push(A.pop())}
+  if(!A.length||B.length>=caps[b]||!accepts(rules[b],A[A.length-1])||!stacks(rules[b],A[A.length-1],B[B.length-1]))return -1;B.push(A.pop())}
  return cleared(cols,caps,N,null,rules)?mv.length:-1}
 // squeeze a known solution: a piece that moves twice can often go straight to its second spot
 function shorten(cols,caps,mv,N,rules=[]){
@@ -622,9 +646,9 @@ function shorten(cols,caps,mv,N,rules=[]){
 // shortest answer for a much faster one; opt.bank0 is a piece already sitting in the bank.
 function solve(cols0,caps,N,limit,useBank=false,opt={}){
  const W=opt.w||1,R=opt.rules||[];
- const S=x=>x<0?-1:x>>3,C=x=>x<0?-1:x&7,m=(a,b)=>a<0||S(a)===S(b)||C(a)===C(b);
- const acc=(i,x)=>{const r=R[i];return!r||r.t==='x'||(x>=0&&(r.t==='c'?r.v.includes(C(x)):r.v.includes(S(x))))};
- const RC=caps.map((_,i)=>R[i]?R[i].t+(R[i].v||[]).join(''):'');
+ const S=x=>x<0?-1:(x&127)>>3,C=x=>x<0?-1:x&7,m=(a,b)=>a<0||S(a)===S(b)||C(a)===C(b),T=x=>x<0?-1:(x>>7)-1,tb=(a,b)=>a>=0&&b>=0&&(T(a)===S(b)||T(b)===S(a));
+ const acc=(i,x)=>{const r=R[i];return!r||r.t==='x'||r.t==='w'||(r.t==='n'?(r.a==='c'?C(x)!==r.v:S(x)!==r.v):x>=0&&(r.t==='c'?r.v.includes(C(x)):r.v.includes(S(x))))};
+ const RC=caps.map((_,i)=>R[i]?R[i].t+(R[i].a||'')+[].concat(R[i].v??[]).join(''):'');
  const brk=col=>{if(!col.length)return 0;const s=S(col[0]),c=C(col[0]);let a=true,b=true;
   for(let i=1;i<col.length;i++){a=a&&S(col[i])===s;b=b&&C(col[i])===c;if(!a&&!b)return i}return col.length};
  const h=(cols,bank)=>cols.reduce((t,c)=>t+c.length-brk(c),bank>=0?1:0);
@@ -636,7 +660,7 @@ function solve(cols0,caps,N,limit,useBank=false,opt={}){
    if(l<heap.length&&heap[l].f<f){s=l;f=heap[l].f}if(r<heap.length&&heap[r].f<f)s=r;if(s===i)break;heap[i]=heap[s];i=s}heap[i]=last}return top};
  // a dud parked in the bank is fine at the end, so only a coloured piece there counts toward h
  const hb=(cols,bank)=>h(cols,-1)+(bank>=0?1:0);
- const enc=p=>dud(p)?-1:p.s*8+p.c,start=cols0.map(c=>c.map(enc)),b0=opt.bank0?enc(opt.bank0):-9,seen=new Map([[key(start,b0),0]]);
+ const enc=p=>dud(p)?-1:p.s*8+p.c+(p.nt>=0?(p.nt+1)*128:0),start=cols0.map(c=>c.map(enc)),b0=opt.bank0?enc(opt.bank0):-9,seen=new Map([[key(start,b0),0]]);
  push({cols:start,bank:b0,g:0,f:hb(start,b0)*W});
  for(let exp=0;heap.length&&exp<limit;exp++){
   const n=pop();if(seen.get(key(n.cols,n.bank))<n.g)continue;
@@ -645,7 +669,7 @@ function solve(cols0,caps,N,limit,useBank=false,opt={}){
   for(let a=lo;a<n.cols.length;a++){
    const A=a<0?(n.bank!==-9?[n.bank]:[]):n.cols[a];if(!A.length||(a>=0&&done(A,a)))continue;const p=A[A.length-1];
    for(let b=lo;b<n.cols.length;b++){if(a===b)continue;
-    if(b<0){if(n.bank!==-9)continue}else{const B=n.cols[b];if(B.length>=caps[b]||!acc(b,p)||(B.length&&!m(p,B[B.length-1]))||(!B.length&&A.length===1&&a>=0&&caps[a]===caps[b]&&RC[a]===RC[b]))continue}
+    if(b<0){if(n.bank!==-9)continue}else{const B=n.cols[b];if(B.length>=caps[b]||!acc(b,p)||(B.length&&(tb(p,B[B.length-1])||R[b]?.t!=='w'&&!m(p,B[B.length-1])))||(!B.length&&A.length===1&&a>=0&&caps[a]===caps[b]&&RC[a]===RC[b]))continue}
     const cols=n.cols.slice();let bank=n.bank;
     if(a<0)bank=-9;else cols[a]=A.slice(0,-1);
     if(b<0)bank=p;else cols[b]=[...n.cols[b],p];
@@ -684,26 +708,36 @@ function generate(L){
    for(let j=0;j<cap;j++)col.push('s'in g?{s:g.s,c:fill(freeC,k.K,cnt.c),id:id++}:{s:fill(freeS,k.S,cnt.s),c:g.c,id:id++});
    cols.push(col);
   });
+  // no-touch pieces: each one shuns a shape that isn't in its own set, so every set can still be built
+  if(k.tab){const all=shuffle(r,cols.flatMap((c,i)=>c.map(p=>[p,i])));let n=0;
+   for(const[p,i]of all){if(n>=k.tab)break;const has=new Set(cols[i].map(q=>q.s)),opts=[...Array(k.S).keys()].filter(v=>!has.has(v));
+    if(opts.length){p.nt=opts[Math.floor(r()*opts.length)];n++}}}
   const sets=cols.map(c=>c.map(p=>p.id));// the level's own answer, for the auto-finish boost
   // early on, no decoys: no non-goal shape or colour with enough pieces to fake a set
   if(L<=8){const cs={},cc={};cols.flat().forEach(p=>{cs[p.s]=(cs[p.s]||0)+1;cc[p.c]=(cc[p.c]||0)+1});
    if(Object.keys(cs).some(v=>!gS.has(+v)&&cs[v]>=CAP)||Object.keys(cc).some(v=>!gC.has(+v)&&cc[v]>=CAP))continue}
   // spare columns; the duds start piled in the first one, where a solver would leave them
-  for(let i=0;i<k.E;i++){cols.push(i?[]:Array.from({length:k.duds},()=>({s:-1,c:-1,id:id++})));caps.push(CAP);rules.push(k.pick?{t:'x'}:null)}
+  // the last spare jar may be the wildcard
+  for(let i=0;i<k.E;i++){cols.push(i?[]:Array.from({length:k.duds},()=>({s:-1,c:-1,id:id++})));caps.push(CAP);rules.push(k.wild&&i===k.E-1?{t:'w'}:null)}
+  // no-go jars: a plain jar refuses a shape or colour that isn't in its own finished set
+  {const plain=shuffle(r,rules.map((x,i)=>x?-1:i).filter(i=>i>=0));
+   for(const i of plain.slice(0,k.ban)){const has={s:new Set(cols[i].map(p=>p.s)),c:new Set(cols[i].map(p=>p.c))};
+    for(const a of shuffle(r,['s','c'])){const opts=[...Array(a==='s'?k.S:k.K).keys()].filter(v=>!has[a].has(v));if(opts.length){rules[i]={t:'n',a,v:opts[Math.floor(r()*opts.length)]};break}}}}
   const C=cols.length,path=[];let lx=-1,ly=-1,best=null;
   const fair=()=>cols.every(c=>run(c)<4);// no column starts one piece from a set
   const anyDone=()=>cols.some((c,i)=>complete(c,caps[i],rules[i]));
-  const movable=()=>cols.filter(c=>c.length&&(c.length===1||fits(c[c.length-1],c[c.length-2]))).length;
+  const movable=()=>cols.filter((c,i)=>c.length&&stacks(rules[i],c[c.length-1],c[c.length-2])).length;
   while(path.length<400&&!(fair()&&mess(cols)>=k.mess)){
    const opts=[],h0=mess(cols);
-   for(let x=0;x<C;x++){const cx=cols[x];if(!cx.length)continue;const p=cx[cx.length-1],q=cx[cx.length-2];if(q&&!fits(p,q))continue;
+   for(let x=0;x<C;x++){const cx=cols[x];if(!cx.length)continue;const p=cx[cx.length-1],q=cx[cx.length-2];if(!stacks(rules[x],p,q))continue;
     const rx=run(cx),dig=rx>=4?8:rx===3&&cx.length===3?3:1;
     // forward, p drops back into x, so x has to accept it; and nothing starts where it isn't allowed
     if(!accepts(rules[x],p))continue;
     for(let y=0;y<C;y++){const B=cols[y];if(x===y||B.length>=caps[y]||(x===ly&&y===lx)||!accepts(rules[y],p))continue;
      if(B.length===caps[y]-1&&complete([...B,p],caps[y],rules[y]))continue;
+     if(B.length&&taboo(p,B[B.length-1]))continue;// never start a no-touch piece beside its shape
      B.push(cx.pop());const d=mess(cols)-h0,mob=movable();cx.push(B.pop());
-     const frz=B.length>0&&!fits(p,B[B.length-1]);// p would sit on a mismatch: stuck there for the rest of the walk
+     const frz=B.length>0&&!stacks(rules[y],p,B[B.length-1]);// p would sit on a mismatch: stuck there for the rest of the walk
      const bury=frz&&run(B)>=3&&run(B)===B.length?.04:1;
      opts.push([x,y,(d>0?3:d===0?1:.12)*dig*bury*(frz?(mob>=3?.7:.03):1)])}}
    if(!opts.length)break;
@@ -743,7 +777,7 @@ function pickSets(cols,caps,bank,sets,n,ok,rules=[]){
 function without(cols,mv,gone){const c=cols.map(x=>x.map(p=>p.id)),out=[];
  for(const[a,b]of mv){const id=c[a].pop();c[b].push(id);if(!gone.has(id))out.push([a,b])}return out}
 /*END*/
-if(typeof document==='undefined'){globalThis.__SS={accepts,faded,cfg,generate,complete,cleared,match,CAP,run,mess,replay,solve,pickSets,without};}
+if(typeof document==='undefined'){globalThis.__SS={accepts,faded,stacks,wildJar,taboo,cfg,generate,complete,cleared,match,CAP,run,mess,replay,solve,pickSets,without};}
 else{
 const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -798,57 +832,65 @@ function sprite(s,c,size){
  P();g.lineWidth=lw;g.strokeStyle=s<0?'rgba(214,206,232,.85)':shade(col,-.5);g.stroke();// a dud gets a pale rim so it reads on dark tubes
  spr.set(key,cv);return cv;
 }
-function drawPiece(g,p,x,y,size){const cv=sprite(p.s,p.c,size),w=cv.width/DPR;g.drawImage(cv,x-w/2,y-w/2,w,w)}
+function drawPiece(g,p,x,y,size){const cv=sprite(p.s,p.c,size),w=cv.width/DPR;g.drawImage(cv,x-w/2,y-w/2,w,w);if(p.nt>=0)noTouch(g,p.nt,x,y,size)}
+// a no-touch piece wears the shape it shuns, crossed out in red
+function noTouch(g,v,x,y,size){const r=size*.27;
+ g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle='rgba(30,22,40,.82)';g.fill();g.lineWidth=Math.max(1.5,size*.05);g.strokeStyle='#fff';g.stroke();
+ g.save();g.translate(x,y);shapePath(g,SH[v],r*.58);g.fillStyle='#fff';g.fill();g.restore();
+ g.beginPath();g.moveTo(x-r*.66,y-r*.66);g.lineTo(x+r*.66,y+r*.66);g.lineWidth=Math.max(2.5,size*.085);g.lineCap='round';g.strokeStyle='#FF3B4E';g.stroke();g.lineCap='butt'}
 function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
 function pal(){const b=palBase(),T=cur==='game'&&G&&!G.tut?terrainOf(G.L):null;return T?{...b,...T.pillar}:b}
 function palBase(){return isDark()
  ?{t0:'#3A3153',t1:'#2A2340',edge:'#4D4368',lip:'#453B61',shadow:'rgba(0,0,0,.4)',hint:'#FF7A6E',ok:'#3DDC84',okD:'#1E9E5A',glow:'rgba(61,220,132,.75)',d0:'#24402F',d1:'#1B3125',ink:'#FFF1E2',tag:'#8E5BD6',tagD:'#5B3399',bank:'#2E2744',bankD:'#1B1628',well:'#211B31',g0:'#221B33',g1:'#433A5E',g2:'#2C2541',g3:'#1A1528',hi:'rgba(255,255,255,.2)',rim:'#5A4E7C',rimD:'#2E2645',muted:'#B6AACB',o0:'#0B0812',o1:'#241C36',winE:'#120D1C',sill:'rgba(160,140,210,.35)',hov:'#9C8AD8'}
  :{t0:'#FFFFFF',t1:'#F6E9D9',edge:'#E6D2BB',lip:'#FFFFFF',shadow:'rgba(110,60,20,.15)',hint:'#FF5A4E',ok:'#22B86A',okD:'#178A4E',glow:'rgba(34,184,106,.6)',d0:'#F0FBF4',d1:'#D3F2DF',ink:'#2A2140',tag:'#A05EE0',tagD:'#62309E',bank:'#FBEEDD',bankD:'#DDC4A4',well:'#EBD8C0',g0:'#E6D3BC',g1:'#FFFFFF',g2:'#FAF0E3',g3:'#D8C1A5',hi:'rgba(255,255,255,.75)',rim:'#FFFFFF',rimD:'#D9C2A5',muted:'#76698C',o0:'#4E3B2E',o1:'#8F7660',winE:'#B39878',sill:'rgba(255,255,255,.9)',hov:'#C9905E'}}
 function rr(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-// A stone pillar with a little window at every slot. tube() paints the pillar and the dark
-// recesses behind the pieces; glass() goes over them: window lips, base, capital and outline.
-// Every caller sizes a column the same way (width 1.22 piece, pitch 1.04 piece), so the
-// windows can be found from the pillar's own size.
-const PIN=.8;// a piece shows a little smaller than its slot, so it sits inside its window
-function windows(top,w,h){const ps=w/1.22,gap=ps*1.04,cap=Math.round((h-ps*.32)/gap),ow=ps*.9,oh=ps*.86,out=[];
- for(let j=0;j<cap;j++)out.push({x:-ow/2,y:top+h-ps*.16-gap*(j+.5)-oh/2,w:ow,h:oh,r:ow*.24});return{ps,out}}
+// A glass jar: tube() paints the shadow and the tinted back of the glass, the pieces go in, then
+// glass() adds the front: shine, outline, the thick glass bottom and a screw-top lid. The lid and
+// tint take the land's colours. Every caller sizes a jar the same way (width 1.22 piece, pitch
+// 1.04 piece), so a jar's slots can be found from its own size.
+const PIN=.8;// a piece shows a little smaller than its slot
+function jarPath(g,x,top,w,h){const hw=w/2,nw=w*.41,sh=w*.3,br=w*.3;
+ g.beginPath();g.moveTo(x-nw,top);
+ g.bezierCurveTo(x-nw,top+sh*.45,x-hw,top+sh*.35,x-hw,top+sh);
+ g.lineTo(x-hw,top+h-br);g.quadraticCurveTo(x-hw,top+h,x-hw+br,top+h);
+ g.lineTo(x+hw-br,top+h);g.quadraticCurveTo(x+hw,top+h,x+hw,top+h-br);
+ g.lineTo(x+hw,top+sh);g.bezierCurveTo(x+hw,top+sh*.35,x+nw,top+sh*.45,x+nw,top);g.closePath()}
 function tube(g,P,x,top,w,h,o){
- const{out}=windows(top,w,h);
- g.fillStyle=P.shadow;g.beginPath();g.ellipse(x,top+h+w*.14,w*.82,w*.15,0,0,Math.PI*2);g.fill();
+ g.fillStyle=P.shadow;g.beginPath();g.ellipse(x,top+h+w*.06,w*.62,w*.13,0,0,Math.PI*2);g.fill();
  const gr=g.createLinearGradient(x-w/2,0,x+w/2,0);
- if(o.done){gr.addColorStop(0,P.d1);gr.addColorStop(.3,P.d0);gr.addColorStop(1,P.d1)}
- else{gr.addColorStop(0,P.g0);gr.addColorStop(.3,P.g1);gr.addColorStop(.66,P.g2);gr.addColorStop(1,P.g3)}
- rr(g,x-w/2,top,w,h,w*.08);g.fillStyle=gr;
- if(o.done){g.save();g.shadowColor=P.glow;g.shadowBlur=w*(.35+.25*(o.pulse||0));g.fill();g.restore()}
- g.fill();
- // two shallow flutes down the face, broken by the windows
- g.save();rr(g,x-w/2,top,w,h,w*.08);g.clip();g.fillStyle='rgba(0,0,0,.05)';g.fillRect(x-w*.47,top,w*.05,h);g.fillRect(x+w*.42,top,w*.05,h);g.restore();
- for(const s of out){const hg=g.createLinearGradient(0,s.y,0,s.y+s.h);hg.addColorStop(0,P.o0);hg.addColorStop(1,P.o1);
-  rr(g,x+s.x,s.y,s.w,s.h,s.r);g.fillStyle=hg;g.fill()}
+ if(o.done){gr.addColorStop(0,P.d1);gr.addColorStop(.35,P.d0);gr.addColorStop(1,P.d1)}
+ else{gr.addColorStop(0,P.o1);gr.addColorStop(.35,P.g1);gr.addColorStop(.7,P.g2);gr.addColorStop(1,P.o1)}
+ jarPath(g,x,top,w,h);
+ if(o.done){g.save();g.shadowColor=P.glow;g.shadowBlur=w*(.35+.25*(o.pulse||0));g.fillStyle=P.ok;g.globalAlpha=.5;g.fill();g.restore()}
+ g.save();g.globalAlpha=o.done?.9:.42;g.fillStyle=gr;g.fill();g.restore();
+ // the inside back wall, a little darker so the pieces stand out
+ g.save();jarPath(g,x,top,w,h);g.clip();const bg=g.createLinearGradient(0,top,0,top+h);bg.addColorStop(0,'rgba(0,0,0,.16)');bg.addColorStop(1,'rgba(0,0,0,.04)');
+ g.fillStyle=bg;g.fillRect(x-w*.36,top,w*.72,h);g.restore();
 }
 function glass(g,P,x,top,w,h,o){
- const{ps,out}=windows(top,w,h),lw=Math.max(1.2,ps*.045);
- for(const s of out){const wx=x+s.x;
-  // the pillar's wall casts a shadow onto the piece from the top of the window
-  g.save();rr(g,wx,s.y,s.w,s.h,s.r);g.clip();
-  const sg=g.createLinearGradient(0,s.y,0,s.y+s.h*.32);sg.addColorStop(0,'rgba(0,0,0,.5)');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.fillRect(wx,s.y,s.w,s.h*.32);
-  const lg=g.createLinearGradient(wx,0,wx+s.w*.22,0);lg.addColorStop(0,'rgba(0,0,0,.28)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(wx,s.y,s.w*.22,s.h);
-  g.restore();
-  rr(g,wx,s.y,s.w,s.h,s.r);g.lineWidth=lw;g.strokeStyle=o.done?P.okD:P.winE;g.stroke();
-  // a lit sill under each window
-  g.beginPath();g.moveTo(wx+s.r,s.y+s.h+lw*1.1);g.lineTo(wx+s.w-s.r,s.y+s.h+lw*1.1);g.lineWidth=lw;g.strokeStyle=P.sill;g.lineCap='round';g.stroke();g.lineCap='butt';
- }
- rr(g,x-w/2,top,w,h,w*.08);
+ const ps=w/1.22;
+ // shine: a long streak down the left, a short one on the right, and a curve in the thick bottom
+ g.save();jarPath(g,x,top,w,h);g.clip();
+ const sl=g.createLinearGradient(x-w*.42,0,x-w*.3,0);sl.addColorStop(0,'rgba(255,255,255,0)');sl.addColorStop(.5,'rgba(255,255,255,.55)');sl.addColorStop(1,'rgba(255,255,255,0)');
+ rr(g,x-w*.42,top+w*.36,w*.12,h-w*.72,w*.06);g.fillStyle=sl;g.fill();
+ rr(g,x+w*.3,top+w*.4,w*.05,Math.min(h*.22,w*.9),w*.025);g.fillStyle='rgba(255,255,255,.4)';g.fill();
+ g.beginPath();g.ellipse(x,top+h-w*.03,w*.42,w*.1,0,Math.PI*1.05,Math.PI*1.95);g.lineWidth=Math.max(2,w*.05);g.strokeStyle='rgba(255,255,255,.35)';g.stroke();
+ g.restore();
+ // the outline
+ jarPath(g,x,top,w,h);
  if(o.hint){g.setLineDash([5,4]);g.lineWidth=2.5;g.strokeStyle=P.hint}
- else{g.lineWidth=o.done?3:o.sel||o.hov?2.6:2;g.strokeStyle=o.done?P.ok:o.sel?P.hint:o.hov?P.hov:P.edge}
+ else{g.lineWidth=o.done?3:o.sel||o.hov?2.8:2.2;g.strokeStyle=o.done?P.ok:o.sel?P.hint:o.hov?P.hov:P.edge}
  g.stroke();g.setLineDash([]);
- // base and capital: wider slabs with a front face and a darker underside
- const slab=(y,sw,sh)=>{const d=sh*.32;
-  rr(g,x-sw/2,y+d,sw,sh,sh*.3);g.fillStyle=o.done?P.okD:P.rimD;g.fill();
-  const sg=g.createLinearGradient(0,y,0,y+sh);sg.addColorStop(0,o.done?shade(P.ok,.35):P.rim);sg.addColorStop(1,o.done?P.ok:P.lip);
-  rr(g,x-sw/2,y,sw,sh,sh*.3);g.fillStyle=sg;g.fill();g.lineWidth=1.5;g.strokeStyle=o.done?P.okD:P.edge;g.stroke()};
- slab(top+h-w*.1,w*1.16,w*.2);
- slab(top-w*.14,w*1.2,w*.2);
+ // the neck ring
+ g.beginPath();g.moveTo(x-w*.41,top+w*.04);g.lineTo(x+w*.41,top+w*.04);g.lineWidth=Math.max(1.5,ps*.05);g.strokeStyle=o.done?P.okD:P.edge;g.globalAlpha=.6;g.stroke();g.globalAlpha=1;
+ // the screw-top lid, with grip ridges
+ const lw=w*.96,lh=w*.24,ly=top-lh*.82,d=lh*.22,top0=o.done?shade(P.ok,.35):P.rim,bot0=o.done?P.ok:P.lip;
+ rr(g,x-lw/2,ly+d,lw,lh,lh*.32);g.fillStyle=o.done?P.okD:P.rimD;g.fill();
+ const lg=g.createLinearGradient(0,ly,0,ly+lh);lg.addColorStop(0,top0);lg.addColorStop(1,bot0);
+ rr(g,x-lw/2,ly,lw,lh,lh*.32);g.fillStyle=lg;g.fill();g.lineWidth=1.5;g.strokeStyle=o.done?P.okD:P.edge;g.stroke();
+ g.save();rr(g,x-lw/2,ly,lw,lh,lh*.32);g.clip();g.strokeStyle='rgba(0,0,0,.14)';g.lineWidth=Math.max(1,w*.025);g.beginPath();
+ for(let k=1;k<9;k++){const kx=x-lw/2+lw*k/9;g.moveTo(kx,ly+lh*.28);g.lineTo(kx,ly+lh)}g.stroke();
+ g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x-lw/2,ly+lh*.06,lw,lh*.14);g.restore();
 }
 function dish(g,P,x,y,w,h,o){
  const d=Math.max(4,h*.1);
@@ -876,6 +918,19 @@ function pickSign(g,P,x,y,ps,R){
   if(R.t==='c'){g.beginPath();g.arc(0,0,d*.38,0,Math.PI*2);g.fillStyle=CO[v][1];g.fill();g.lineWidth=1.5;g.strokeStyle='rgba(255,255,255,.8)';g.stroke()}
   else{shapePath(g,SH[v],d*.42);g.fillStyle='#fff';g.fill()}
   g.restore()});
+}
+// the wildcard jar's sign: a rainbow pill that says ANY
+function wildSign(g,x,y,ps,t){
+ const h=ps*.46,w=ps*1.15,hue=RM?0:t/18,gr=g.createLinearGradient(x-w/2,y,x+w/2,y);for(let k=0;k<=4;k++)gr.addColorStop(k/4,`hsl(${(hue+k*80)%360} 90% 58%)`);
+ rr(g,x-w/2,y-h/2,w,h,h/2);g.fillStyle=gr;g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();
+ g.fillStyle='#fff';g.font=`800 ${Math.max(10,Math.round(h*.52))}px Fredoka,Nunito,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+ g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=3;g.fillText('ANY',x,y+1);g.restore();
+}
+// a no-go jar's sign: the shape (white) or colour (dot) it refuses, crossed out in red
+function banSign(g,x,y,ps,R){
+ const r=ps*.34;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle='#2B2238';g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();
+ g.save();g.translate(x,y);if(R.a==='c'){g.beginPath();g.arc(0,0,r*.5,0,Math.PI*2);g.fillStyle=CO[R.v][1];g.fill()}else{shapePath(g,SH[R.v],r*.55);g.fillStyle='#fff';g.fill()}g.restore();
+ g.beginPath();g.arc(x,y,r*.86,0,Math.PI*2);g.moveTo(x-r*.6,y-r*.6);g.lineTo(x+r*.6,y+r*.6);g.lineWidth=Math.max(2.5,r*.2);g.strokeStyle='#FF3B4E';g.stroke();
 }
 // a faded pillar's tag: sets made here don't count
 function fadeTag(g,P,x,y,ps){
@@ -945,9 +1000,12 @@ function startLevel(L){
  {
   if(k.mood==='rest')msg+=' · A breather';else if(k.mood==='spike')msg+=' · A tough one';
   if(k.S>prev.S)msg+=` · New shape: ${SHN[k.S-1]}`;else if(k.K>prev.K)msg+=` · New colour: ${CO[k.K-1][0]}`;
-  if(k.long)msg+=` · ${k.long>1?'Tall columns need':'Tall column needs'} ${k.lcap}`;
+  if(k.long)msg+=` · ${k.long>1?'Tall jars need':'Tall jar needs'} ${k.lcap}`;
   if(k.duds)msg+=` · ${k.duds>1?k.duds+' duds':'1 dud'}`;
-  if(k.pick)msg+=` · ${k.pick>1?'2 picky pillars':'A picky pillar'}`;
+  if(k.pick)msg+=` · ${k.pick>1?'2 picky jars':'A picky jar'}`;
+  if(k.wild)msg+=' · A wildcard jar';
+  if(k.ban)msg+=` · ${k.ban>1?'2 no-go jars':'A no-go jar'}`;
+  if(k.tab)msg+=` · ${k.tab} no-touch pieces`;
  }
  if(L>1&&(L-1)%REGION===0)msg=`Welcome to the ${terrainOf(L).name}! `+msg;
  if(G.k.mys&&L>=save.max)msg='Mystery level: it could be anything! '+msg;
@@ -958,12 +1016,18 @@ function startLevel(L){
  else setTimeout(()=>toast(msg,2600),260);
 }
 const INTROS=[
- {id:'tall',tag:'New',title:'Tall columns',mini:5,when:k=>k.long>0,
-  text:k=>`This level has ${k.long>1?'columns that hold':'a column that holds'} ${k.lcap}. A tall column only counts as a set when every spot is filled, so you need ${k.lcap} matching pieces for it. The purple tag above shows how full it is.`},
+ {id:'tall',tag:'New',title:'Tall jars',mini:5,when:k=>k.long>0,
+  text:k=>`This level has ${k.long>1?'jars that hold':'a jar that holds'} ${k.lcap}. A tall jar only counts as a set when every spot is filled, so you need ${k.lcap} matching pieces for it. The purple tag above shows how full it is.`},
  {id:'dud',tag:'New',title:'Black duds',mini:6,when:k=>k.duds>0,
-  text:()=>'Duds have no shape and no colour. You can drop a dud on anything, but nothing except another dud stacks on top of one, and they never count toward a set. Park them where they won\'t block you: levels with duds get an extra empty column to help.'},
- {id:'pick',tag:'New',title:'Picky pillars',when:k=>k.pick>0,
-  text:k=>`${k.pick>1?'Pillars with a sign on top only take':'The pillar with a sign on top only takes'} the three colours, or three shapes, shown on the sign, and every set has to be built in the bright pillars. The faded spare pillars still hold pieces the usual way, but a set made in one doesn't count.`},
+  text:()=>'Duds have no shape and no colour. You can drop a dud on anything, but nothing except another dud stacks on top of one, and they never count toward a set. Park them where they won\'t block you: levels with duds get an extra empty jar to help.'},
+ {id:'pick',tag:'New',title:'Picky jars',when:k=>k.pick>0,
+  text:k=>`${k.pick>1?'Jars with a sign of three colours (or three shapes) only take':'The jar with a sign of three colours (or three shapes) only takes'} pieces with one of those. Everything else stays out, so plan where each set will go.`},
+ {id:'wild',tag:'New',title:'Wildcard jar',when:k=>k.wild>0,
+  text:()=>'The rainbow jar takes any piece, in any order: nothing has to match. Use it to dig pieces out, but it still has to end up empty or holding a set.'},
+ {id:'tab',tag:'New',title:'No-touch pieces',when:k=>k.tab>0,
+  text:()=>'A piece with a crossed-out shape on it can never sit right next to that shape: not on top of one, and not under one. Even the rainbow jar keeps them apart.'},
+ {id:'ban',tag:'New',title:'No-go jars',when:k=>k.ban>0,
+  text:k=>`${k.ban>1?'Jars':'A jar'} with a crossed-out sign won't take that one shape or colour, ever. Everything else works as usual.`},
  {id:'rest',tag:'Heads up',title:'A breather',when:k=>k.mood==='rest',
   text:()=>'Not every level is harder than the last. This one has fewer sets and a gentler shuffle, so catch your breath.'},
  {id:'spike',tag:'Heads up',title:'A tough one',when:k=>k.mood==='spike',
@@ -985,11 +1049,11 @@ function closeIntro(){$('introM').classList.remove('on');sfx.ui();const f=introD
 // Each step names the column to lift from and the column to drop on, with what to say.
 const TUT_COLS=[[[0,0],[1,0],[2,0],[4,5]],[[4,2],[4,3],[4,6],[6,0]],[[3,0],[4,1]]];
 const TUT=[
- [0,2,'Tap the column with the <b>blue star</b> to lift it.','Stars go on stars, whatever the colour. Drop it on the <b>orange star</b>.'],
+ [0,2,'Tap the jar with the <b>blue star</b> to lift it.','Stars go on stars, whatever the colour. Drop it on the <b>orange star</b>.'],
  [1,0,'Now lift the <b>red heart</b>.','Red goes on red, whatever the shape. Drop it on the <b>red triangle</b>.'],
  [2,1,'Lift the <b>blue star</b> again.','Put it on the other stars.'],
- [2,1,'Now the <b>orange star</b>.','Five of one shape in a column make a <b>set</b>. Drop it in!'],
- [2,0,'That column glows green: a set! Last one, lift the <b>red diamond</b>.','Five of one colour make a set too. Finish it!'],
+ [2,1,'Now the <b>orange star</b>.','Five of one shape in a jar make a <b>set</b>. Drop it in!'],
+ [2,0,'That jar glows green: a set! Last one, lift the <b>red diamond</b>.','Five of one colour make a set too. Finish it!'],
 ];
 function startTutorial(){
  closeModals();let id=0;const cols=TUT_COLS.map(c=>c.map(([s,c2])=>({s,c:c2,id:id++})));
@@ -1017,7 +1081,7 @@ function canMove(a,b){
  if(!A.length)return false;
  if(b===BK)return G.hasBank&&!B.length;
  if(B.length>=G.caps[b]||!accepts(G.rules[b],A[A.length-1]))return false;
- return!B.length||fits(A[A.length-1],B[B.length-1]);
+ return stacks(G.rules[b],A[A.length-1],B[B.length-1]);
 }
 function anyMove(){const ids=[...G.cols.keys(),BK];for(const a of ids)for(const b of ids)if(canMove(a,b))return true;return false}
 function layout(){
@@ -1047,6 +1111,9 @@ function drawBoard(t){
   const c=LAY.cols[i],th=c.th;let ox=0;
   if(shakes[i]!==undefined){const e=(t-shakes[i])/340;if(e<1&&e>=0)ox=Math.sin(e*Math.PI*6)*(1-e)*ps*.2;else if(e>=1)delete shakes[i]}
   const R=G.rules[i],fx=faded(R);if(fx){g.save();g.globalAlpha=.38}
+  // the wildcard jar glows with a slowly turning rainbow
+  if(wildJar(R)){const hue=RM?0:t/18,gr=g.createLinearGradient(c.cx-tw,c.top,c.cx+tw,c.top+th);for(let k=0;k<=6;k++)gr.addColorStop(k/6,`hsl(${(hue+k*60)%360} 95% 62%)`);
+   g.save();g.globalAlpha=.55+.2*pulse;g.shadowColor=`hsl(${hue%360} 95% 60%)`;g.shadowBlur=ps*.5;g.strokeStyle=gr;g.lineWidth=Math.max(4,ps*.12);rr(g,c.cx+ox-tw/2-5,c.top-6,tw+10,th+12,tw*.35);g.stroke();g.restore()}
   tube(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel,pulse});const hov=i===hovI;if(fx)g.restore();
   if(doneAt[i]!==undefined){const e=(t-doneAt[i])/700;if(e>=0&&e<1){g.save();g.globalAlpha=1-e;g.strokeStyle=P.ok;g.lineWidth=4;const s=e*ps*.6;rr(g,c.cx-tw/2-s,c.top-s,tw+s*2,th+s*2,tw*.4+s);g.stroke();g.restore()}else if(e>=1)delete doneAt[i]}
   // a piece touching a piece it matches (above or below) glows and pulses, in a wave up the column;
@@ -1063,6 +1130,8 @@ function drawBoard(t){
   glass(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel,hov});if(fx)g.restore();
   if(G.done[i])badge(g,P,c.cx,c.top-ps*.5,ps,G.done[i],col);
   else if(fx){if(G.sel!==i)fadeTag(g,P,c.cx+ox,c.top-ps*.5,ps)}
+  else if(wildJar(R)){if(G.sel!==i)wildSign(g,c.cx+ox,c.top-ps*.5,ps,t)}
+  else if(R&&R.t==='n'){if(G.sel!==i)banSign(g,c.cx+ox,c.top-ps*.5,ps,R)}
   else if(R&&G.sel!==i)pickSign(g,P,c.cx+ox,c.top-ps*.5,ps,R);
   else if(c.cap>CAP&&G.sel!==i)capTag(g,P,c.cx+ox,c.top-ps*.5,ps,c.cap,col.length);
  });
@@ -1091,8 +1160,23 @@ function tap(i){
  if(G.sel===i){G.sel=-1;sfx.drop();return}
  if(canMove(G.sel,i)){move(G.sel,i);return}
  const R=G.rules[i],p=stk(G.sel)[stk(G.sel).length-1];
- if(R&&R.t!=='x'&&p&&!accepts(R,p))toast(`This pillar only takes ${R.t==='c'?R.v.map(v=>CO[v][0]).join(', ').replace(/, ([^,]*)$/,' and $1'):R.v.map(v=>SHN[v]+(SHN[v].endsWith('s')?'es':'s')).join(', ').replace(/, ([^,]*)$/,' and $1')}`,1700);
+ const nm=(a,v)=>a==='c'?CO[v][0]:SHN[v]+(SHN[v].endsWith('s')?'es':'s');
+ const q=stk(i)[stk(i).length-1];
+ if(p&&q&&taboo(p,q))toast(`${p.nt>=0&&p.nt===q.s?`That piece can't touch ${nm('s',q.s)}`:`That ${SHN[q.s].toLowerCase()} can't touch ${nm('s',p.s)}`}`,1600);
+ else if(R&&R.t==='n'&&p&&!accepts(R,p))toast(`This jar won't take ${nm(R.a,R.v)}`,1500);
+ else if(R&&(R.t==='c'||R.t==='s')&&p&&!accepts(R,p))toast(`This jar only takes ${R.t==='c'?R.v.map(v=>CO[v][0]).join(', ').replace(/, ([^,]*)$/,' and $1'):R.v.map(v=>SHN[v]+(SHN[v].endsWith('s')?'es':'s')).join(', ').replace(/, ([^,]*)$/,' and $1')}`,1700);
  shake(i);G.sel=-1;
+}
+// Pluck: the tapped piece comes out of the middle of its jar and is held, ready to drop anywhere
+// it fits. The pieces above it settle down. Undo can't reach back past a pluck.
+function pluckAt(i,y){
+ const col=i>=0?G.cols[i]:null;
+ if(!col||!col.length){toast('Tap a piece in a jar',1400);return}
+ if(G.done[i]){toast('That jar is finished. Pick another piece',1600);return}
+ let j=0,bd=1e9;col.forEach((_,k)=>{const d=Math.abs(slot(i,k).y-y);if(d<bd){bd=d;j=k}});
+ const p=col[j],from=slot(i,j);
+ if(j<col.length-1){col.splice(j,1);col.push(p);G.hist=[];col.forEach((q,k)=>{if(k>=j&&q!==p)addAnim(q,slot(i,k+1),slot(i,k))});addAnim(p,from,slot(i,col.length-1))}
+ G.pluck=false;G.sel=i;refreshDone();sfx.pick();buzz(8);hud();
 }
 function shake(i){shakes[i]=performance.now();sfx.bad();buzz([16,40,16])}
 function move(a,b){
@@ -1184,6 +1268,7 @@ const AD_COINS=15,TENTH_COINS=100,AD_SECS=15;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.16',d:'2026-12-09',items:['Boosts are laid out as a grid, and each one can be bought once per level; used ones grey out','New boost, Pluck (100 coins): lift out any piece, even from the middle of a jar','Columns are now called jars, and look like glass jars with screw-top lids','No-touch pieces (after level 40, some levels): a piece with a crossed-out shape can never sit right next to that shape','Friends show as a name pin over the level they are on, refreshed whenever you open the map','No more faded spare jars','Wildcard jar (after level 25, at most one): a rainbow jar that takes any piece in any order','No-go jars (after level 30, most levels): each refuses one shape or one colour, shown crossed out on its sign']},
  {v:'1.15',d:'2026-12-09',items:['The lands on the map blend into each other: the ground, scenery, sea and road all shift gradually from one land to the next']},
  {v:'1.14',d:'2026-12-09',items:['Friends: share your friend code or an invite link, add friends by their code, and see what level they are on','Friends show up on the map beside the level they have reached']},
  {v:'1.13',d:'2026-12-09',items:['The map now runs all the way to level 100','Ten lands of 10 levels each, with three new ones: Jungle, Autumn Woods and Crystal Caves','Each new land has its own scenery and pillar stone']},
@@ -1234,6 +1319,8 @@ const BOOSTS=[
   desc:()=>`★★★ goes from ${threeAt(G.par)} to ${threeAt(G.par+3)} moves, and ★★ gets easier too. SUPER! stays at ${G.par0}.`,why:()=>''},
  {id:'room',name:'Breathing room',cost:120,icon:'<path d="M3 12h6M15 12h6"/><path d="M6 9l-3 3 3 3M18 9l3 3-3 3"/><path d="M12 5v14"/>',
   desc:()=>{const r=room();return`★★★ goes from ${threeAt(G.par)} to ${threeAt(G.par+r.par)} moves, and you get ${r.moves} more moves (${G.limit} to ${G.limit+r.moves}).`},why:()=>''},
+ {id:'pluck',name:'Pluck',cost:100,icon:'<path d="M7 3.5l4 8M17 3.5l-4 8"/><rect x="7" y="13" width="10" height="7.5" rx="2.5"/>',
+  desc:()=>'Lift out any piece you choose, even from the middle of a jar. The rest drop down to fill the gap.',why:()=>G.pluck?'Tap a piece':''},
  {id:'auto',name:'Finish 2 sets',cost:150,icon:'<path d="M4.5 19.5l10-10"/><path d="M12.5 7.5l4 4"/><path d="M18 2.5v3M16.5 4h3M20.5 9v2.5M19.2 10.2h2.6M9.5 3v2.4M8.3 4.2h2.4"/>',
   desc:()=>need()>1?'Two sets are built for you and lifted off the board.':'The last set is built for you.',why:()=>pickSets(G.cols,G.caps,G.bank,G.sets,2,undefined,G.rules).length?'':'Done'},
  {id:'show',name:'Show solution',cost:200,icon:'<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
@@ -1249,9 +1336,11 @@ function renderCoins(){
  document.querySelectorAll('.coinN').forEach(e=>e.textContent=save.coins);document.querySelectorAll('.adN').forEach(e=>e.textContent=AD_COINS);
  if(isOn('boostM'))renderBoosts();if(isOn('shopM'))renderShop();
 }
+// each boost can be bought once per level (a restart keeps it used)
+const boostWhy=b=>G.won?'Done':(G.used||[]).includes(b.id)?'Used':b.why();
 function renderBoosts(){
- $('bList').innerHTML=BOOSTS.map(b=>{const why=G.won?'Done':b.why(),short=save.coins<b.cost;
-  return`<div class="brow"><span class="bi"><svg class="i" viewBox="0 0 24 24">${b.icon}</svg></span><div><b>${b.name}</b><small>${b.desc()}</small></div>
+ $('bList').innerHTML=BOOSTS.map(b=>{const why=boostWhy(b),short=save.coins<b.cost;
+  return`<div class="bcard${why?' used':''}"><span class="bi"><svg class="i" viewBox="0 0 24 24">${b.icon}</svg></span><b>${b.name}</b><small>${b.desc()}</small>
   <button class="price${short&&!why?' short':''}" data-b="${b.id}"${why?' disabled':''} aria-label="${b.name}: ${why||b.cost+' coins'}">${why||coinSvg+b.cost}</button></div>`}).join('');
 }
 function renderShop(){
@@ -1262,13 +1351,14 @@ function renderShop(){
 function openBoosts(){if(!G||G.won||G.showing)return;G.sel=-1;sfx.ui();$('boostM').classList.add('on');renderCoins()}
 function openShop(){sfx.ui();renderShop();renderCoins();$('shopM').classList.add('on')}
 function buyBoost(id){
- const b=BOOSTS.find(x=>x.id===id);if(!G||G.won||!b||b.why())return;
+ const b=BOOSTS.find(x=>x.id===id);if(!G||G.won||!b||boostWhy(b))return;
  if(save.coins<b.cost){openShop();return}
- save.coins-=b.cost;persist();closeModals();G.sel=-1;
+ save.coins-=b.cost;persist();closeModals();G.sel=-1;(G.used=G.used||[]).push(id);
  if(id==='bank'){G.hasBank=true;layout();hud();sfx.ui();toast('Bank added: tap it to park a lifted piece',2000)}
  else if(id==='par'){G.par+=3;hud();sfx.coin();toast(`★★★ now at ${threeAt(G.par)} moves`,1600)}
  else if(id==='room'){const r=room();G.par+=r.par;G.limit+=r.moves;hud();sfx.coin();toast(`★★★ at ${threeAt(G.par)} · ${G.limit-G.moves} moves left`,1800)}
- else if(id==='show'){if(!showSolution()){save.coins+=b.cost;persist();toast('No solution found from here. Your coins are back.',2200)}}
+ else if(id==='show'){if(!showSolution()){save.coins+=b.cost;G.used=G.used.filter(x=>x!==id);persist();toast('No solution found from here. Your coins are back.',2200)}}
+ else if(id==='pluck'){G.pluck=true;sfx.ui();toast('Tap the piece you want to lift out',2400)}
  else autoFinish();
  renderCoins();
 }
@@ -1363,7 +1453,9 @@ cv.addEventListener('pointerleave',()=>{hovI=-1;cv.style.cursor=''});
 cv.addEventListener('pointerdown',e=>{
  if(!G||!LAY)return;e.preventDefault();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  const inR=h=>x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h;
- let hit=-1;LAY.cols.forEach((c,i)=>{if(inR(c.hit))hit=i});if(inR(LAY.bank.hit))hit=BK;tap(hit);
+ let hit=-1;LAY.cols.forEach((c,i)=>{if(inR(c.hit))hit=i});if(inR(LAY.bank.hit))hit=BK;
+ if(G.pluck&&!G.won&&!G.showing){pluckAt(hit,y);return}
+ tap(hit);
 });
 
 /* ---------- home hero ---------- */
@@ -1436,7 +1528,7 @@ function drawHow(){document.querySelectorAll('[data-mini]').forEach(c=>drawMini(
 // how hard a level is: rating 1-5 from where it sits on the curve, skulls for a twist (tall columns
 // or duds) and more for a tough one, a leaf for a breather; a mystery hides its mood until cleared
 function diffOf(L){const k=cfg(L),mys=!!k.mys&&L>=save.max;
- return{mys,rest:!mys&&k.mood==='rest',n:mys?0:Math.min(3,(k.mood==='spike'?2:0)+(k.long||k.duds||k.pick?1:0)),r:Math.max(1,(k.B<=2?1:k.B<=4?2:k.B<=6?3:k.B<=8?4:5)-(!mys&&k.mood==='rest'?1:0))}}/* a breather drops a set and is less mixed up, so one star easier */
+ return{mys,rest:!mys&&k.mood==='rest',n:mys?0:Math.min(3,(k.mood==='spike'?2:0)+(k.long||k.duds||k.pick||k.ban||k.tab?1:0)),r:Math.max(1,(k.B<=2?1:k.B<=4?2:k.B<=6?3:k.B<=8?4:5)-(!mys&&k.mood==='rest'?1:0))}}/* a breather drops a set and is less mixed up, so one star easier */
 function diffHtml(L){const d=diffOf(L);
  const st=`<span class="dr" title="Difficulty ${d.r} of 5">${[1,2,3,4,5].map(i=>`<svg class="${i<=d.r?'on':''}"><use href="#star"/></svg>`).join('')}</span>`;
  const ex=d.mys?'<span class="dx mys" title="Mystery level">?</span>':d.rest?'<span class="dx rest" title="Breather"><svg><use href="#leaf"/></svg></span>':d.n?`<span class="dx d${d.n}" title="${d.n===1?'A twist':d.n===2?'Tough one':'Very tough'}">${'<svg><use href="#skull"/></svg>'.repeat(d.n)}</span>`:'';
@@ -1572,7 +1664,8 @@ const diffBadge=L=>{const{mys,rest,n}=diffOf(L);
    :`<button class="mn${L===curL?' cur':''}" data-l="${L}" style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px" aria-label="Level ${L}, ${s2} stars">${st}${L}${diffBadge(L)}</button>`}
  // friends stand beside the level they're on
  const byL={};(save.friends||[]).forEach(f=>{if(f.level>=1&&f.level<=top)(byL[f.level]=byL[f.level]||[]).push(f)});
- for(const L in byL)html+=`<div class="mfr" style="left:${x(+L).toFixed(0)}px;top:${y(+L).toFixed(0)}px">${byL[L].slice(0,3).map(f=>`<span style="background:${avCol(f.code)}" title="${esc(f.name)}">${esc((f.name||'?')[0].toUpperCase())}</span>`).join('')}</div>`;
+ for(const L in byL){const fs=byL[L],more=fs.length>2?`<b>+${fs.length-2}</b>`:'';
+  html+=`<div class="mfr${+L===curL?' me':''}" style="left:${x(+L).toFixed(0)}px;top:${y(+L).toFixed(0)}px">${fs.slice(0,2).map(f=>`<b><span style="background:${avCol(f.code)}">${esc((f.name||'?')[0].toUpperCase())}</span>${esc((f.name||'Player').slice(0,10))}</b>`).join('')}${more}</div>`}
  html+=`<button class="mstart" id="mStart" style="left:${x(1).toFixed(0)}px;top:${(y(1)+165).toFixed(0)}px">Tutorial</button>`;/* below the first land's sign */
  html+=`<div class="mav" id="mav"><svg viewBox="0 0 40 40"><use href="#missy"/></svg></div>`;
  $('lStars').textContent=totalStars();
@@ -1653,7 +1746,7 @@ let pendingAdd='';{const m=/[?&]add=([A-Za-z0-9-]{6,7})/.exec(location.search);i
 function renderSettings(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',String(!!save.set[b.dataset.k])))}
 function show(n){
  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===n));cur=n;
- if(n==='home')renderHome();if(n==='levels')renderLevels();if(n==='settings')renderSettings();if(n==='how')requestAnimationFrame(drawHow);
+ if(n==='home')renderHome();if(n==='levels'){renderLevels();if(save.pid)fr('list').then(j=>{const a=JSON.stringify(save.friends);save.friends=j.friends;persist();if(cur==='levels'&&JSON.stringify(j.friends)!==a)renderLevels(true)}).catch(()=>{})}if(n==='settings')renderSettings();if(n==='how')requestAnimationFrame(drawHow);
  if(n==='game')requestAnimationFrame(layout);
 }
 $('playBtn').onclick=()=>{sfx.ui();if(G&&!G.won){show('game');hud();coach()}else if(!save.tut)startTutorial();else startLevel(save.max)};
