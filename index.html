@@ -197,6 +197,16 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 @media (hover:hover){.mjump.on:hover{filter:brightness(1.08)}}
 /* tall sheets scroll on short screens */
 .modal .sheet{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+/* map difficulty badges */
+.mn .df{position:absolute;right:-14px;bottom:-8px;display:flex;align-items:center;gap:0;padding:3px 5px;border-radius:99px;background:#2B2238;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.3);pointer-events:none;text-shadow:none}
+.mn .df svg{width:16px;height:16px;fill:#fff;filter:none}
+.mn .df.d2,.mn .df.d3{background:#D7263D}
+.mn .df.d3{box-shadow:0 2px 0 rgba(0,0,0,.3),0 0 8px rgba(255,60,60,.8)}
+.mn .df.rest{background:#3DAA4F}.mn .df.rest svg{width:17px;height:17px}
+.mn .df.mys{background:linear-gradient(135deg,#8F6BFF,#FF5FC8);font:700 17px/16px Fredoka,Nunito,sans-serif;color:#fff;min-width:24px;justify-content:center;animation:mys 2.2s ease-in-out infinite}
+@keyframes mys{50%{transform:rotate(-10deg) scale(1.12)}}
+.mn.lock .df{opacity:.95}
+@media (prefers-reduced-motion:reduce){.mn .df.mys{animation:none}}
 /* changelog */
 .verbtn{margin:2px auto 0;background:none;border:0;color:var(--ink2,inherit);opacity:.7;font:800 13px Nunito,sans-serif;padding:8px 14px;border-radius:99px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 @media (hover:hover){.verbtn:hover{opacity:1;background:rgba(127,127,127,.14)}}
@@ -311,6 +321,8 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <symbol id="missy" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#FFD23F" stroke="#B97800" stroke-width="2.5"/><path d="M9.5 12a13 13 0 0 1 8.5-5.6" stroke="#FFF3B8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="9.6" cy="23.4" r="3.2" fill="#FF7A7A" opacity=".55"/><circle cx="30.4" cy="23.4" r="3.2" fill="#FF7A7A" opacity=".55"/><ellipse cx="13.6" cy="15.8" rx="2.4" ry="3.3" fill="#3A1F33"/><path d="M22.6 16.6q3.6-3.8 7.4 0" stroke="#3A1F33" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M21.6 27.3q.2 6 4.8 5 3.2-.9 1.8-7.3z" fill="#FF5C86" stroke="#3A1F33" stroke-width="1.9" stroke-linejoin="round"/><path d="M24.3 28.2l.6 2.4" stroke="#C2305A" stroke-width="1.4" stroke-linecap="round"/><path d="M11.4 23.2q8.6 9.4 17.4-1.6" stroke="#3A1F33" stroke-width="2.6" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12.8" r="10" fill="#B97800"/><circle cx="12" cy="11.4" r="10" fill="#FFC23A" stroke="#B97800" stroke-width="1.6"/><circle cx="12" cy="11.4" r="6.6" fill="#FFD866" stroke="#E09A00" stroke-width="1.4"/><path d="M12 7.6l1.2 2.5 2.7.3-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.3z" fill="#E09A00"/><path d="M6.4 8.4a6.4 6.4 0 0 1 4-3.2" stroke="#FFF6D6" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
   <linearGradient id="supg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3A0"/><stop offset=".35" stop-color="#FF8AD8"/><stop offset=".7" stop-color="#9F7BFF"/><stop offset="1" stop-color="#5FD4FF"/></linearGradient>
+  <symbol id="skull" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.5c-5 0-8.6 3.4-8.6 8 0 2.6 1.2 4.7 3.1 5.9v2.6c0 .9.7 1.5 1.5 1.5h1.2v-2h1.6v2h2.4v-2h1.6v2h1.2c.8 0 1.5-.6 1.5-1.5v-2.6c1.9-1.2 3.1-3.3 3.1-5.9 0-4.6-3.6-8-8.6-8zM6.8 11.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM12.8 11.6a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0-4.4 0zM12 14.4l-1.1 2h2.2z"/></symbol>
+  <symbol id="leaf" viewBox="0 0 24 24"><path d="M4.5 19.5C4.5 10 10 4.5 20 4.5c0 10-5.5 15.5-15 15z"/><path d="M4.5 19.5l8-8" stroke="rgba(0,0,0,.35)" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
   <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.05 6.65.85-4.9 4.6 1.25 6.6L12 17.3l-5.95 3.2 1.25-6.6-4.9-4.6 6.65-.85z" stroke-linejoin="round"/></symbol>
  </defs>
 </svg>
@@ -494,7 +506,9 @@ function hsh(L,salt){let x=Math.imul(L^Math.imul(salt,0x9E3779B1),2654435761)>>>
 function cfg(L){
  // B is the level's place on the curve; one more shape and colour than that, so early boards have no decoy sets
  const B=Math.min(10,2+Math.floor((L-1)/3)),S=Math.min(8,B+1),K=Math.min(8,B+1);
- const u=hsh(L,1),mood=L<=3?'':u<.2?'rest':u>.88?'spike':'';
+ // about one level in five from 13 on is a mystery: shown as ? on the map, its mood rolled at random
+ const mys=L>12&&L%10!==0&&hsh(L,9)<.2,u=hsh(L,1),m2=hsh(L,10);
+ const mood=mys?(m2<.3?'rest':m2<.55?'':'spike'):L<=3?'':u<.2?'rest':u>.88?'spike':'';
  const N=mood==='rest'?Math.max(2,B-1):B;
  const E=(N>=6&&L<45)?3:2;
  const A=(L<=5?0:Math.min(.45,(L-5)*.03))*(mood==='rest'?.5:1);
@@ -509,7 +523,7 @@ function cfg(L){
  const f=Math.min(.62,.4+L*.012)*(mood==='rest'?.72:mood==='spike'?1.12:1)*(.92+hsh(L,2)*.16);
  // move limit: 1.5x par on the easiest levels up to 2.5x on the hardest, where it takes more feeling out
  const hard=Math.max(0,Math.min(1,(B-2)/8*.7+(mood==='spike'?.2:mood==='rest'?-.15:0)+(long?.1:0)+(duds?.1:0)+A*.2));
- return{B,N,S,K,E:E2,A,mood,long,lcap,duds,slack:Math.round((1.5+hard)*100)/100,mess:Math.round((CAP*N+long*(lcap-CAP))*f)};
+ return{B,N,S,K,E:E2,A,mood,mys,long,lcap,duds,slack:Math.round((1.5+hard)*100)/100,mess:Math.round((CAP*N+long*(lcap-CAP))*f)};
 }
 function tier(L){const n=cfg(L).B;return n<=2?'Warm-up':n<=4?'Easy':n<=6?'Tricky':n<=8?'Hard':L<45?'Expert':'Master'}
 const dud=p=>p.s<0;
@@ -856,6 +870,7 @@ function startLevel(L){
   if(k.duds)msg+=` · ${k.duds>1?k.duds+' duds':'1 dud'}`;
  }
  if(L>1&&(L-1)%REGION===0)msg=`Welcome to the ${terrainOf(L).name}! `+msg;
+ if(G.k.mys&&L>=save.max)msg='Mystery level: it could be anything! '+msg;
  if(L%10===0&&!save.rew.includes(L))msg+=` · Clear it for ${TENTH_COINS} coins`;
  // the first time something new turns up, explain it on that level before play starts
  const intro=INTROS.find(x=>!save.seen.includes(x.id)&&x.when(k,L));
@@ -1056,7 +1071,7 @@ function win(){
  },650);
 }
 function hud(){
- $('gLv').textContent=G.tut?'Tutorial':'Level '+G.L;$('gTier').textContent=G.tut?'Learn the ropes':terrainOf(G.L).name+' · '+tier(G.L)+(G.k.mood==='rest'?' · Breather':G.k.mood==='spike'?' · Tough one':'');$('gMoves').textContent=G.moves+'/'+G.limit;renderTiers();$('gMoves').parentNode.classList.toggle('low',G.limit-G.moves<=3);
+ $('gLv').textContent=G.tut?'Tutorial':'Level '+G.L;$('gTier').textContent=G.tut?'Learn the ropes':terrainOf(G.L).name+' · '+(G.k.mys&&G.L>=save.max?'Mystery level':tier(G.L)+(G.k.mood==='rest'?' · Breather':G.k.mood==='spike'?' · Tough one':''));$('gMoves').textContent=G.moves+'/'+G.limit;renderTiers();$('gMoves').parentNode.classList.toggle('low',G.limit-G.moves<=3);
  const d=Math.min(G.k.N,G.done.filter(Boolean).length+G.auto);$('gGoal').textContent=`Sets ${d} / ${G.k.N}`;
  const pips=$('gPips');if(pips.children.length!==G.k.N)pips.innerHTML=Array.from({length:G.k.N},()=>'<span class="pip"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>').join('');
  [...pips.children].forEach((e,i)=>e.classList.toggle('on',i<d));
@@ -1080,6 +1095,7 @@ const AD_COINS=15,TENTH_COINS=100,AD_SECS=15;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.10',d:'2026-12-09',items:['The map shows how hard each level is: skulls for twists and tough ones, a leaf for a breather','Mystery levels marked ? on the map: easy, normal or tough, you find out when you play']},
  {v:'1.9',d:'2026-12-09',items:['New boost, Show solution (200 coins): watch every right move played for you, two seconds apart, until the level is won. Tap the board to speed it up']},
  {v:'1.8',d:'2026-12-09',items:['No more "goal": the move counter lists what each rating needs, SUPER! then ★★★ then ★★, and fades the ones you have passed','A star bar under the header: Missy rides along it with every move toward the next rating','The Goal +3 boost is now Easier stars']},
  {v:'1.7',d:'2026-12-09',items:['Drag the map up and down to look at other lands, with a button to jump back to your level','The Tutorial button no longer covers the Meadow sign','A changelog, right here']},
@@ -1408,9 +1424,16 @@ function renderLevels(keep){
   for(let L=a;L<z;L++){const[p0x,p0y]=pts(Math.max(1,L-1)),[p1x,p1y]=pts(L),[p2x,p2y]=pts(L+1),[p3x,p3y]=pts(Math.min(top,L+2));
    d+=` C${(p1x+(p2x-p0x)/6).toFixed(1)} ${(p1y+(p2y-p0y)/6).toFixed(1)} ${(p2x-(p3x-p1x)/6).toFixed(1)} ${(p2y-(p3y-p1y)/6).toFixed(1)} ${p2x.toFixed(1)} ${p2y.toFixed(1)}`}
   svg+=`<path d="${d}" stroke="${T.roadE}" stroke-width="30" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${T.road}" stroke-width="22" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${T.roadE}" stroke-width="3" fill="none" stroke-dasharray="2 12" stroke-linecap="round" opacity=".6"/>`}
+ // difficulty: a skull for tall columns or duds, more for a tough one, a leaf for a breather,
+// and ? for a mystery level until it has been cleared
+const diffBadge=L=>{const k=cfg(L);
+ if(k.mys&&L>=save.max)return'<span class="df mys" title="Mystery level: it could be anything">?</span>';
+ if(k.mood==='rest')return'<span class="df rest" title="Breather"><svg><use href="#leaf"/></svg></span>';
+ const n=Math.min(3,(k.mood==='spike'?2:0)+(k.long||k.duds?1:0));if(!n)return'';
+ return`<span class="df d${n}" title="${n===1?'A twist':n===2?'Tough one':'Very tough'}">${'<svg><use href="#skull"/></svg>'.repeat(n)}</span>`};
  for(let L=1;L<=top;L++){const s2=save.stars[L]||0,lock=L>save.max,su=save.sup.includes(L),st=lock?'':`<span class="st">${starSvg(s2>0,su)}${starSvg(s2>1,su)}${starSvg(s2>2,su)}</span>`;
-  html+=lock?`<button class="mn lock" disabled style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px" aria-label="Level ${L} locked"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></button>`
-   :`<button class="mn${L===curL?' cur':''}" data-l="${L}" style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px" aria-label="Level ${L}, ${s2} stars">${st}${L}</button>`}
+  html+=lock?`<button class="mn lock" disabled style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px" aria-label="Level ${L} locked"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>${diffBadge(L)}</button>`
+   :`<button class="mn${L===curL?' cur':''}" data-l="${L}" style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px" aria-label="Level ${L}, ${s2} stars">${st}${L}${diffBadge(L)}</button>`}
  html+=`<button class="mstart" id="mStart" style="left:${x(1).toFixed(0)}px;top:${(y(1)+165).toFixed(0)}px">Tutorial</button>`;/* below the first land's sign */
  html+=`<div class="mav" id="mav"><svg viewBox="0 0 40 40"><use href="#missy"/></svg></div>`;
  $('lStars').textContent=totalStars();
