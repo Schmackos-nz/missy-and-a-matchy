@@ -1,4 +1,4 @@
-# Dude Match My Jar
+# Missy a Matchy
 
 An endless sort puzzle: drop a piece on the same shape or the same colour, and fill a column to make a set.
 
