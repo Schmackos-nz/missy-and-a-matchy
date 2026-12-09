@@ -10,7 +10,7 @@
 <meta name="claude:search" content="Missy and a Matchy is an endless mobile sorting puzzle. Players tap jars to move chunky coloured shapes, stacking a piece only onto the same shape or the same colour, and a jar glows green as a set once it holds five of one shape or five of one colour. Levels grow from 2 to 10 jars to finish, adding shapes and colours as they go. A world map to level 100 winds through ten themed lands (meadow, beach, jungle, desert, autumn woods, snowy peaks, crystal caves, volcano, candy land, starry sky) that also restyle the jars. Players can report bugs and ideas from inside the game. Coins from every 10th level, adverts or the coin shop buy boosts: a one-piece bank, easier stars, more moves under the move limit, or two sets finished automatically. Chunky 3D tokens sit in glass tubes, with glossy candy-style buttons, in the family of ball-sort and water-sort puzzles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /*
 VOICE: bright, toy-like and confident; a pocket puzzle you want to pick up
@@ -27,7 +27,7 @@ LAYOUT: phone-first column: field and logo, demo, big Play, three tiles; game is
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-synthesis:none;-webkit-text-size-adjust:100%;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 h1,h2,h3,.f{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
 button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
@@ -61,7 +61,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .amp{display:inline-grid;place-items:center;height:1.5em;padding:0 .55em;border-radius:99px;background:#fff;color:var(--field);font-size:.42em;line-height:1;vertical-align:.4em;margin:0 .05em;text-shadow:none;box-shadow:0 3px 0 rgba(90,10,10,.22)}
 .tag{margin:8px 0 0;font-weight:800;font-size:17px;opacity:.95}
 #heroSlot{flex:1;min-height:200px;position:relative}
-#heroCap{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:var(--card);border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px;white-space:nowrap;box-shadow:0 3px 0 var(--line)}
+#heroCap{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:6px;background:var(--card);border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px;white-space:nowrap;box-shadow:0 3px 0 var(--line)}
 .actions{display:grid;gap:12px}
 .primary{--c:#4DBB2F;--e:#2A7414;border-radius:24px;padding:12px 16px;display:flex;align-items:center;gap:14px;font-family:Fredoka,Nunito,sans-serif;font-size:28px;font-weight:600}
 .primary .pl{width:48px;height:48px;border-radius:50%;background:linear-gradient(#fff,#E8F3E2);color:var(--c);display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.1),0 2px 0 var(--e)}
@@ -161,15 +161,15 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .tool:disabled:active{transform:none}
 .tool .cnt{position:absolute;top:-10px;right:-6px;background:linear-gradient(#FF7A6E,#D9261C);color:#fff;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.25);border-radius:99px;font:700 13px Nunito,sans-serif;font-style:normal;text-shadow:0 1px 0 #8E140C;min-width:24px;height:24px;display:grid;place-items:center;padding:0 6px}
 #gBoostN{background:linear-gradient(#FFE07A,#E09A00);text-shadow:0 1px 0 #8A5A00}
-.coach{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:var(--card);color:var(--ink);border:3px solid var(--rim);border-radius:18px;padding:10px 16px;font-weight:800;font-size:16px;line-height:1.3;max-width:92%;width:max-content;text-align:center;box-shadow:0 4px 0 var(--rim),0 10px 20px var(--shadow);display:none;z-index:3}
+.coach{position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:6px;background:var(--card);color:var(--ink);border:3px solid var(--rim);border-radius:18px;padding:10px 16px;font-weight:800;font-size:16px;line-height:1.3;max-width:92%;width:max-content;text-align:center;box-shadow:0 4px 0 var(--rim),0 10px 20px var(--shadow);display:none;z-index:3}
 .coach.on{display:block;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
 .coach b{color:var(--accent)}
 .newtag{display:inline-block;background:linear-gradient(#FFE07A,#FFC23A);color:#6B4300;border:2px solid #B97800;border-radius:99px;padding:2px 12px;font:800 13px Nunito,sans-serif;letter-spacing:.08em;margin-bottom:8px;box-shadow:0 2px 0 #B97800}
 .icv{width:200px;height:156px;display:block;margin:12px auto 0}
 #iCoin{display:none;width:84px;height:84px;margin:12px auto 0}
 .tutbtn{--c:#4DBB2F;--e:#2A7414}
-.toast{position:absolute;left:50%;top:6px;transform:translate(-50%,-8px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:18px;font-weight:800;font-size:15px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:92%;width:max-content;text-align:center;z-index:2}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast{position:absolute;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 24px);top:6px;transform:translateY(-8px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:18px;font-weight:800;font-size:15px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:92%;width:max-content;text-align:center;z-index:2}
+.toast.on{opacity:1;transform:none}
 
 /* modals */
 .modal{position:fixed;inset:0;background:rgba(30,16,40,.55);display:grid;place-items:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s;z-index:20}
@@ -205,9 +205,9 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 #levels{position:fixed}
 .mapscroll.drag{cursor:grabbing}
 @media (hover:hover){.mapscroll{cursor:grab}}
-.mjump{--c:#FF5A4E;--e:#B02E24;position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:5;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;border:2px solid var(--e);color:#fff;font:600 17px Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 var(--e);
+.mjump{--c:#FF5A4E;--e:#B02E24;position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateY(140%);z-index:5;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;border:2px solid var(--e);color:#fff;font:600 17px Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 var(--e);
  background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 50%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:0 4px 0 var(--e),0 10px 18px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
-.mjump.on{transform:translate(-50%,0);pointer-events:auto}
+.mjump.on{transform:none;pointer-events:auto}
 .mjump>svg:first-child{width:32px;height:32px}
 .mjump .ar{width:18px;height:18px;transition:transform .2s}
 .mjump.up .ar{transform:rotate(180deg)}
@@ -882,7 +882,7 @@ try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')sav
  if(save.starsV<2){for(const k in save.stars)save.stars[k]=Math.min(3,(+save.stars[k]||0)+1);save.starsV=2}}catch(e){}
 if(!save.starsV)save.starsV=2;
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}}
-let DPR=Math.min(window.devicePixelRatio||1,2.5);
+let DPR=Math.min(window.devicePixelRatio||1,3);
 
 /* ---------- drawing ---------- */
 function shade(hex,a){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=a<0?0:255,p=Math.abs(a);r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);return`rgb(${r},${g},${b})`}
@@ -1208,7 +1208,7 @@ function pickSign(g,P,x,y,ps,R){
 function wildSign(g,x,y,ps,t){
  const h=ps*.46,w=ps*1.15,hue=RM?0:t/18,gr=g.createLinearGradient(x-w/2,y,x+w/2,y);for(let k=0;k<=4;k++)gr.addColorStop(k/4,`hsl(${(hue+k*80)%360} 90% 58%)`);
  rr(g,x-w/2,y-h/2,w,h,h/2);g.fillStyle=gr;g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();
- g.fillStyle='#fff';g.font=`800 ${Math.max(10,Math.round(h*.52))}px Fredoka,Nunito,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+ g.fillStyle='#fff';g.font=`700 ${Math.max(10,Math.round(h*.52))}px Fredoka,Nunito,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
  g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=3;g.fillText('ANY',x,y+1);g.restore();
 }
 // a no-go jar's sign: the shape (white) or colour (dot) it refuses, crossed out in red
@@ -1371,7 +1371,7 @@ function canMove(a,b){
 function anyMove(){const ids=[...G.cols.keys(),BK];for(const a of ids)for(const b of ids)if(canMove(a,b))return true;return false}
 function layout(){
  if(!G)return;const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
- DPR=Math.min(window.devicePixelRatio||1,2.5);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+ DPR=Math.min(window.devicePixelRatio||1,3);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
  const bh=G.hasBank?Math.round(Math.min(92,Math.max(64,H*.14))):8,Hc=H-bh;
  const C=G.cols.length,rows=C<=6?1:2,per=Math.ceil(C/rows),cw=W/per,ch=Hc/rows;
  const MC=Math.max(...G.caps);
@@ -1554,7 +1554,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
- {v:'1.19',d:'2026-12-10',items:['The logo now sits in a glass jar, like the ones in the game','Map skins in the Skins store: Golden hour, Starry night, Snowfall, Treasure map and the extra-detailed Storybook','A tough level is now followed by easier ones: never two skull levels in a row, two calm levels after a 2-skull level, and a breather plus two calm levels after a 3-skull level']},
+ {v:'1.19',d:'2026-12-10',items:['Sharper text and pieces on high-resolution phones','The logo now sits in a glass jar, like the ones in the game','Map skins in the Skins store: Golden hour, Starry night, Snowfall, Treasure map and the extra-detailed Storybook','A tough level is now followed by easier ones: never two skull levels in a row, two calm levels after a 2-skull level, and a breather plus two calm levels after a 3-skull level']},
  {v:'1.18',d:'2026-12-10',items:['A Skins store on the home screen, with a Jars tab and a Shapes tab','Shape skins: Classic, Flat, Jelly, Smiley, Pixel, Neon, Iced cookie, Crystal and Gold trim','Nine skins: Glass jar, Test tube, Stone pillar (the classic look), Wooden crate, Candy stick, Potion bottle, Neon, Ice and Royal gold']},
  {v:'1.17',d:'2026-12-10',items:['Sleeker, flatter buttons in an Apple-like style','A plain background behind the jars while you play','Every new level you clear pays 10 coins, and every 10th level pays 25','Coin packs give more: 75 coins for $0.99, 450 for $4.99, 1,050 for $9.99 and 2,400 for $19.99','Watching an advert gives 8 coins']},
  {v:'1.16',d:'2026-12-09',items:['Boosts are laid out as a grid, and each one can be bought once per level; used ones grey out','New boost, Pluck (100 coins): lift out any piece, even from the middle of a jar','Columns are now called jars, and look like glass jars with screw-top lids','No-touch pieces (after level 40, some levels): a piece with a crossed-out shape can never sit right next to that shape','Friends show as a name pin over the level they are on, refreshed whenever you open the map','No more faded spare jars','Wildcard jar (after level 25, at most one): a rainbow jar that takes any piece in any order','No-go jars (after level 30, most levels): each refuses one shape or one colour, shown crossed out on its sign']},
@@ -2163,7 +2163,7 @@ addEventListener('keydown',e=>{
  if(/^[0-9]$/.test(e.key)){const i=e.key==='0'?9:+e.key-1;if(i<G.cols.length)tap(i)}
  else if(e.key==='b'&&G.hasBank)tap(BK);else if(e.key==='z'||e.key==='u')undo();else if(e.key==='r')restart();else if(e.key==='Escape'){G.sel=-1}
 });
-addEventListener('resize',()=>{DPR=Math.min(window.devicePixelRatio||1,2.5);if(G)layout();if(cur==='levels'&&!walking&&MAP&&Math.min(640,$('lvList').clientWidth)!==MAP.W){const el=$('lvList'),f=el.scrollTop/Math.max(1,MAP.H);renderLevels(true);el.scrollTop=f*MAP.H}/* phones resize as the address bar slides; only a width change redraws, and the view stays put */if(cur==='how')drawHow()});
+addEventListener('resize',()=>{DPR=Math.min(window.devicePixelRatio||1,3);if(G)layout();if(cur==='levels'&&!walking&&MAP&&Math.min(640,$('lvList').clientWidth)!==MAP.W){const el=$('lvList'),f=el.scrollTop/Math.max(1,MAP.H);renderLevels(true);el.scrollTop=f*MAP.H}/* phones resize as the address bar slides; only a width change redraws, and the view stays put */if(cur==='how')drawHow()});
 const reTheme=()=>{if(cur==='how')drawHow()};
 new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',reTheme);
