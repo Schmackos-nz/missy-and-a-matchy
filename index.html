@@ -188,7 +188,9 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
   <div class="card"><canvas data-mini="2"></canvas><div><h3>No match, no move</h3><p>Empty columns take anything. Otherwise the two pieces must share a shape or a colour.</p></div></div>
   <div class="card"><canvas data-mini="3"></canvas><div><h3>Five makes a set</h3><p>Five of one shape, or five of one colour, glows green. Sets never lock, so you can still take pieces back out.</p></div></div>
   <div class="card"><canvas data-mini="4"></canvas><div><h3>The bank</h3><p>One spare spot under the board that takes any single piece. Tap the bank to park a lifted piece, and tap it again to pick it back up.</p></div></div>
-  <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets glowing at the same time, and adds shapes and colours as you climb. Finish within par for three stars. Undo is free; one extra column per level is there if you get stuck, at the cost of a star.</p></div></div>
+  <div class="card"><canvas data-mini="5"></canvas><div><h3>Tall columns</h3><p>Some levels have a column that holds 6 or 7. It only counts as a set when every spot is filled, so you need the extras. The purple tag shows how full it is.</p></div></div>
+  <div class="card"><canvas data-mini="6"></canvas><div><h3>Black duds</h3><p>Duds have no shape and no colour. Nothing stacks on them except another dud, and they never count toward a set. Park them in an empty column or the bank.</p></div></div>
+  <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets glowing at the same time, with every coloured piece in a set. Levels add shapes and colours as you climb, with the odd breather and the odd tough one along the way. Finish within par for three stars. Undo is free; one extra column per level is there if you get stuck, at the cost of a star.</p></div></div>
  </div>
 </section>
 
@@ -250,65 +252,91 @@ const CAP=5;
 function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function shuffle(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 // difficulty curve: sets 2→10, shapes and colours 3→8, scramble depth grows to a cap.
+// Not every level is harder than the last: a level's mood comes from its number.
+// Breathers drop a set and scramble less; spikes scramble more.
 // A = share of "crossover" pieces that fit both a shape set and a colour set
-// (e.g. a yellow triangle when there is a triangle set and a yellow set). Those
-// are the real brain-teasers, so none early, then slowly more.
-// mess = how many pieces must at least be moved once, as a share of all pieces.
+// (e.g. a yellow triangle when there is a triangle set and a yellow set).
+// long = goal columns that are 6 or 7 tall and need that many to fill.
+// duds = black pieces with no shape or colour: they fit nothing and never count.
+// mess = how many pieces must at least be moved once.
+function hsh(L,salt){let x=Math.imul(L^Math.imul(salt,0x9E3779B1),2654435761)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;return(x>>>0)/4294967296}
 function cfg(L){
- // one more shape and colour than there are sets, so early boards have no decoy sets
- const N=Math.min(10,2+Math.floor((L-1)/3)),S=Math.min(8,N+1),K=Math.min(8,N+1);
+ // B is the level's place on the curve; one more shape and colour than that, so early boards have no decoy sets
+ const B=Math.min(10,2+Math.floor((L-1)/3)),S=Math.min(8,B+1),K=Math.min(8,B+1);
+ const u=hsh(L,1),mood=L<=3?'':u<.2?'rest':u>.88?'spike':'';
+ const N=mood==='rest'?Math.max(2,B-1):B;
  const E=(N>=6&&L<45)?3:2;
- const A=L<=5?0:Math.min(.45,(L-5)*.03);
- return{N,S,K,E,A,mess:Math.round(5*N*Math.min(.62,.4+L*.012))};
+ const A=(L<=5?0:Math.min(.45,(L-5)*.03))*(mood==='rest'?.5:1);
+ let long=0,lcap=CAP,duds=0;
+ if(L===7)long=1;
+ else if(L>7&&mood!=='rest'&&hsh(L,3)<.3)long=N>=6&&hsh(L,4)<.4?2:1;
+ if(long)lcap=L<15||hsh(L,5)<.5?6:7;
+ if(L===11)duds=1;
+ else if(L>11&&mood!=='rest'&&hsh(L,6)<.3)duds=1+Math.floor(hsh(L,7)*Math.min(3,1+L/30));
+ // duds need somewhere to be parked, so a level with them gets one more spare column
+ const E2=E+(duds?1:0);
+ const f=Math.min(.62,.4+L*.012)*(mood==='rest'?.72:mood==='spike'?1.12:1)*(.92+hsh(L,2)*.16);
+ return{B,N,S,K,E:E2,A,mood,long,lcap,duds,mess:Math.round((CAP*N+long*(lcap-CAP))*f)};
 }
-function tier(L){const n=cfg(L).N;return n<=2?'Warm-up':n<=4?'Easy':n<=6?'Tricky':n<=8?'Hard':L<45?'Expert':'Master'}
+function tier(L){const n=cfg(L).B;return n<=2?'Warm-up':n<=4?'Easy':n<=6?'Tricky':n<=8?'Hard':L<45?'Expert':'Master'}
+const dud=p=>p.s<0;
+// a dud has shape and colour -1, so it matches only other duds
 const match=(a,b)=>a.s===b.s||a.c===b.c;
-function complete(col){if(col.length<CAP)return null;const s=col.every(p=>p.s===col[0].s),c=col.every(p=>p.c===col[0].c);return s||c?{s,c}:null}
+function complete(col,cap=CAP){if(col.length!==cap||dud(col[0]))return null;const s=col.every(p=>p.s===col[0].s),c=col.every(p=>p.c===col[0].c);return s||c?{s,c}:null}
+// the level is won when N sets are made and every coloured piece is in one; duds may sit anywhere else
+function cleared(cols,caps,N,bank){let n=0;
+ for(let i=0;i<cols.length;i++){const c=cols[i];if(!c.length||c.every(dud))continue;if(complete(c,caps[i]))n++;else return false}
+ return n>=N&&!(bank&&bank.length&&!dud(bank[0]))}
 // length of the column's bottom run: pieces from the floor up that still share a shape or a colour
 function run(col){if(!col.length)return 0;let s=true,c=true;
  for(let i=1;i<col.length;i++){s=s&&col[i].s===col[0].s;c=c&&col[i].c===col[0].c;if(!s&&!c)return i}return col.length}
 // lower bound on moves: everything above a column's bottom run has to move at least once
 const mess=cols=>cols.reduce((t,c)=>t+c.length-run(c),0);
-// play a forward move list under the game rules; moves used to reach N sets, or -1
-function replay(cols0,mv,N){const cols=cols0.map(c=>c.slice());
- for(let i=0;i<mv.length;i++){if(cols.filter(complete).length>=N)return i;const[a,b]=mv[i],A=cols[a],B=cols[b];
-  if(!A.length||B.length>=CAP||(B.length&&!match(A[A.length-1],B[B.length-1])))return -1;B.push(A.pop())}
- return cols.filter(complete).length>=N?mv.length:-1}
+// play a forward move list under the game rules; moves used to win, or -1
+function replay(cols0,caps,mv,N){const cols=cols0.map(c=>c.slice());
+ for(let i=0;i<mv.length;i++){if(cleared(cols,caps,N))return i;const[a,b]=mv[i],A=cols[a],B=cols[b];
+  if(!A.length||B.length>=caps[b]||(B.length&&!match(A[A.length-1],B[B.length-1])))return -1;B.push(A.pop())}
+ return cleared(cols,caps,N)?mv.length:-1}
 // squeeze a known solution: a piece that moves twice can often go straight to its second spot
-function shorten(cols,mv,N){
- mv=mv.slice(0,replay(cols,mv,N));
+function shorten(cols,caps,mv,N){
+ mv=mv.slice(0,replay(cols,caps,mv,N));
  for(let again=true;again;){again=false;
   const c=cols.map(x=>x.map(p=>p.id)),who=mv.map(([a,b])=>{const p=c[a].pop();c[b].push(p);return p});
   scan:for(let i=0;i<mv.length;i++)for(let j=i+1;j<mv.length;j++){if(who[j]!==who[i])continue;
    const t=mv.slice();if(mv[i][0]===mv[j][1]){t.splice(j,1);t.splice(i,1)}else{t[i]=[mv[i][0],mv[j][1]];t.splice(j,1)}
-   const n=replay(cols,t,N);if(n>=0){mv=t.slice(0,n);again=true;break scan}
+   const n=replay(cols,caps,t,N);if(n>=0){mv=t.slice(0,n);again=true;break scan}
    break}
  }
  return mv}
 // A* over the game rules (bank included), for an exact par on small boards. -1 if over budget.
-function solve(cols0,N,limit){
- const m=(a,b)=>(a>>3)===(b>>3)||(a&7)===(b&7);
- const brk=col=>{if(!col.length)return 0;const s=col[0]>>3,c=col[0]&7;let S=true,C=true;
-  for(let i=1;i<col.length;i++){S=S&&(col[i]>>3)===s;C=C&&(col[i]&7)===c;if(!S&&!C)return i}return col.length};
- const h=(cols,bank)=>cols.reduce((t,c)=>t+c.length-brk(c),bank>=0?1:0),done=c=>c.length===CAP&&brk(c)===CAP;
- const key=(cols,bank)=>cols.map(c=>String.fromCharCode(...c.map(x=>x+48))).sort().join('|')+'#'+bank;
+// Pieces are numbers: shape*8+colour, and -1 for a dud.
+function solve(cols0,caps,N,limit){
+ const S=x=>x<0?-1:x>>3,C=x=>x<0?-1:x&7,m=(a,b)=>S(a)===S(b)||C(a)===C(b);
+ const brk=col=>{if(!col.length)return 0;const s=S(col[0]),c=C(col[0]);let a=true,b=true;
+  for(let i=1;i<col.length;i++){a=a&&S(col[i])===s;b=b&&C(col[i])===c;if(!a&&!b)return i}return col.length};
+ const h=(cols,bank)=>cols.reduce((t,c)=>t+c.length-brk(c),bank>=0?1:0);
+ const done=(c,i)=>c.length===caps[i]&&c[0]>=0&&brk(c)===c.length;
+ const won=(cols,bank)=>{if(bank>=0)return false;let n=0;for(let i=0;i<cols.length;i++){const c=cols[i];if(!c.length||c.every(x=>x<0))continue;if(done(c,i))n++;else return false}return n>=N};
+ const key=(cols,bank)=>cols.map((c,i)=>String.fromCharCode(48+caps[i],...c.map(x=>x+48))).sort().join('|')+'#'+bank;
  const heap=[],push=n=>{heap.push(n);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p].f<=n.f)break;heap[i]=heap[p];i=p}heap[i]=n};
  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){let i=0;for(;;){const l=2*i+1,r=l+1;let s=i,f=last.f;
    if(l<heap.length&&heap[l].f<f){s=l;f=heap[l].f}if(r<heap.length&&heap[r].f<f)s=r;if(s===i)break;heap[i]=heap[s];i=s}heap[i]=last}return top};
- const start=cols0.map(c=>c.map(p=>p.s*8+p.c)),seen=new Map([[key(start,-1),0]]);
- push({cols:start,bank:-1,g:0,f:h(start,-1)});
+ // a dud parked in the bank is fine at the end, so only a coloured piece there counts toward h
+ const hb=(cols,bank)=>h(cols,-1)+(bank>=0?1:0);
+ const start=cols0.map(c=>c.map(p=>dud(p)?-1:p.s*8+p.c)),seen=new Map([[key(start,-9),0]]);
+ push({cols:start,bank:-9,g:0,f:hb(start,-9)});
  for(let exp=0;heap.length&&exp<limit;exp++){
   const n=pop();if(seen.get(key(n.cols,n.bank))<n.g)continue;
-  if(n.cols.filter(done).length>=N)return n.g;
+  if(won(n.cols,n.bank===-9||n.bank===-1?-1:n.bank))return n.g;
   for(let a=-1;a<n.cols.length;a++){
-   const A=a<0?(n.bank>=0?[n.bank]:[]):n.cols[a];if(!A.length||(a>=0&&done(A)))continue;const p=A[A.length-1];
+   const A=a<0?(n.bank!==-9?[n.bank]:[]):n.cols[a];if(!A.length||(a>=0&&done(A,a)))continue;const p=A[A.length-1];
    for(let b=-1;b<n.cols.length;b++){if(a===b)continue;
-    if(b<0){if(n.bank>=0)continue}else{const B=n.cols[b];if(B.length>=CAP||(B.length&&!m(p,B[B.length-1]))||(!B.length&&A.length===1))continue}
+    if(b<0){if(n.bank!==-9)continue}else{const B=n.cols[b];if(B.length>=caps[b]||(B.length&&!m(p,B[B.length-1]))||(!B.length&&A.length===1&&a>=0&&caps[a]===caps[b]))continue}
     const cols=n.cols.slice();let bank=n.bank;
-    if(a<0)bank=-1;else cols[a]=A.slice(0,-1);
+    if(a<0)bank=-9;else cols[a]=A.slice(0,-1);
     if(b<0)bank=p;else cols[b]=[...n.cols[b],p];
     const k=key(cols,bank),g=n.g+1,o=seen.get(k);if(o!==undefined&&o<=g)continue;seen.set(k,g);
-    push({cols,bank,g,f:g+h(cols,bank)});
+    push({cols,bank,g,f:g+h(cols,-1)+(bank>=0?1:0)});
    }}
  }
  return -1}
@@ -322,7 +350,7 @@ function generate(L){
  for(let at=0;at<60;at++){
   const r=rng(Math.imul(L,2654435761)^(at*40503+7));
   const sp=shuffle(r,[...Array(k.S).keys()]),cp=shuffle(r,[...Array(k.K).keys()]);
-  let si=0,ci=0,id=0;const cols=[],goals=[];
+  let si=0,ci=0,id=0;const cols=[],goals=[],caps=[];
   const alt=r()<.5;// early levels split shape sets and colour sets evenly (and teach both rules)
   for(let i=0;i<k.N;i++)goals.push((L<=8?(i%2===0)===alt:r()<.5)?{s:sp[si++%sp.length]}:{c:cp[ci++%cp.length]});
   const gS=new Set(goals.filter(g=>'s'in g).map(g=>g.s)),gC=new Set(goals.filter(g=>'c'in g).map(g=>g.c));
@@ -333,24 +361,26 @@ function generate(L){
   const fill=(free,n,m)=>{let v;const ok=free.filter(x=>(m[x]||0)<CAP-1);
    if(free.length&&r()>=k.A){const pool=ok.length?ok:free;v=pool[Math.floor(r()*pool.length)]}else v=Math.floor(r()*n);
    m[v]=(m[v]||0)+1;return v};
-  for(const g of goals){
-   const col=[];
-   for(let j=0;j<CAP;j++)col.push('s'in g?{s:g.s,c:fill(freeC,k.K,cnt.c),id:id++}:{s:fill(freeS,k.S,cnt.s),c:g.c,id:id++});
+  goals.forEach((g,i)=>{
+   const cap=i<k.long?k.lcap:CAP,col=[];caps.push(cap);
+   for(let j=0;j<cap;j++)col.push('s'in g?{s:g.s,c:fill(freeC,k.K,cnt.c),id:id++}:{s:fill(freeS,k.S,cnt.s),c:g.c,id:id++});
    cols.push(col);
-  }
+  });
   // early on, no decoys: no non-goal shape or colour with enough pieces to fake a set
   if(L<=8){const cs={},cc={};cols.flat().forEach(p=>{cs[p.s]=(cs[p.s]||0)+1;cc[p.c]=(cc[p.c]||0)+1});
    if(Object.keys(cs).some(v=>!gS.has(+v)&&cs[v]>=CAP)||Object.keys(cc).some(v=>!gC.has(+v)&&cc[v]>=CAP))continue}
-  for(let i=0;i<k.E;i++)cols.push([]);
+  // spare columns; the duds start piled in the first one, where a solver would leave them
+  for(let i=0;i<k.E;i++){cols.push(i?[]:Array.from({length:k.duds},()=>({s:-1,c:-1,id:id++})));caps.push(CAP)}
   const C=cols.length,path=[];let lx=-1,ly=-1,best=null;
   const fair=()=>cols.every(c=>run(c)<4);// no column starts one piece from a set
+  const anyDone=()=>cols.some((c,i)=>complete(c,caps[i]));
   const movable=()=>cols.filter(c=>c.length&&(c.length===1||match(c[c.length-1],c[c.length-2]))).length;
   while(path.length<400&&!(fair()&&mess(cols)>=k.mess)){
    const opts=[],h0=mess(cols);
    for(let x=0;x<C;x++){const cx=cols[x];if(!cx.length)continue;const p=cx[cx.length-1],q=cx[cx.length-2];if(q&&!match(p,q))continue;
     const rx=run(cx),dig=rx>=4?8:rx===3&&cx.length===3?3:1;
-    for(let y=0;y<C;y++){const B=cols[y];if(x===y||B.length>=CAP||(x===ly&&y===lx))continue;
-     if(B.length===CAP-1&&complete([...B,p]))continue;
+    for(let y=0;y<C;y++){const B=cols[y];if(x===y||B.length>=caps[y]||(x===ly&&y===lx))continue;
+     if(B.length===caps[y]-1&&complete([...B,p],caps[y]))continue;
      B.push(cx.pop());const d=mess(cols)-h0,mob=movable();cx.push(B.pop());
      const frz=B.length>0&&!match(p,B[B.length-1]);// p would sit on a mismatch: stuck there for the rest of the walk
      const bury=frz&&run(B)>=3&&run(B)===B.length?.04:1;
@@ -358,22 +388,22 @@ function generate(L){
    if(!opts.length)break;
    let t=r()*opts.reduce((a,o)=>a+o[2],0),pick=opts[0];for(const o of opts){t-=o[2];if(t<=0){pick=o;break}}
    const[x,y]=pick;cols[y].push(cols[x].pop());lx=x;ly=y;path.push([x,y]);
-   if(fair()&&!cols.some(complete)){const h=mess(cols);if(!best||h>best.h)best={h,cols:cols.map(c=>c.slice()),path:path.slice()}}
+   if(fair()&&!anyDone()){const h=mess(cols);if(!best||h>best.h)best={h,cols:cols.map(c=>c.slice()),path:path.slice()}}
   }
   if(best&&(!top||best.h>top.h))top=best;
   // the full target is not always reachable on big boards: after a few tries take the messiest board seen
   if(!(fair()&&mess(cols)>=k.mess)){if(at<12||!top)continue;cols.splice(0,C,...top.cols.map(c=>c.slice()));path.splice(0,path.length,...top.path)}
-  if(cols.some(complete))continue;
+  if(anyDone())continue;
   const order=shuffle(r,[...Array(C).keys()]),inv=[];order.forEach((o,i)=>inv[o]=i);
-  const out=order.map(i=>cols[i]);
-  const sol=shorten(out,path.slice().reverse().map(([x,y])=>[inv[y],inv[x]]),k.N);
-  const exact=k.N<=4?solve(out,k.N,6000):-1;
-  return{cols:out,par:exact>0?Math.min(exact,sol.length):sol.length,k,sol};
+  const out=order.map(i=>cols[i]),oc=order.map(i=>caps[i]);
+  const sol=shorten(out,oc,path.slice().reverse().map(([x,y])=>[inv[y],inv[x]]),k.N);
+  const exact=k.N<=4?solve(out,oc,k.N,6000):-1;
+  return{cols:out,caps:oc,par:exact>0?Math.min(exact,sol.length):sol.length,k,sol};
  }
  throw new Error('generate failed '+L);
 }
 /*END*/
-if(typeof document==='undefined'){globalThis.__SS={cfg,generate,complete,match,CAP,run,mess,replay,solve};}
+if(typeof document==='undefined'){globalThis.__SS={cfg,generate,complete,cleared,match,CAP,run,mess,replay,solve};}
 else{
 const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -397,6 +427,7 @@ function shapePath(g,s,r){
   case 'hexagon':poly(g,ring(6,r*.94,0,-Math.PI/2),r*.16);break;
   case 'heart':g.beginPath();g.moveTo(0,r*.86);g.bezierCurveTo(-r*1.18,r*.06,-r*.86,-r*.98,0,-r*.42);g.bezierCurveTo(r*.86,-r*.98,r*1.18,r*.06,0,r*.86);g.closePath();break;
   case 'plus':{const w=r*.35,e=r*.9;poly(g,[[-w,-e],[w,-e],[w,-w],[e,-w],[e,w],[w,w],[w,e],[-w,e],[-w,w],[-e,w],[-e,-w],[-w,-w]],r*.12);break}
+  case 'dud':poly(g,[.84,.74,.88,.78,.9,.72,.82].map((k,i)=>{const a=-Math.PI/2+i*Math.PI*2/7;return[Math.cos(a)*r*k,Math.sin(a)*r*k*.9]}),r*.32);break;
  }
 }
 const spr=new Map();
@@ -406,7 +437,7 @@ function sprite(s,c,size){
  if(spr.size>700)spr.clear();
  cv=document.createElement('canvas');const pad=Math.ceil(px*.14);cv.width=cv.height=px+pad*2;
  // a solid token seen slightly from above: extruded side wall, bevelled face lit from the top left, gloss
- const g=cv.getContext('2d'),r=px/2*.9,col=CO[c][1],d=Math.max(2,px*.08),lw=Math.max(1.2,px*.045),P=()=>shapePath(g,SH[s],r);
+ const g=cv.getContext('2d'),r=px/2*.9,col=s<0?'#3B3646':CO[c][1],d=Math.max(2,px*.08),lw=Math.max(1.2,px*.045),P=()=>shapePath(g,s<0?'dud':SH[s],r);
  g.translate(cv.width/2,cv.height/2-d/2);g.lineJoin='round';
  g.save();g.translate(0,d);P();g.lineWidth=lw*2;g.strokeStyle=shade(col,-.6);g.stroke();g.restore();
  for(let i=Math.ceil(d);i>0;i--){g.save();g.translate(0,i);P();g.fillStyle=shade(col,-.3-.12*i/d);g.fill();g.restore()}
@@ -418,14 +449,14 @@ function sprite(s,c,size){
  g.fillStyle='rgba(255,255,255,.42)';g.beginPath();g.ellipse(-r*.22,-r*.5,r*.52,r*.2,-.4,0,Math.PI*2);g.fill();
  g.fillStyle='rgba(255,255,255,.95)';g.beginPath();g.arc(-r*.2,-r*.47,r*.075,0,Math.PI*2);g.fill();
  g.restore();
- P();g.lineWidth=lw;g.strokeStyle=shade(col,-.5);g.stroke();
+ P();g.lineWidth=lw;g.strokeStyle=s<0?'rgba(214,206,232,.85)':shade(col,-.5);g.stroke();// a dud gets a pale rim so it reads on dark tubes
  spr.set(key,cv);return cv;
 }
 function drawPiece(g,p,x,y,size){const cv=sprite(p.s,p.c,size),w=cv.width/DPR;g.drawImage(cv,x-w/2,y-w/2,w,w)}
 function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
 function pal(){return isDark()
- ?{t0:'#3A3153',t1:'#2A2340',edge:'#4D4368',lip:'#453B61',shadow:'rgba(0,0,0,.4)',hint:'#FF7A6E',ok:'#3DDC84',okD:'#1E9E5A',glow:'rgba(61,220,132,.75)',d0:'#24402F',d1:'#1B3125',ink:'#FFF1E2',bank:'#2E2744',bankD:'#1B1628',well:'#211B31',g0:'#221B33',g1:'#433A5E',g2:'#2C2541',g3:'#1A1528',hi:'rgba(255,255,255,.2)',rim:'#5A4E7C',rimD:'#2E2645',muted:'#B6AACB'}
- :{t0:'#FFFFFF',t1:'#F6E9D9',edge:'#E6D2BB',lip:'#FFFFFF',shadow:'rgba(110,60,20,.15)',hint:'#FF5A4E',ok:'#22B86A',okD:'#178A4E',glow:'rgba(34,184,106,.6)',d0:'#F0FBF4',d1:'#D3F2DF',ink:'#2A2140',bank:'#FBEEDD',bankD:'#DDC4A4',well:'#EBD8C0',g0:'#E6D3BC',g1:'#FFFFFF',g2:'#FAF0E3',g3:'#D8C1A5',hi:'rgba(255,255,255,.75)',rim:'#FFFFFF',rimD:'#D9C2A5',muted:'#76698C'}}
+ ?{t0:'#3A3153',t1:'#2A2340',edge:'#4D4368',lip:'#453B61',shadow:'rgba(0,0,0,.4)',hint:'#FF7A6E',ok:'#3DDC84',okD:'#1E9E5A',glow:'rgba(61,220,132,.75)',d0:'#24402F',d1:'#1B3125',ink:'#FFF1E2',tag:'#8E5BD6',tagD:'#5B3399',bank:'#2E2744',bankD:'#1B1628',well:'#211B31',g0:'#221B33',g1:'#433A5E',g2:'#2C2541',g3:'#1A1528',hi:'rgba(255,255,255,.2)',rim:'#5A4E7C',rimD:'#2E2645',muted:'#B6AACB'}
+ :{t0:'#FFFFFF',t1:'#F6E9D9',edge:'#E6D2BB',lip:'#FFFFFF',shadow:'rgba(110,60,20,.15)',hint:'#FF5A4E',ok:'#22B86A',okD:'#178A4E',glow:'rgba(34,184,106,.6)',d0:'#F0FBF4',d1:'#D3F2DF',ink:'#2A2140',tag:'#A05EE0',tagD:'#62309E',bank:'#FBEEDD',bankD:'#DDC4A4',well:'#EBD8C0',g0:'#E6D3BC',g1:'#FFFFFF',g2:'#FAF0E3',g3:'#D8C1A5',hi:'rgba(255,255,255,.75)',rim:'#FFFFFF',rimD:'#D9C2A5',muted:'#76698C'}}
 function rr(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 // a glass cylinder: tube() paints the shadow and the inside wall, glass() goes over the pieces
 function tube(g,P,x,top,w,h,o){
@@ -476,6 +507,10 @@ function badge(g,P,x,y,ps,d,col){
  else{g.beginPath();g.arc(ix,y,h*.26,0,Math.PI*2);g.fillStyle=CO[col[0].c][1];g.fill();g.lineWidth=2;g.stroke()}
  g.lineCap='butt';
 }
+function capTag(g,P,x,y,ps,cap,n){
+ const h=ps*.46,w=ps*1.18;rr(g,x-w/2,y-h/2,w,h,h/2);g.fillStyle=P.tag;g.fill();g.lineWidth=2;g.strokeStyle=P.tagD;g.stroke();
+ g.fillStyle='#fff';g.font=`700 ${Math.max(11,Math.round(h*.6))}px Fredoka,Nunito,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(`${n}/${cap}`,x,y+1);
+}
 function fit(cv){const w=cv.clientWidth,h=cv.clientHeight,W=Math.round(w*DPR),H=Math.round(h*DPR);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}return[w,h]}
 const ease=k=>k<.5?2*k*k:1-((2-2*k)**2)/2;
 
@@ -521,24 +556,29 @@ const clone=cols=>cols.map(c=>c.map(p=>({...p})));
 function startLevel(L){
  closeModals();
  const g=generate(L);
- G={L,init:clone(g.cols),cols:g.cols,bank:[],par:g.par,k:g.k,hist:[],moves:0,sel:-1,boosted:false,won:false,done:[]};
+ G={L,init:clone(g.cols),cols:g.cols,caps0:g.caps.slice(),caps:g.caps.slice(),bank:[],par:g.par,k:g.k,hist:[],moves:0,sel:-1,boosted:false,won:false,done:[]};
  anims=[];shakes={};doneAt={};refreshDone();
  show('game');layout();hud();
- const prev=cfg(L-1);let msg=`Finish ${G.k.N} sets`;
+ const k=G.k,prev=cfg(L-1);let msg=`Finish ${k.N} sets`,long=false;
  if(L===1)msg='Tap a column to lift its top piece, then tap where it goes. The bank holds any one piece.';
- else if(G.k.S>prev.S)msg+=` · New shape: ${SHN[G.k.S-1]}`;
- else if(G.k.K>prev.K)msg+=` · New colour: ${CO[G.k.K-1][0]}`;
- else if(G.k.N>prev.N)msg+=' · One more set than before';
- setTimeout(()=>toast(msg,L===1?4200:2400),260);
+ else if(L===7){msg=`New: a tall column. It only counts as a set when all ${k.lcap} spots are filled.`;long=true}
+ else if(L===11){msg='New: black duds. They have no shape or colour, so they fit nothing. Park them in an empty column or the bank.';long=true}
+ else{
+  if(k.mood==='rest')msg+=' · A breather';else if(k.mood==='spike')msg+=' · A tough one';
+  if(k.S>prev.S)msg+=` · New shape: ${SHN[k.S-1]}`;else if(k.K>prev.K)msg+=` · New colour: ${CO[k.K-1][0]}`;
+  if(k.long)msg+=` · ${k.long>1?'Tall columns need':'Tall column needs'} ${k.lcap}`;
+  if(k.duds)msg+=` · ${k.duds>1?k.duds+' duds':'1 dud'}`;
+ }
+ setTimeout(()=>toast(msg,L===1||long?4600:2600),260);
 }
-function refreshDone(){G.done=G.cols.map(complete)}
+function refreshDone(){G.done=G.cols.map((c,i)=>complete(c,G.caps[i]))}
 // BK is the bank: a one-piece stack that takes anything. -1 means nothing.
 const BK=-2,stk=i=>i===BK?G.bank:G.cols[i];
 function canMove(a,b){
  if(a===b||a===-1||b===-1)return false;const A=stk(a),B=stk(b);
  if(!A.length)return false;
  if(b===BK)return!B.length;
- if(B.length>=CAP)return false;
+ if(B.length>=G.caps[b])return false;
  return!B.length||match(A[A.length-1],B[B.length-1]);
 }
 function anyMove(){const ids=[...G.cols.keys(),BK];for(const a of ids)for(const b of ids)if(canMove(a,b))return true;return false}
@@ -547,30 +587,32 @@ function layout(){
  DPR=Math.min(window.devicePixelRatio||1,2.5);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
  const bh=Math.round(Math.min(92,Math.max(64,H*.14))),Hc=H-bh;
  const C=G.cols.length,rows=C<=6?1:2,per=Math.ceil(C/rows),cw=W/per,ch=Hc/rows;
- const ps=Math.max(14,Math.min(cw*.72,ch*.94/(CAP*1.04+1.55),64)),gap=ps*1.04,tw=ps*1.22,th=CAP*gap+ps*.32,lift=ps*1.15;
+ const MC=Math.max(...G.caps);
+ const ps=Math.max(14,Math.min(cw*.72,ch*.94/(MC*1.04+1.55),64)),gap=ps*1.04,tw=ps*1.22,th=MC*gap+ps*.32,lift=ps*1.15;
  const cols=[];
  for(let i=0;i<C;i++){const row=Math.floor(i/per),idx=i%per,inRow=row<rows-1?per:C-per*(rows-1);
-  const cx=W/2+(idx-(inRow-1)/2)*cw,top=row*ch+(ch-th-lift)/2+lift;
-  cols.push({cx,top,hit:{x:cx-cw/2,y:row*ch,w:cw,h:ch}})}
+  const cth=G.caps[i]*gap+ps*.32,cx=W/2+(idx-(inRow-1)/2)*cw,top=row*ch+(ch-th-lift)/2+lift+th-cth;
+  cols.push({cx,top,th:cth,cap:G.caps[i],hit:{x:cx-cw/2,y:row*ch,w:cw,h:ch}})}
  const dh=bh-14,dw=dh*1.45,bank={x:W/2,y:Hc+bh/2,w:dw,h:dh,bps:Math.min(ps,dh*.7)};
  bank.hit={x:W/2-dw/2-70,y:Hc,w:dw+140,h:bh};
  LAY={W,H,ps,gap,tw,th,cols,bank};
 }
-const slot=(i,j)=>{if(i===BK)return{x:LAY.bank.x,y:LAY.bank.y};const c=LAY.cols[i];return{x:c.cx,y:c.top+LAY.th-LAY.ps*.16-LAY.gap*(j+.5)}};
+const slot=(i,j)=>{if(i===BK)return{x:LAY.bank.x,y:LAY.bank.y};const c=LAY.cols[i];return{x:c.cx,y:c.top+c.th-LAY.ps*.16-LAY.gap*(j+.5)}};
 const liftP=i=>{if(i===BK)return{x:LAY.bank.x,y:LAY.bank.y-LAY.bank.h*.32};const c=LAY.cols[i];return{x:c.cx,y:c.top-LAY.ps*.62}};
 function addAnim(p,a,b){const d=Math.hypot(b.x-a.x,b.y-a.y);anims=anims.filter(q=>q.p!==p);anims.push({p,x0:a.x,y0:a.y,x1:b.x,y1:b.y,t0:performance.now(),dur:RM?1:Math.min(380,170+d*.35),arc:Math.min(LAY.ps*1.1,Math.abs(b.x-a.x)*.2)})}
 function drawBoard(t){
- if(!G||!LAY)return;const P=pal(),g=ctx,{ps,tw,th}=LAY;
+ if(!G||!LAY)return;const P=pal(),g=ctx,{ps,tw}=LAY;
  g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,LAY.W,LAY.H);
  const moving=new Set(anims.map(a=>a.p.id)),hint=G.sel!==-1&&save.set.hints,pulse=RM?.5:.5+.5*Math.sin(t/380);
  G.cols.forEach((col,i)=>{
-  const c=LAY.cols[i];let ox=0;
+  const c=LAY.cols[i],th=c.th;let ox=0;
   if(shakes[i]!==undefined){const e=(t-shakes[i])/340;if(e<1&&e>=0)ox=Math.sin(e*Math.PI*6)*(1-e)*ps*.2;else if(e>=1)delete shakes[i]}
   tube(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel,pulse});
   if(doneAt[i]!==undefined){const e=(t-doneAt[i])/700;if(e>=0&&e<1){g.save();g.globalAlpha=1-e;g.strokeStyle=P.ok;g.lineWidth=4;const s=e*ps*.6;rr(g,c.cx-tw/2-s,c.top-s,tw+s*2,th+s*2,tw*.4+s);g.stroke();g.restore()}else if(e>=1)delete doneAt[i]}
   col.forEach((p,j)=>{if(moving.has(p.id)||(i===G.sel&&j===col.length-1))return;const s=slot(i,j);drawPiece(g,p,s.x+ox,s.y,ps)});
   glass(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel});
   if(G.done[i])badge(g,P,c.cx,c.top-ps*.5,ps,G.done[i],col);
+  else if(c.cap>CAP&&G.sel!==i)capTag(g,P,c.cx+ox,c.top-ps*.5,ps,c.cap,col.length);
  });
  {const B=LAY.bank;let ox=0;
   if(shakes[BK]!==undefined){const e=(t-shakes[BK])/340;if(e<1&&e>=0)ox=Math.sin(e*Math.PI*6)*(1-e)*ps*.2;else if(e>=1)delete shakes[BK]}
@@ -600,11 +642,11 @@ function move(a,b){
  if(b>=0&&G.done[b]){
   const d=G.done[b],col=G.cols[b];doneAt[b]=performance.now()+200;
   setTimeout(()=>{if(!G||G.cols[b]!==col||!G.done[b])return;sfx.done();buzz([20,30,20]);const r=cv.getBoundingClientRect(),c=LAY.cols[b];
-   burst(r.left+c.cx,r.top+c.top+LAY.th/2,col.map(q=>CO[q.c][1]),26)},200);
+   burst(r.left+c.cx,r.top+c.top+c.th/2,col.map(q=>CO[q.c][1]),26)},200);
   if(G.done.filter(Boolean).length<G.k.N)toast(d.s?`${SHN[col[0].s]} set complete`:`${CO[col[0].c][0]} set complete`,1300);
  }
  hud();
- if(G.done.filter(Boolean).length>=G.k.N)win();
+ if(cleared(G.cols,G.caps,G.k.N,G.bank))win();
  else if(!anyMove())setTimeout(()=>{if(G&&!G.won&&!anyMove()&&cur==='game')openStuck()},700);
 }
 function undo(){
@@ -612,8 +654,8 @@ function undo(){
  const[a,b]=G.hist.pop(),from=slot(b,stk(b).length-1),p=stk(b).pop();stk(a).push(p);G.moves=Math.max(0,G.moves-1);// undo is free: the move comes back off the count
  addAnim(p,from,slot(a,stk(a).length-1));G.sel=-1;refreshDone();sfx.drop();hud();
 }
-function restart(){if(!G)return;closeModals();Object.assign(G,{cols:clone(G.init),bank:[],hist:[],moves:0,sel:-1,boosted:false,won:false});anims=[];shakes={};doneAt={};refreshDone();layout();hud();sfx.ui()}
-function boost(){if(!G||G.boosted||G.won)return;closeModals();G.cols.push([]);G.boosted=true;G.sel=-1;refreshDone();layout();hud();sfx.ui();toast('Extra column added · two stars at most',1800)}
+function restart(){if(!G)return;closeModals();Object.assign(G,{cols:clone(G.init),caps:G.caps0.slice(),bank:[],hist:[],moves:0,sel:-1,boosted:false,won:false});anims=[];shakes={};doneAt={};refreshDone();layout();hud();sfx.ui()}
+function boost(){if(!G||G.boosted||G.won)return;closeModals();G.cols.push([]);G.caps.push(CAP);G.boosted=true;G.sel=-1;refreshDone();layout();hud();sfx.ui();toast('Extra column added · two stars at most',1800)}
 function starsFor(){const s=G.moves<=G.par?3:G.moves<=Math.ceil(G.par*1.5)?2:1;return G.boosted?Math.min(2,s):s}
 function win(){
  G.won=true;G.sel=-1;const s=starsFor(),L=G.L,prev=save.stars[L]||0;
@@ -627,7 +669,7 @@ function win(){
  },650);
 }
 function hud(){
- $('gLv').textContent='Level '+G.L;$('gTier').textContent=tier(G.L);$('gMoves').textContent=G.moves;$('gPar').textContent='par '+G.par;
+ $('gLv').textContent='Level '+G.L;$('gTier').textContent=tier(G.L)+(G.k.mood==='rest'?' · Breather':G.k.mood==='spike'?' · Tough one':'');$('gMoves').textContent=G.moves;$('gPar').textContent='par '+G.par;
  const d=Math.min(G.k.N,G.done.filter(Boolean).length);$('gGoal').textContent=`Sets ${d} / ${G.k.N}`;
  const pips=$('gPips');if(pips.children.length!==G.k.N)pips.innerHTML=Array.from({length:G.k.N},()=>'<span class="pip"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>').join('');
  [...pips.children].forEach((e,i)=>e.classList.toggle('on',i<d));
@@ -681,6 +723,8 @@ const MINI=[
  {cap:3,tubes:[[{s:3,c:6},{s:2,c:4}],[{s:0,c:0}]],move:[0,1],ok:false},
  {cap:5,tubes:[[0,2,4,5,7].map(c=>({s:6,c})),[0,1,2,3,4].map(s=>({s,c:0}))],done:true},
  {cap:3,tubes:[[{s:2,c:4},{s:6,c:0}]],bank:{s:4,c:6}},
+ {cap:7,tubes:[[0,3,5,6,1,2].map(s=>({s,c:4})),[{s:4,c:4}]],move:[1,0],ok:true},
+ {cap:3,tubes:[[{s:0,c:0},{s:-1,c:-1}],[]],move:[0,1],ok:true},
 ];
 function drawMini(c,o){
  const[w,h]=fit(c);if(!w)return;const g=c.getContext('2d'),P=pal(),n=o.tubes.length;
@@ -718,8 +762,8 @@ function renderLevels(){
  const top=save.max+12,groups=[];
  for(let L=1;L<=top;L++){const t=tier(L);if(!groups.length||groups[groups.length-1].t!==t)groups.push({t,ls:[]});groups[groups.length-1].ls.push(L)}
  $('lStars').textContent=totalStars();
- $('lvList').innerHTML=groups.map(gr=>{const a=gr.ls[0],z=gr.ls[gr.ls.length-1],k=cfg(a);
-  return`<div class="tierh"><h3>${gr.t}</h3><span>Levels ${a}–${z}${gr.t==='Master'?' and on':''} · ${k.N===cfg(z).N?k.N:k.N+'–'+cfg(z).N} sets</span></div><div class="lgrid">${gr.ls.map(L=>{
+ $('lvList').innerHTML=groups.map(gr=>{const a=gr.ls[0],z=gr.ls[gr.ls.length-1],k=cfg(a),kz=cfg(z);
+  return`<div class="tierh"><h3>${gr.t}</h3><span>Levels ${a}–${z}${gr.t==='Master'?' and on':''} · ${k.B===kz.B?k.B:k.B+'–'+kz.B} sets</span></div><div class="lgrid">${gr.ls.map(L=>{
    if(L>save.max)return`<button class="lt lock" disabled aria-label="Level ${L} locked"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></button>`;
    const s=save.stars[L]||0;return`<button class="lt${L===save.max?' cur':''}" data-l="${L}" aria-label="Level ${L}, ${s} stars">${L}<span class="st">${starSvg(s>0)}${starSvg(s>1)}${starSvg(s>2)}</span></button>`}).join('')}</div>`}).join('');
  const c=$('lvList').querySelector('.cur');if(c)requestAnimationFrame(()=>c.scrollIntoView({block:'center'}));
