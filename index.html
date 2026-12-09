@@ -244,11 +244,16 @@ const CO=[['Red','#EE3B3B'],['Orange','#FF8A1E'],['Yellow','#FFC61A'],['Green','
 const CAP=5;
 function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function shuffle(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-// difficulty curve: sets 2→10, shapes 3→8, colours 3→8, scramble keeps lengthening forever
+// difficulty curve: sets 2→10, shapes 3→8, colours 3→8, scramble keeps lengthening forever.
+// A = share of "crossover" pieces that fit both a shape set and a colour set
+// (e.g. a yellow triangle when there is a triangle set and a yellow set). Those
+// are the real brain-teasers, so none early, then slowly more.
 function cfg(L){
- const N=Math.min(10,2+Math.floor((L-1)/3)),S=Math.min(8,3+Math.floor((L-1)/4)),K=Math.min(8,3+Math.floor((L-1)/5));
+ // one more shape and colour than there are sets, so early boards have no decoy sets
+ const N=Math.min(10,2+Math.floor((L-1)/3)),S=Math.min(8,N+1),K=Math.min(8,N+1);
  const E=(N>=6&&L<45)?3:2;
- return{N,S,K,E,steps:Math.min(520,Math.round((8*N+2*L+6)*(L<=3?.6:1)))};
+ const A=L<=5?0:Math.min(.45,(L-5)*.03);
+ return{N,S,K,E,A,steps:Math.min(520,Math.round((8*N+2*L+6)*(L<=3?.6:1)))};
 }
 function tier(L){const n=cfg(L).N;return n<=2?'Warm-up':n<=4?'Easy':n<=6?'Tricky':n<=8?'Hard':L<45?'Expert':'Master'}
 const match=(a,b)=>a.s===b.s||a.c===b.c;
@@ -261,13 +266,25 @@ function generate(L){
  for(let at=0;at<120;at++){
   const r=rng(Math.imul(L,2654435761)^(at*40503+7));
   const sp=shuffle(r,[...Array(k.S).keys()]),cp=shuffle(r,[...Array(k.K).keys()]);
-  let si=0,ci=0,id=0;const cols=[];
-  for(let i=0;i<k.N;i++){
+  let si=0,ci=0,id=0;const cols=[],goals=[];
+  const alt=r()<.5;// early levels split shape sets and colour sets evenly (and teach both rules)
+  for(let i=0;i<k.N;i++)goals.push((L<=8?(i%2===0)===alt:r()<.5)?{s:sp[si++%sp.length]}:{c:cp[ci++%cp.length]});
+  const gS=new Set(goals.filter(g=>'s'in g).map(g=>g.s)),gC=new Set(goals.filter(g=>'c'in g).map(g=>g.c));
+  const freeC=[...Array(k.K).keys()].filter(c=>!gC.has(c)),freeS=[...Array(k.S).keys()].filter(s=>!gS.has(s));
+  // filler value for a set's other attribute: a crossover value only with chance A,
+  // otherwise a non-goal value that still has room under the decoy limit
+  const cnt={s:{},c:{}};
+  const fill=(free,n,m)=>{let v;const ok=free.filter(x=>(m[x]||0)<CAP-1);
+   if(free.length&&r()>=k.A){const pool=ok.length?ok:free;v=pool[Math.floor(r()*pool.length)]}else v=Math.floor(r()*n);
+   m[v]=(m[v]||0)+1;return v};
+  for(const g of goals){
    const col=[];
-   if(r()<.5){const s=sp[si++%sp.length];for(let j=0;j<CAP;j++)col.push({s,c:Math.floor(r()*k.K),id:id++})}
-   else{const c=cp[ci++%cp.length];for(let j=0;j<CAP;j++)col.push({s:Math.floor(r()*k.S),c,id:id++})}
+   for(let j=0;j<CAP;j++)col.push('s'in g?{s:g.s,c:fill(freeC,k.K,cnt.c),id:id++}:{s:fill(freeS,k.S,cnt.s),c:g.c,id:id++});
    cols.push(col);
   }
+  // early on, no decoys: no non-goal shape or colour with enough pieces to fake a set
+  if(L<=8){const cs={},cc={};cols.flat().forEach(p=>{cs[p.s]=(cs[p.s]||0)+1;cc[p.c]=(cc[p.c]||0)+1});
+   if(Object.keys(cs).some(v=>!gS.has(+v)&&cs[v]>=CAP)||Object.keys(cc).some(v=>!gC.has(+v)&&cc[v]>=CAP))continue}
   for(let i=0;i<k.E;i++)cols.push([]);
   const C=cols.length,touched=Array(C).fill(false),path=[];
   let lx=-1,ly=-1;
