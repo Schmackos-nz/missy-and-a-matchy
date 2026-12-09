@@ -376,6 +376,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .sndpv span{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;background:var(--card);font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .sndpv span svg{width:14px;height:14px;fill:currentColor}
 .sndpv:active{transform:scale(.97)}
+.sndpv.on>svg{animation:sndbeat .36s ease-in-out 4}@keyframes sndbeat{50%{transform:scale(1.15)}}
 #skins .top h2{flex:1}
 .sktabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;background:rgba(127,127,127,.2);border-radius:11px;padding:2px;margin:0 14px 12px;max-width:520px;align-self:center;width:calc(100% - 28px)}
 .sktabs button{padding:8px 2px;border-radius:9px;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--ink);transition:background .2s}
@@ -2322,7 +2323,8 @@ $('friendsBtn').onclick=()=>{sfx.ui();openFriends()};
 $('hSkins').onclick=()=>{sfx.ui();show('skins')};
 $('skCoins').onclick=openShop;
 document.querySelectorAll('#skins .sktabs button').forEach(b=>b.onclick=()=>{skTab=b.dataset.tab;sfx.ui();document.querySelectorAll('#skins .sktabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});renderSkins();$('skins').querySelector('.scroll-y').scrollTop=0});
-$('skGrid').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(b&&!b.disabled)pickSkin(b.dataset.sk)});
+$('skGrid').addEventListener('click',e=>{const h=e.target.closest('[data-hear]');if(h){hearPack(h.dataset.hear);h.classList.add('on');setTimeout(()=>h.classList.remove('on'),1500);return}
+ const b=e.target.closest('[data-sk]');if(b&&!b.disabled)pickSkin(b.dataset.sk)});
 $('frRefresh').onclick=()=>{sfx.ui();loadFriends()};
 $('frAdd').addEventListener('submit',e=>{e.preventDefault();addFriend($('frIn').value)});
 $('frName').addEventListener('change',()=>{save.pname=$('frName').value.trim().slice(0,20);persist();syncMe().catch(()=>{})});
