@@ -231,11 +231,11 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <div class="card"><canvas data-mini="1"></canvas><div><h3>Or same colour</h3><p>It can also land on the same colour, whatever the shape.</p></div></div>
   <div class="card"><canvas data-mini="2"></canvas><div><h3>No match, no move</h3><p>Empty columns take anything. Otherwise the two pieces must share a shape or a colour.</p></div></div>
   <div class="card"><canvas data-mini="3"></canvas><div><h3>Five makes a set</h3><p>Five of one shape, or five of one colour, glows green. Sets never lock, so you can still take pieces back out.</p></div></div>
-  <div class="card"><canvas data-mini="4"></canvas><div><h3>The bank</h3><p>One spare spot under the board that takes any single piece. Tap the bank to park a lifted piece, and tap it again to pick it back up.</p></div></div>
+  <div class="card"><canvas data-mini="4"></canvas><div><h3>The bank</h3><p>A boost: one spare spot under the board that takes any single piece. Tap the bank to park a lifted piece, and tap it again to pick it back up.</p></div></div>
   <div class="card"><canvas data-mini="5"></canvas><div><h3>Tall columns</h3><p>Some levels have a column that holds 6 or 7. It only counts as a set when every spot is filled, so you need the extras. The purple tag shows how full it is.</p></div></div>
-  <div class="card"><canvas data-mini="6"></canvas><div><h3>Black duds</h3><p>Duds have no shape and no colour. Nothing stacks on them except another dud, and they never count toward a set. Park them in an empty column or the bank.</p></div></div>
+  <div class="card"><canvas data-mini="6"></canvas><div><h3>Black duds</h3><p>Duds have no shape and no colour. Nothing stacks on them except another dud, and they never count toward a set. Park them in an empty column.</p></div></div>
   <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets glowing at the same time, with every coloured piece in a set. Levels add shapes and colours as you climb, with the odd breather and the odd tough one along the way. Finish within par for three stars. Each level also has a move limit, from 1.5 to 2.5 times par depending on how hard it is. Undo is free and gives the move back.</p></div></div>
-  <div class="card wide"><div><h3>Coins and boosts</h3><p>Stuck? Tap Boosts to spend coins on an extra column, par +3, breathing room (a much higher par and many more moves), or two sets finished for you. Boosts never cost you a star. Earn coins by clearing every 10th level, by watching an advert, or in the coin shop.</p></div></div>
+  <div class="card wide"><div><h3>Coins and boosts</h3><p>Stuck? Tap Boosts to spend coins on an extra column, a bank that holds one piece, par +3, breathing room (a much higher par and many more moves), or two sets finished for you. Boosts never cost you a star. Earn coins by clearing every 10th level, by watching an advert, or in the coin shop.</p></div></div>
  </div>
 </section>
 
@@ -380,9 +380,10 @@ function shorten(cols,caps,mv,N){
    break}
  }
  return mv}
-// A* over the game rules (bank included), for an exact par on small boards. -1 if over budget.
+// A* over the game rules, for an exact par on small boards. -1 if over budget.
+// The bank is a boost now, so par is found without it (useBank false).
 // Pieces are numbers: shape*8+colour, and -1 for a dud.
-function solve(cols0,caps,N,limit){
+function solve(cols0,caps,N,limit,useBank=false){
  const S=x=>x<0?-1:x>>3,C=x=>x<0?-1:x&7,m=(a,b)=>S(a)===S(b)||C(a)===C(b);
  const brk=col=>{if(!col.length)return 0;const s=S(col[0]),c=C(col[0]);let a=true,b=true;
   for(let i=1;i<col.length;i++){a=a&&S(col[i])===s;b=b&&C(col[i])===c;if(!a&&!b)return i}return col.length};
@@ -400,9 +401,10 @@ function solve(cols0,caps,N,limit){
  for(let exp=0;heap.length&&exp<limit;exp++){
   const n=pop();if(seen.get(key(n.cols,n.bank))<n.g)continue;
   if(won(n.cols,n.bank===-9||n.bank===-1?-1:n.bank))return n.g;
-  for(let a=-1;a<n.cols.length;a++){
+  const lo=useBank?-1:0;
+  for(let a=lo;a<n.cols.length;a++){
    const A=a<0?(n.bank!==-9?[n.bank]:[]):n.cols[a];if(!A.length||(a>=0&&done(A,a)))continue;const p=A[A.length-1];
-   for(let b=-1;b<n.cols.length;b++){if(a===b)continue;
+   for(let b=lo;b<n.cols.length;b++){if(a===b)continue;
     if(b<0){if(n.bank!==-9)continue}else{const B=n.cols[b];if(B.length>=caps[b]||(B.length&&!m(p,B[B.length-1]))||(!B.length&&A.length===1&&a>=0&&caps[a]===caps[b]))continue}
     const cols=n.cols.slice();let bank=n.bank;
     if(a<0)bank=-9;else cols[a]=A.slice(0,-1);
@@ -651,13 +653,13 @@ const clone=cols=>cols.map(c=>c.map(p=>({...p})));
 function startLevel(L){
  closeModals();
  const g=generate(L);
- G={L,init:clone(g.cols),cols:g.cols,caps0:g.caps.slice(),caps:g.caps.slice(),bank:[],par:g.par,k:g.k,hist:[],moves:0,sel:-1,boosted:false,won:false,done:[],sets:g.sets.map(x=>x.slice()),sol:g.sol,auto:0,limit:g.limit,par0:g.par,limit0:g.limit};
+ G={L,init:clone(g.cols),cols:g.cols,caps0:g.caps.slice(),caps:g.caps.slice(),bank:[],par:g.par,k:g.k,hist:[],moves:0,sel:-1,boosted:false,won:false,done:[],sets:g.sets.map(x=>x.slice()),sol:g.sol,auto:0,limit:g.limit,par0:g.par,limit0:g.limit,hasBank:false};
  anims=[];shakes={};doneAt={};refreshDone();
  show('game');layout();hud();
  const k=G.k,prev=cfg(L-1);let msg=`Finish ${k.N} sets in ${G.limit} moves`,long=false;
- if(L===1)msg='Tap a column to lift its top piece, then tap where it goes. The bank holds any one piece.';
+ if(L===1)msg='Tap a column to lift its top piece, then tap where it goes.';
  else if(L===7){msg=`New: a tall column. It only counts as a set when all ${k.lcap} spots are filled.`;long=true}
- else if(L===11){msg='New: black duds. They have no shape or colour, so they fit nothing. Park them in an empty column or the bank.';long=true}
+ else if(L===11){msg='New: black duds. They have no shape or colour, so they fit nothing. Park them in an empty column.';long=true}
  else{
   if(k.mood==='rest')msg+=' · A breather';else if(k.mood==='spike')msg+=' · A tough one';
   if(k.S>prev.S)msg+=` · New shape: ${SHN[k.S-1]}`;else if(k.K>prev.K)msg+=` · New colour: ${CO[k.K-1][0]}`;
@@ -668,12 +670,12 @@ function startLevel(L){
  setTimeout(()=>toast(msg,L===1||long?4600:2600),260);
 }
 function refreshDone(){G.done=G.cols.map((c,i)=>complete(c,G.caps[i]))}
-// BK is the bank: a one-piece stack that takes anything. -1 means nothing.
+// BK is the bank, a bought boost: a one-piece stack that takes anything. -1 means nothing.
 const BK=-2,stk=i=>i===BK?G.bank:G.cols[i];
 function canMove(a,b){
  if(a===b||a===-1||b===-1)return false;const A=stk(a),B=stk(b);
  if(!A.length)return false;
- if(b===BK)return!B.length;
+ if(b===BK)return G.hasBank&&!B.length;
  if(B.length>=G.caps[b])return false;
  return!B.length||match(A[A.length-1],B[B.length-1]);
 }
@@ -681,7 +683,7 @@ function anyMove(){const ids=[...G.cols.keys(),BK];for(const a of ids)for(const 
 function layout(){
  if(!G)return;const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
  DPR=Math.min(window.devicePixelRatio||1,2.5);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
- const bh=Math.round(Math.min(92,Math.max(64,H*.14))),Hc=H-bh;
+ const bh=G.hasBank?Math.round(Math.min(92,Math.max(64,H*.14))):8,Hc=H-bh;
  const C=G.cols.length,rows=C<=6?1:2,per=Math.ceil(C/rows),cw=W/per,ch=Hc/rows;
  const MC=Math.max(...G.caps);
  const ps=Math.max(14,Math.min(cw*.72,ch*.94/(MC*1.04+1.55),64)),gap=ps*1.04,tw=ps*1.22,th=MC*gap+ps*.32,lift=ps*1.15;
@@ -690,7 +692,7 @@ function layout(){
   const cth=G.caps[i]*gap+ps*.32,cx=W/2+(idx-(inRow-1)/2)*cw,top=row*ch+(ch-th-lift)/2+lift+th-cth;
   cols.push({cx,top,th:cth,cap:G.caps[i],hit:{x:cx-cw/2,y:row*ch,w:cw,h:ch}})}
  const dh=bh-14,dw=dh*1.45,bank={x:W/2,y:Hc+bh/2,w:dw,h:dh,bps:Math.min(ps,dh*.7)};
- bank.hit={x:W/2-dw/2-70,y:Hc,w:dw+140,h:bh};
+ bank.hit=G.hasBank?{x:W/2-dw/2-70,y:Hc,w:dw+140,h:bh}:{x:0,y:0,w:0,h:0};
  LAY={W,H,ps,gap,tw,th,cols,bank};
 }
 const slot=(i,j)=>{if(i===BK)return{x:LAY.bank.x,y:LAY.bank.y};const c=LAY.cols[i];return{x:c.cx,y:c.top+c.th-LAY.ps*.16-LAY.gap*(j+.5)}};
@@ -710,7 +712,7 @@ function drawBoard(t){
   if(G.done[i])badge(g,P,c.cx,c.top-ps*.5,ps,G.done[i],col);
   else if(c.cap>CAP&&G.sel!==i)capTag(g,P,c.cx+ox,c.top-ps*.5,ps,c.cap,col.length);
  });
- {const B=LAY.bank;let ox=0;
+ if(G.hasBank){const B=LAY.bank;let ox=0;
   if(shakes[BK]!==undefined){const e=(t-shakes[BK])/340;if(e<1&&e>=0)ox=Math.sin(e*Math.PI*6)*(1-e)*ps*.2;else if(e>=1)delete shakes[BK]}
   dish(g,P,B.x+ox,B.y,B.w,B.h,{hint:hint&&canMove(G.sel,BK),sel:G.sel===BK});
   g.font='800 15px Nunito,system-ui,sans-serif';g.fillStyle=P.muted;g.textBaseline='middle';g.textAlign='right';g.fillText('Bank',B.x-B.w/2-12+ox,B.y);
@@ -758,10 +760,10 @@ const need=()=>G.k.N-G.auto;
 function restart(){if(!G)return;closeModals();Object.assign(G,{cols:clone(G.init),caps:G.caps0.slice(),bank:[],hist:[],moves:0,sel:-1,won:false});anims=[];shakes={};doneAt={};refreshDone();layout();hud();sfx.ui()}
 function starsFor(){return G.moves<=G.par?3:G.moves<=Math.ceil(G.par*1.5)?2:1}
 function win(){
- G.won=true;G.sel=-1;const s=starsFor(),L=G.L,prev=save.stars[L]||0;
+ G.won=true;G.sel=-1;const s=starsFor(),L=G.L,prev=save.stars[L]||0,g0=G;
  let rew=0;if(L%10===0&&!save.rew.includes(L)){save.rew.push(L);save.coins+=TENTH_COINS;rew=TENTH_COINS}
  save.stars[L]=Math.max(prev,s);save.max=Math.max(save.max,L+1);persist();hud();renderCoins();
- setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur!=='game'||!G||G.L!==L)return;
+ setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur!=='game'||G!==g0||!G.won)return;
   $('wTitle').textContent=`Level ${L} complete`;$('wMoves').textContent=`${G.moves} moves`;$('wPar').textContent=`par ${G.par}`;
   $('wReward').classList.remove('on');if(rew){$('wRewardT').textContent=`+${rew} coins for clearing level ${L}`;setTimeout(()=>{$('wReward').classList.add('on');sfx.coin()},1000)}
   $('wNote').textContent=s===3?(prev===3?'Three stars again.':'Perfect. Three stars.'):`Finish in ${G.par} moves or fewer for three stars.`;
@@ -781,7 +783,7 @@ let toastT=0;
 function toast(m,ms){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms||1600)}
 function openStuck(out){$('sUndo').disabled=!G.hist.length;
  $('sTitle').textContent=out?'Out of moves':'No moves left';
- $('sText').textContent=out?`That's all ${G.limit} moves for this level. Undo gives moves back, so step back and try another way, use a boost, or start fresh.`:'Every top piece is blocked and the bank is full. Step back, use a boost, or start fresh.';
+ $('sText').textContent=out?`That's all ${G.limit} moves for this level. Undo gives moves back, so step back and try another way, use a boost, or start fresh.`:`Every top piece is blocked${G.hasBank?' and the bank is full':''}. Step back, use a boost, or start fresh.`;
  $('stuckM').classList.add('on')}
 // the advert stays up until it is finished or given up on, whatever else happens
 function closeModals(){document.querySelectorAll('.modal.on:not(#adM)').forEach(m=>m.classList.remove('on'))}
@@ -792,6 +794,8 @@ const coinSvg='<svg class="cn"><use href="#coin"/></svg>';
 const BOOSTS=[
  {id:'col',name:'Extra column',cost:40,icon:'<rect x="5" y="3.5" width="9" height="17" rx="3.5"/><path d="M19 9v6M16 12h6"/>',
   desc:()=>'An empty column for the rest of this level.',why:()=>G.boosted?'Used':''},
+ {id:'bank',name:'Bank',cost:50,icon:'<rect x="3.5" y="8" width="17" height="10" rx="5"/><path d="M8 13h8"/>',
+  desc:()=>'A spare spot under the board that holds any one piece, for the rest of this level.',why:()=>G.hasBank?'Owned':''},
  {id:'par',name:'Par +3',cost:75,icon:'<path d="M6 21V3.5"/><path d="M6 4.5h11.5l-2.8 4 2.8 4H6"/>',
   desc:()=>`Par goes from ${G.par} to ${G.par+3}, so three stars come easier.`,why:()=>''},
  {id:'room',name:'Breathing room',cost:120,icon:'<path d="M3 12h6M15 12h6"/><path d="M6 9l-3 3 3 3M18 9l3 3-3 3"/><path d="M12 5v14"/>',
@@ -826,6 +830,7 @@ function buyBoost(id){
  if(save.coins<b.cost){openShop();return}
  save.coins-=b.cost;persist();closeModals();G.sel=-1;
  if(id==='col'){G.cols.push([]);G.caps.push(CAP);G.init.push([]);G.caps0.push(CAP);G.boosted=true;refreshDone();layout();hud();sfx.ui();toast('Extra column added',1600)}
+ else if(id==='bank'){G.hasBank=true;layout();hud();sfx.ui();toast('Bank added: tap it to park a lifted piece',2000)}
  else if(id==='par'){G.par+=3;hud();sfx.coin();toast(`Par is now ${G.par}`,1600)}
  else if(id==='room'){const r=room();G.par+=r.par;G.limit+=r.moves;hud();sfx.coin();toast(`Par ${G.par} · ${G.limit-G.moves} moves left`,1800)}
  else autoFinish();
@@ -997,7 +1002,7 @@ $('stuckM').addEventListener('click',e=>{if(e.target.id==='stuckM')closeModals()
 addEventListener('keydown',e=>{
  if(cur!=='game'||!G||ad)return;
  if(/^[0-9]$/.test(e.key)){const i=e.key==='0'?9:+e.key-1;if(i<G.cols.length)tap(i)}
- else if(e.key==='b')tap(BK);else if(e.key==='z'||e.key==='u')undo();else if(e.key==='r')restart();else if(e.key==='Escape'){G.sel=-1}
+ else if(e.key==='b'&&G.hasBank)tap(BK);else if(e.key==='z'||e.key==='u')undo();else if(e.key==='r')restart();else if(e.key==='Escape'){G.sel=-1}
 });
 addEventListener('resize',()=>{DPR=Math.min(window.devicePixelRatio||1,2.5);if(G)layout();if(cur==='how')drawHow()});
 const reTheme=()=>{if(cur==='how')drawHow()};
