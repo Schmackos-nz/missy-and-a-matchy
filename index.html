@@ -169,6 +169,31 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
  .adx:hover{background:rgba(255,255,255,.26)}
  .brow:has(.price:not(:disabled):hover){box-shadow:inset 0 2px 4px rgba(0,0,0,.08),0 0 0 2px var(--line)}
 }
+#levels{position:fixed}
+.mapscroll.drag{cursor:grabbing}
+@media (hover:hover){.mapscroll{cursor:grab}}
+.mjump{--c:#FF5A4E;--e:#B02E24;position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,140%);z-index:5;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;border:2px solid var(--e);color:#fff;font:600 17px Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 var(--e);
+ background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 50%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:0 4px 0 var(--e),0 10px 18px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+.mjump.on{transform:translate(-50%,0);pointer-events:auto}
+.mjump>svg:first-child{width:32px;height:32px}
+.mjump .ar{width:18px;height:18px;transition:transform .2s}
+.mjump.up .ar{transform:rotate(180deg)}
+@media (hover:hover){.mjump.on:hover{filter:brightness(1.08)}}
+/* changelog */
+.verbtn{margin:2px auto 0;background:none;border:0;color:var(--ink2,inherit);opacity:.7;font:800 13px Nunito,sans-serif;padding:8px 14px;border-radius:99px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+@media (hover:hover){.verbtn:hover{opacity:1;background:rgba(127,127,127,.14)}}
+.vdot{display:none;width:8px;height:8px;border-radius:50%;background:#FF5A4E;box-shadow:0 0 0 3px rgba(255,90,78,.25)}
+.verbtn.new .vdot{display:inline-block}.verbtn.new{opacity:1}
+.logsheet{text-align:left;max-height:min(640px,86vh);display:flex;flex-direction:column}
+.logsheet h2{text-align:center}
+.loglist{overflow-y:auto;margin:6px -8px 0;padding:0 8px}
+.loglist section{padding:12px 0;border-top:2px solid var(--line)}
+.loglist section:first-child{border-top:0}
+.loglist h3{font:600 18px Fredoka,Nunito,sans-serif;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.loglist h3 small{font:800 12px Nunito,sans-serif;opacity:.6}
+.loglist h3 .cur{font:800 11px Nunito,sans-serif;background:#4DBB2F;color:#fff;border-radius:99px;padding:2px 8px}
+.loglist ul{margin:0;padding-left:20px}
+.loglist li{margin:3px 0;line-height:1.35;font-weight:700;font-size:14px}
 /* super stars: the fewest-moves finish */
 .bigstars.sup svg.on,.mn .st svg.on.sup{fill:url(#supg)}
 .bigstars.sup svg.on{filter:drop-shadow(0 0 10px rgba(255,138,216,.8));animation:pop .5s cubic-bezier(.2,1.7,.4,1) forwards,supglow 1.6s ease-in-out .6s infinite}
@@ -291,6 +316,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
    </div>
    <div class="stats"><span><svg><use href="#star"/></svg><b id="hStars">0</b>&nbsp;stars</span><span id="hCleared">0 levels cleared</span></div>
    <div class="hfb"><button class="ghost" id="hFb"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg>Report a bug or idea</button></div>
+   <button class="verbtn" id="verBtn"><span id="verT">v1.0</span> · What's new<i class="vdot" id="verDot"></i></button>
   </div>
  </div>
 </section>
@@ -298,6 +324,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 <section id="levels" class="screen">
  <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Map</h2><span class="meta"><svg><use href="#star"/></svg><span id="lStars">0</span></span></div>
  <div class="scroll-y mapscroll" id="lvList"></div>
+ <button class="mjump" id="mJump" aria-label="Back to your level"><svg viewBox="0 0 40 40"><use href="#missy"/></svg><span id="mJumpT">Level 1</span><svg class="i ar" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
 </section>
 
 <section id="how" class="screen">
@@ -388,6 +415,11 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <button class="primary" id="adClaim" style="justify-content:center">Collect <svg class="cn" style="width:30px;height:30px"><use href="#coin"/></svg> <span class="adN">15</span></button>
 </div></div>
 
+<div class="modal" id="logM"><div class="sheet logsheet">
+ <button class="ibtn x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <h2>What's new</h2>
+ <div class="loglist" id="logList"></div>
+</div></div>
 <div class="modal" id="fbM"><div class="sheet">
  <button class="ibtn x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
  <h2>Tell us</h2>
@@ -618,7 +650,7 @@ const SKEY='shapeshade.v1';
 let save={max:1,stars:{},sup:[],best:{},set:{sound:true,vib:true,hints:true},coins:0,wallet:50000,rew:[],tut:false,seen:[]};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save={max:Math.max(1,s.max|0),stars:s.stars||{},set:{...save.set,...(s.set||{})},
  coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,mapAt:s.mapAt|0,mapMax:s.mapMax|0,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[],sup:Array.isArray(s.sup)?s.sup:[],best:s.best&&typeof s.best==='object'?s.best:{},
- starsV:s.starsV|0};
+ starsV:s.starsV|0,verSeen:typeof s.verSeen==='string'?s.verSeen:''};
  // stars got easier (issue #3); old saves never kept move counts, so every cleared level goes up one star, once
  if(save.starsV<2){for(const k in save.stars)save.stars[k]=Math.min(3,(+save.stars[k]||0)+1);save.starsV=2}}catch(e){}
 if(!save.starsV)save.starsV=2;
@@ -1007,7 +1039,21 @@ const AD_COINS=15,TENTH_COINS=100,AD_SECS=15;
 // Reports go to a small Cloudflare Worker that holds the Discord webhook and a GitHub token,
 // so neither secret is ever in this page. On claude.ai the request is blocked, so the form
 // falls back to copying the message.
-const FEEDBACK_URL='https://missy-feedback.salostuce.workers.dev',BUILD='2026-12-09';
+// Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
+const CHANGELOG=[
+ {v:'1.7',d:'2026-12-09',items:['Drag the map up and down to look at other lands, with a button to jump back to your level','The Tutorial button no longer covers the Meadow sign','A changelog, right here']},
+ {v:'1.6',d:'2026-12-09',items:['Par is now called the goal','Three stars are easier: finish within the goal plus a quarter','Super stars for finishing in the fewest possible moves','Every level you had already cleared went up one star']},
+ {v:'1.5',d:'2026-12-09',items:['A world map in place of the level list, with Missy hopping between levels','Seven lands: Meadow, Beach, Desert, Snowy Peaks, Volcano, Candy Land and Starry Sky','Each land gives the pillars its own look']},
+ {v:'1.4',d:'2026-12-09',items:['Report a bug or idea from inside the game','Black dud pieces can be dropped on anything']},
+ {v:'1.3',d:'2026-12-09',items:['The game is now called Missy and a Matchy','A tutorial level, and a quick explainer the first time something new shows up']},
+ {v:'1.2',d:'2026-12-09',items:['Stone pillars with windows in place of tubes','Pieces touching a match glow and pulse','Their own sounds for shape matches and colour matches']},
+ {v:'1.1',d:'2026-12-09',items:['Coins, the coin store and Boosts','A move limit on every level']},
+ {v:'1.0',d:'2026-12-09',items:['First release: stack by shape or colour, five make a set']},
+];
+const VERSION=CHANGELOG[0].v;
+function renderLog(){$('logList').innerHTML=CHANGELOG.map((c,i)=>`<section><h3>Version ${c.v}${i===0?'<span class="cur">Current</span>':''}<small>${c.d}</small></h3><ul>${c.items.map(t=>`<li>${t}</li>`).join('')}</ul></section>`).join('')}
+function renderVer(){$('verT').textContent='v'+VERSION;$('verBtn').classList.toggle('new',save.tut&&save.verSeen!==VERSION)}
+const FEEDBACK_URL='https://missy-feedback.salostuce.workers.dev',BUILD=VERSION;
 let fbKind='bug',fbBusy=false;
 function fbContext(){const c={build:BUILD,screen:innerWidth+'x'+innerHeight,theme:isDark()?'dark':'light',ua:navigator.userAgent.slice(0,160),maxLevel:save.max,coins:save.coins};
  if(G){Object.assign(c,{level:G.tut?'tutorial':G.L,moves:G.moves,limit:G.limit,par:G.par,sets:(G.done.filter(Boolean).length+G.auto)+'/'+G.k.N,won:G.won})}return c}
@@ -1201,7 +1247,7 @@ const starSvg=(on,sup)=>`<svg class="${on?'on':''}${sup?' sup':''}"><use href="#
 const totalSup=()=>save.sup.length;
 function renderHome(){
  const resume=G&&!G.won;$('playWord').textContent=resume?'Continue':'Play';$('playLvl').textContent=resume&&G.tut?'Tutorial':!resume&&!save.tut?'Tutorial':'Level '+(resume?G.L:save.max);
- renderCoins();$('hStars').textContent=totalStars()+(totalSup()?` · ✦ ${totalSup()} super`:'');const c=save.max-1;$('hCleared').textContent=`${c} level${c===1?'':'s'} cleared`;
+ renderCoins();renderVer();$('hStars').textContent=totalStars()+(totalSup()?` · ✦ ${totalSup()} super`:'');const c=save.max-1;$('hCleared').textContent=`${c} level${c===1?'':'s'} cleared`;
 }
 /* ---------- world map ---------- */
 // Levels sit on a winding road through lands of 15 levels each. Each land has its own ground,
@@ -1226,7 +1272,7 @@ const TERRAINS=[
 const regionOf=L=>Math.floor((Math.max(1,L)-1)/REGION);
 const terrainOf=L=>TERRAINS[regionOf(L)%TERRAINS.length];
 const regionName=r=>TERRAINS[r%TERRAINS.length].name+(r>=TERRAINS.length?' '+['','II','III','IV','V','VI'][Math.min(5,Math.floor(r/TERRAINS.length))]:'');
-const MSTEP=96,MBAN=96,MBOT=150,MTOP=150;
+const MSTEP=96,MBAN=96,MBOT=230,MTOP=150;
 let MAP=null,walking=false;
 const DECO={
  tree:(c)=>`<rect x="-3" y="0" width="6" height="15" rx="2" fill="#7A4E26"/><circle r="14" cy="-6" fill="#3E9B4F"/><circle r="7" cx="-5" cy="-11" fill="#5DBA6B"/>`,
@@ -1258,7 +1304,7 @@ function mapGeo(){
  const x=L=>W/2+Math.min(W*.3,150)*Math.sin((L-1)*.72);
  return{W,H,top,x,y}
 }
-function renderLevels(){
+function renderLevels(keep){
  const g=mapGeo(),{W,H,top,x,y}=g,R=regionOf(top),r=rng(12345);let svg='',html='';
  const curL=save.max;
  for(let k=0;k<=R;k++){
@@ -1284,18 +1330,24 @@ function renderLevels(){
  for(let L=1;L<=top;L++){const s2=save.stars[L]||0,lock=L>save.max,su=save.sup.includes(L),st=lock?'':`<span class="st">${starSvg(s2>0,su)}${starSvg(s2>1,su)}${starSvg(s2>2,su)}</span>`;
   html+=lock?`<button class="mn lock" disabled style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px" aria-label="Level ${L} locked"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></button>`
    :`<button class="mn${L===curL?' cur':''}" data-l="${L}" style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px" aria-label="Level ${L}, ${s2} stars">${st}${L}</button>`}
- html+=`<button class="mstart" id="mStart" style="left:${x(1).toFixed(0)}px;top:${(y(1)+70).toFixed(0)}px">Tutorial</button>`;
+ html+=`<button class="mstart" id="mStart" style="left:${x(1).toFixed(0)}px;top:${(y(1)+165).toFixed(0)}px">Tutorial</button>`;/* below the first land's sign */
  html+=`<div class="mav" id="mav"><svg viewBox="0 0 40 40"><use href="#missy"/></svg></div>`;
  $('lStars').textContent=totalStars();
  $('lvList').innerHTML=`<div class="map" style="height:${H.toFixed(0)}px;max-width:${W}px"><svg width="${W}" height="${H.toFixed(0)}" viewBox="0 0 ${W} ${H.toFixed(0)}" aria-hidden="true">${svg}</svg>${html}</div>`;
  MAP=g;
  // Missy stands where she was last; after a win she walks on to the new level
  const from=Math.min(save.max,Math.max(1,save.mapAt||save.max));placeAvatar(from);
- const el=$('lvList');el.scrollTop=y(from)-el.clientHeight*.55;
+ const el=$('lvList');if(!keep)el.scrollTop=y(from)-el.clientHeight*.55;requestAnimationFrame(mapJump);
  // walk on only when a new level has opened since the map was last seen, not after a replay
- if(from<save.max&&save.max>(save.mapMax||0))setTimeout(()=>walkTo(save.max),450);
+ if(!keep&&from<save.max&&save.max>(save.mapMax||0))setTimeout(()=>walkTo(save.max),450);
  if(save.mapMax!==save.max){save.mapMax=save.max;persist()}
 }
+// the current level's spot on screen: show the jump-back button when it is out of view
+function mapJump(){
+ const b=$('mJump');if(!b||!MAP||cur!=='levels')return;const el=$('lvList'),cy=MAP.y(save.max),top=el.scrollTop,h=el.clientHeight;
+ const off=cy<top+40||cy>top+h-40;b.classList.toggle('on',off&&!walking);b.classList.toggle('up',cy<top+40);$('mJumpT').textContent='Level '+save.max;
+}
+function mapScrollTo(yc,smooth=true){const el=$('lvList');el.scrollTo({top:yc-el.clientHeight*.55,behavior:smooth&&!RM?'smooth':'auto'})}
 const avPos=L=>({x:MAP.x(L),y:MAP.y(L)-(L===save.max?58:52)});
 function placeAvatar(L,dx,dy){const a=$('mav');if(!a)return;const p=dx===undefined?avPos(L):{x:dx,y:dy};a.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`}
 // hop from level to level along the road; a long way is one big glide
@@ -1307,7 +1359,7 @@ function walkTo(L,then){
  const hop=()=>{const to=stops[i],a=avPos(prev),b=avPos(to),dur=RM?1:stops.length>1?190:520,t0=performance.now();tone(520+((i*3)%7)*60,.06,'sine',.06);
   const step=t=>{const e=Math.min(1,(t-t0)/dur),k=ease(e);placeAvatar(0,a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k-Math.sin(Math.PI*e)*(stops.length>1?16:40));
    const want=a.y+(b.y-a.y)*k-el.clientHeight*.5;el.scrollTop+=(want-el.scrollTop)*.12;
-   if(e<1)requestAnimationFrame(step);else{prev=to;i++;if(i<stops.length)hop();else{walking=false;save.mapAt=L;persist();placeAvatar(L);if(then)setTimeout(then,160)}}};
+   if(e<1)requestAnimationFrame(step);else{prev=to;i++;if(i<stops.length)hop();else{walking=false;save.mapAt=L;persist();placeAvatar(L);mapJump();if(then)setTimeout(then,160)}}};
   requestAnimationFrame(step)};
  hop();
 }
@@ -1321,6 +1373,7 @@ $('playBtn').onclick=()=>{sfx.ui();if(G&&!G.won){show('game');hud();coach()}else
 $('howTut').onclick=()=>{sfx.ui();startTutorial()};
 $('tGo').onclick=()=>{sfx.ui();startLevel(Math.max(1,save.max===1?1:save.max))};
 $('iOk').onclick=closeIntro;
+$('verBtn').onclick=()=>{sfx.ui();renderLog();$('logM').classList.add('on');save.verSeen=VERSION;persist();renderVer()};
 $('gFb').onclick=openFeedback;$('hFb').onclick=openFeedback;$('fbForm').addEventListener('submit',sendFeedback);
 document.querySelectorAll('.fbseg [data-k]').forEach(b=>b.onclick=()=>{fbKind=b.dataset.k;sfx.ui();fbRender()});
 $('fbCopy').onclick=()=>{navigator.clipboard.writeText(fbText()).then(()=>{$('fbCopy').textContent='Copied'},()=>{$('fbCopy').textContent='Select the text above and copy it'})};
@@ -1329,6 +1382,15 @@ $('levelsBtn').onclick=()=>{sfx.ui();show('levels')};
 $('howBtn').onclick=()=>{sfx.ui();show('how')};
 $('setBtn').onclick=()=>{sfx.ui();show('settings')};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{sfx.ui();show('home')});
+$('lvList').addEventListener('scroll',mapJump,{passive:true});
+$('mJump').onclick=()=>{sfx.ui();if(MAP)mapScrollTo(MAP.y(save.max))};
+// drag the map with a mouse (touch already scrolls it); a drag is not a tap on a level
+{let dn=null,dragged=false;const el=$('lvList');
+ el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;dn={y:e.clientY,t:el.scrollTop};dragged=false});
+ addEventListener('pointermove',e=>{if(!dn)return;const d=e.clientY-dn.y;if(!dragged&&Math.abs(d)>6){dragged=true;el.classList.add('drag')}if(dragged){el.scrollTop=dn.t-d;e.preventDefault()}});
+ addEventListener('pointerup',()=>{if(!dn)return;dn=null;el.classList.remove('drag');if(dragged)setTimeout(()=>dragged=false,0)});
+ el.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault();dragged=false}},true);
+ el.addEventListener('dragstart',e=>e.preventDefault());}
 $('lvList').addEventListener('click',e=>{if(walking)return;if(e.target.closest('#mStart')){sfx.ui();startTutorial();return}const b=e.target.closest('[data-l]');if(b){sfx.ui();const L=+b.dataset.l;walkTo(L,()=>startLevel(L))}});
 document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{save.set[b.dataset.k]=!save.set[b.dataset.k];persist();renderSettings();sfx.ui();if(b.dataset.k==='vib'&&save.set.vib)buzz(20)});
 let armT=0;$('resetBtn').onclick=()=>{const b=$('resetBtn');
@@ -1352,7 +1414,7 @@ addEventListener('keydown',e=>{
  if(/^[0-9]$/.test(e.key)){const i=e.key==='0'?9:+e.key-1;if(i<G.cols.length)tap(i)}
  else if(e.key==='b'&&G.hasBank)tap(BK);else if(e.key==='z'||e.key==='u')undo();else if(e.key==='r')restart();else if(e.key==='Escape'){G.sel=-1}
 });
-addEventListener('resize',()=>{DPR=Math.min(window.devicePixelRatio||1,2.5);if(G)layout();if(cur==='levels'&&!walking)renderLevels();if(cur==='how')drawHow()});
+addEventListener('resize',()=>{DPR=Math.min(window.devicePixelRatio||1,2.5);if(G)layout();if(cur==='levels'&&!walking&&MAP&&Math.min(640,$('lvList').clientWidth)!==MAP.W){const el=$('lvList'),f=el.scrollTop/Math.max(1,MAP.H);renderLevels(true);el.scrollTop=f*MAP.H}/* phones resize as the address bar slides; only a width change redraws, and the view stays put */if(cur==='how')drawHow()});
 const reTheme=()=>{if(cur==='how')drawHow()};
 new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',reTheme);
