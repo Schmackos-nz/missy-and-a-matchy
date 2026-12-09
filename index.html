@@ -1853,7 +1853,7 @@ function drawLogoPile(){const c=$('logoPile');if(!c)return;const W=c.clientWidth
 }
 function renderHome(){requestAnimationFrame(drawLogoPile);
  const resume=G&&!G.won;$('playWord').textContent=resume?'Continue':'Play';$('playLvl').textContent=resume&&G.tut?'Tutorial':!resume&&!save.tut?'Tutorial':'Level '+(resume?G.L:save.max);
- renderCoins();renderVer();$('hStars').textContent=totalStars()+(totalSup()?` · ✦ ${totalSup()}`:'');
+ renderCoins();renderVer();$('hStars').textContent=totalStars();
 }
 /* ---------- world map ---------- */
 // Levels sit on a winding road through ten lands of 10 levels each (1-100), each with its own
