@@ -195,6 +195,8 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .mjump .ar{width:18px;height:18px;transition:transform .2s}
 .mjump.up .ar{transform:rotate(180deg)}
 @media (hover:hover){.mjump.on:hover{filter:brightness(1.08)}}
+/* tall sheets scroll on short screens */
+.modal .sheet{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
 /* changelog */
 .verbtn{margin:2px auto 0;background:none;border:0;color:var(--ink2,inherit);opacity:.7;font:800 13px Nunito,sans-serif;padding:8px 14px;border-radius:99px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 @media (hover:hover){.verbtn:hover{opacity:1;background:rgba(127,127,127,.14)}}
@@ -544,7 +546,10 @@ function shorten(cols,caps,mv,N){
 // A* over the game rules, for an exact par on small boards. -1 if over budget.
 // The bank is a boost now, so par is found without it (useBank false).
 // Pieces are numbers: shape*8+colour, and -1 for a dud.
-function solve(cols0,caps,N,limit,useBank=false){
+// opt.path returns the moves ([from,to], -1 = the bank) instead of the count; opt.w > 1 trades the
+// shortest answer for a much faster one; opt.bank0 is a piece already sitting in the bank.
+function solve(cols0,caps,N,limit,useBank=false,opt={}){
+ const W=opt.w||1;
  const S=x=>x<0?-1:x>>3,C=x=>x<0?-1:x&7,m=(a,b)=>a<0||S(a)===S(b)||C(a)===C(b);
  const brk=col=>{if(!col.length)return 0;const s=S(col[0]),c=C(col[0]);let a=true,b=true;
   for(let i=1;i<col.length;i++){a=a&&S(col[i])===s;b=b&&C(col[i])===c;if(!a&&!b)return i}return col.length};
@@ -557,11 +562,11 @@ function solve(cols0,caps,N,limit,useBank=false){
    if(l<heap.length&&heap[l].f<f){s=l;f=heap[l].f}if(r<heap.length&&heap[r].f<f)s=r;if(s===i)break;heap[i]=heap[s];i=s}heap[i]=last}return top};
  // a dud parked in the bank is fine at the end, so only a coloured piece there counts toward h
  const hb=(cols,bank)=>h(cols,-1)+(bank>=0?1:0);
- const start=cols0.map(c=>c.map(p=>dud(p)?-1:p.s*8+p.c)),seen=new Map([[key(start,-9),0]]);
- push({cols:start,bank:-9,g:0,f:hb(start,-9)});
+ const enc=p=>dud(p)?-1:p.s*8+p.c,start=cols0.map(c=>c.map(enc)),b0=opt.bank0?enc(opt.bank0):-9,seen=new Map([[key(start,b0),0]]);
+ push({cols:start,bank:b0,g:0,f:hb(start,b0)*W});
  for(let exp=0;heap.length&&exp<limit;exp++){
   const n=pop();if(seen.get(key(n.cols,n.bank))<n.g)continue;
-  if(won(n.cols,n.bank===-9||n.bank===-1?-1:n.bank))return n.g;
+  if(won(n.cols,n.bank===-9||n.bank===-1?-1:n.bank)){if(!opt.path)return n.g;const mv=[];for(let x=n;x.up;x=x.up)mv.push(x.mv);return mv.reverse()}
   const lo=useBank?-1:0;
   for(let a=lo;a<n.cols.length;a++){
    const A=a<0?(n.bank!==-9?[n.bank]:[]):n.cols[a];if(!A.length||(a>=0&&done(A,a)))continue;const p=A[A.length-1];
@@ -571,10 +576,10 @@ function solve(cols0,caps,N,limit,useBank=false){
     if(a<0)bank=-9;else cols[a]=A.slice(0,-1);
     if(b<0)bank=p;else cols[b]=[...n.cols[b],p];
     const k=key(cols,bank),g=n.g+1,o=seen.get(k);if(o!==undefined&&o<=g)continue;seen.set(k,g);
-    push({cols,bank,g,f:g+h(cols,-1)+(bank>=0?1:0)});
+    push({cols,bank,g,f:g+(h(cols,-1)+(bank>=0?1:0))*W,up:n,mv:[a,b]});
    }}
  }
- return -1}
+ return opt.path?null:-1}
 // Build the solved board, then walk it backwards with moves whose forward version
 // is legal, so every level has a solution. The walk is steered: it digs pieces out
 // of long matching runs, keeps enough pieces movable so it can keep going, and
@@ -976,6 +981,7 @@ function drawBoard(t){
 }
 function tap(i){
  if(!G||G.won)return;
+ if(G.showing){if(!G.fast){G.fast=true;toast('Speeding up',900)}return}
  if(i===-1){if(G.sel!==-1){G.sel=-1;sfx.drop();coach()}return}
  // the tutorial only takes the tap it asks for
  if(G.tut){const want=tutWant();if(i!==want){shake(i);return}if(G.sel===-1){G.sel=i;sfx.pick();buzz(8);coach();return}move(G.sel,i);G.step++;coach();return}
@@ -1003,14 +1009,14 @@ function move(a,b){
  else if(!anyMove())setTimeout(()=>{if(G&&!G.won&&!anyMove()&&cur==='game')openStuck()},700);
 }
 function undo(){
- if(!G||G.won||!G.hist.length)return;closeModals();
+ if(!G||G.won||G.showing||!G.hist.length)return;closeModals();
  const[a,b]=G.hist.pop(),from=slot(b,stk(b).length-1),p=stk(b).pop();stk(a).push(p);G.moves=Math.max(0,G.moves-1);// undo is free: the move comes back off the count
  addAnim(p,from,slot(a,stk(a).length-1));G.sel=-1;refreshDone();sfx.drop();hud();
 }
 // sets still to build on the board: the auto-finish boost takes some off
 const need=()=>G.k.N-G.auto;
 // restart keeps what was bought: the bank, the looser par and limit, and the sets already taken off
-function restart(){if(!G)return;if(G.tut){startTutorial();return}closeModals();Object.assign(G,{cols:clone(G.init),caps:G.caps0.slice(),bank:[],hist:[],moves:0,sel:-1,won:false});anims=[];shakes={};doneAt={};refreshDone();layout();hud();sfx.ui()}
+function restart(){if(!G||G.showing)return;if(G.tut){startTutorial();return}closeModals();Object.assign(G,{cols:clone(G.init),caps:G.caps0.slice(),bank:[],hist:[],moves:0,sel:-1,won:false});anims=[];shakes={};doneAt={};refreshDone();layout();hud();sfx.ui()}
 // Three stars for finishing near the goal, with a little give; super stars for the fewest moves
 // the level was built with (par0, before any boost), which is a perfect solve.
 const threeAt=p=>p+Math.max(2,Math.ceil(p*.25));
@@ -1035,14 +1041,14 @@ function renderTiers(){
 function win(){
  if(G.tut){G.won=true;G.sel=-1;save.tut=true;persist();coach();hud();const g0=G;
   setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur==='game'&&G===g0)$('tutM').classList.add('on')},650);return}
- G.won=true;G.sel=-1;const s=starsFor(),L=G.L,prev=save.stars[L]||0,g0=G,sup=superFor(),hadSup=save.sup.includes(L);
- if(sup&&!hadSup)save.sup.push(L);save.best[L]=Math.min(save.best[L]||1e9,G.moves);
+ G.won=true;G.sel=-1;G.showing=false;const shown=!!G.showed,s=shown?1:starsFor(),L=G.L,prev=save.stars[L]||0,g0=G,sup=!shown&&superFor(),hadSup=save.sup.includes(L);
+ if(sup&&!hadSup)save.sup.push(L);if(!shown)save.best[L]=Math.min(save.best[L]||1e9,G.moves);
  let rew=0;if(L%10===0&&!save.rew.includes(L)){save.rew.push(L);save.coins+=TENTH_COINS;rew=TENTH_COINS}
  save.stars[L]=Math.max(prev,s);save.max=Math.max(save.max,L+1);persist();hud();renderCoins();
  setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur!=='game'||G!==g0||!G.won)return;
   $('wTitle').textContent=`Level ${L} complete`;$('wMoves').textContent=`${G.moves} moves`;$('wPar').textContent=`fewest ${G.par0}`;
   $('wReward').classList.remove('on');if(rew){$('wRewardT').textContent=`+${rew} coins for clearing level ${L}`;setTimeout(()=>{$('wReward').classList.add('on');sfx.coin()},1000)}
-  $('wNote').textContent=sup?(hadSup?'Fewest moves again. Super stars!':'Fewest possible moves! Three super stars.'):s===3?(prev===3?'Three stars again.':'Three stars!')+` Finish in ${G.par0} moves for super stars.`:`Finish in ${threeAt(G.par)} moves or fewer for three stars.`;
+  $('wNote').textContent=shown?'Solved for you. Play it yourself for more stars.':sup?(hadSup?'Fewest moves again. Super stars!':'Fewest possible moves! Three super stars.'):s===3?(prev===3?'Three stars again.':'Three stars!')+` Finish in ${G.par0} moves for super stars.`:`Finish in ${threeAt(G.par)} moves or fewer for three stars.`;
   $('wStars').classList.toggle('sup',sup);
   const st=[...$('wStars').children];st.forEach(e=>e.classList.remove('pop','on'));
   $('winM').classList.add('on');
@@ -1054,7 +1060,7 @@ function hud(){
  const d=Math.min(G.k.N,G.done.filter(Boolean).length+G.auto);$('gGoal').textContent=`Sets ${d} / ${G.k.N}`;
  const pips=$('gPips');if(pips.children.length!==G.k.N)pips.innerHTML=Array.from({length:G.k.N},()=>'<span class="pip"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>').join('');
  [...pips.children].forEach((e,i)=>e.classList.toggle('on',i<d));
- $('gUndo').disabled=!G.hist.length||G.won||!!G.tut;$('gBoost').disabled=G.won||!!G.tut;$('gBoostN').textContent=save.coins;
+ $('gUndo').disabled=!G.hist.length||G.won||!!G.tut||!!G.showing;$('gBoost').disabled=G.won||!!G.tut||!!G.showing;$('gRestart').disabled=!!G.showing;$('gBoostN').textContent=save.coins;
 }
 let toastT=0;
 function toast(m,ms){if(G&&G.tut)return;const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms||1600)}
@@ -1074,6 +1080,7 @@ const AD_COINS=15,TENTH_COINS=100,AD_SECS=15;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.9',d:'2026-12-09',items:['New boost, Show solution (200 coins): watch every right move played for you, two seconds apart, until the level is won. Tap the board to speed it up']},
  {v:'1.8',d:'2026-12-09',items:['No more "goal": the move counter lists what each rating needs, SUPER! then ★★★ then ★★, and fades the ones you have passed','A star bar under the header: Missy rides along it with every move toward the next rating','The Goal +3 boost is now Easier stars']},
  {v:'1.7',d:'2026-12-09',items:['Drag the map up and down to look at other lands, with a button to jump back to your level','The Tutorial button no longer covers the Meadow sign','A changelog, right here']},
  {v:'1.6',d:'2026-12-09',items:['Par is now called the goal','Three stars are easier: finish within the goal plus a quarter','Super stars for finishing in the fewest possible moves','Every level you had already cleared went up one star']},
@@ -1119,6 +1126,8 @@ const BOOSTS=[
   desc:()=>{const r=room();return`★★★ goes from ${threeAt(G.par)} to ${threeAt(G.par+r.par)} moves, and you get ${r.moves} more moves (${G.limit} to ${G.limit+r.moves}).`},why:()=>''},
  {id:'auto',name:'Finish 2 sets',cost:150,icon:'<path d="M4.5 19.5l10-10"/><path d="M12.5 7.5l4 4"/><path d="M18 2.5v3M16.5 4h3M20.5 9v2.5M19.2 10.2h2.6M9.5 3v2.4M8.3 4.2h2.4"/>',
   desc:()=>need()>1?'Two sets are built for you and lifted off the board.':'The last set is built for you.',why:()=>pickSets(G.cols,G.caps,G.bank,G.sets,2).length?'':'Done'},
+ {id:'show',name:'Show solution',cost:200,icon:'<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  desc:()=>'Watch every right move played for you, 2 seconds apart, until you win. Worth one star.',why:()=>G.showing?'Playing':''},
 ];
 const PACKS=[{n:50,c:99,name:'Handful of coins'},{n:300,c:499,name:'Pouch of coins',tag:'20% extra'},{n:700,c:999,name:'Chest of coins',tag:'40% extra'},{n:1600,c:1999,name:'Vault of coins',tag:'Best value'}];
 // breathing room scales with the level: half its starting par again, half its move limit again
@@ -1140,7 +1149,7 @@ function renderShop(){
   <div><b>${k.n.toLocaleString()} coins</b><small>${k.name}${k.tag?' · '+k.tag:''}</small></div>
   <button class="price cash" data-p="${i}"${save.wallet<k.c?' disabled':''} aria-label="Buy ${k.n} coins for ${money(k.c)}">${money(k.c)}</button></div>`).join('');
 }
-function openBoosts(){if(!G||G.won)return;G.sel=-1;sfx.ui();$('boostM').classList.add('on');renderCoins()}
+function openBoosts(){if(!G||G.won||G.showing)return;G.sel=-1;sfx.ui();$('boostM').classList.add('on');renderCoins()}
 function openShop(){sfx.ui();renderShop();renderCoins();$('shopM').classList.add('on')}
 function buyBoost(id){
  const b=BOOSTS.find(x=>x.id===id);if(!G||G.won||!b||b.why())return;
@@ -1149,8 +1158,46 @@ function buyBoost(id){
  if(id==='bank'){G.hasBank=true;layout();hud();sfx.ui();toast('Bank added: tap it to park a lifted piece',2000)}
  else if(id==='par'){G.par+=3;hud();sfx.coin();toast(`★★★ now at ${threeAt(G.par)} moves`,1600)}
  else if(id==='room'){const r=room();G.par+=r.par;G.limit+=r.moves;hud();sfx.coin();toast(`★★★ at ${threeAt(G.par)} · ${G.limit-G.moves} moves left`,1800)}
+ else if(id==='show'){if(!showSolution()){save.coins+=b.cost;persist();toast('No solution found from here. Your coins are back.',2200)}}
  else autoFinish();
  renderCoins();
+}
+// Show solution: work out the moves from where the board is now and play them one by one, two
+// seconds apart (tap the board to hurry it). If the board has got too tangled to solve quickly,
+// the level is reset and its own known answer is played instead. A shown win is worth one star.
+function showSolution(){
+ const code=i=>i===-1?BK:i,g0=G;
+ // small boards: a quick search from right here (kept short so it never stalls a phone)
+ let path=solve(G.cols,G.caps,need(),5000,G.hasBank,{w:4,path:true,bank0:G.bank[0]}),rewind=0;
+ if(path)path=path.map(([a,b])=>[code(a),code(b)]);
+ else{
+  // otherwise wind the player's moves back to the start and play the level's own answer
+  if(replay(G.init,G.caps0,G.sol,need())<0)return false;
+  const cols=G.cols.map(c=>c.slice()),bank=G.bank.slice(),st=i=>i===BK?bank:cols[i];
+  for(let k=G.hist.length-1;k>=0;k--){const[a,b]=G.hist[k];st(a).push(st(b).pop())}
+  const same=!bank.length&&cols.length===G.init.length&&cols.every((c,i)=>c.length===G.init[i].length&&c.every((p,j)=>p.id===G.init[i][j].id));
+  if(same)rewind=G.hist.length;
+  else{Object.assign(G,{cols:clone(G.init),caps:G.caps0.slice(),bank:[],hist:[],moves:0,sel:-1});anims=[];shakes={};doneAt={};refreshDone();layout()}
+  path=G.sol.map(x=>x.slice());
+ }
+ G.showing=true;G.showed=true;G.fast=false;G.sel=-1;G.limit=Math.max(G.limit,G.moves-rewind+path.length);hud();
+ toast(rewind?'Winding back to the start, then watch closely':'Watch closely: tap the board to speed up',2000);
+ let i=0;
+ const step=()=>{
+  if(G!==g0||G.won||!G.showing)return;
+  if(i>=path.length){G.showing=false;hud();return}
+  const[a,b]=path[i++];if(!canMove(a,b)){G.showing=false;hud();toast('The solution lost its way. Try Restart.',2000);return}
+  G.sel=a;sfx.pick();
+  setTimeout(()=>{if(G!==g0||!G.showing)return;move(a,b);setTimeout(step,G.fast?350:1300)},G.fast?250:700);
+ };
+ const back=()=>{
+  if(G!==g0||!G.showing)return;
+  if(rewind-->0){const[a,b]=G.hist.pop(),from=slot(b,stk(b).length-1),p=stk(b).pop();stk(a).push(p);G.moves=Math.max(0,G.moves-1);
+   addAnim(p,from,slot(a,stk(a).length-1));refreshDone();sfx.drop();hud();setTimeout(back,G.fast?40:110);return}
+  setTimeout(step,700);
+ };
+ setTimeout(back,700);
+ return true;
 }
 // take two of the level's answer sets off the board. The pair is one the level's own solution
 // still works without, so a restart is always winnable; the live board only gets roomier.
