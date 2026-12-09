@@ -313,7 +313,16 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .coinpill:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 1px 0 var(--e)}
 .coinpill .cn{width:26px;height:26px}.coinpill b{min-width:22px;text-align:left}
 .coinpill .pls{width:24px;height:24px;border-radius:50%;background:#4DBB2F;border:2px solid #2A7414;display:grid;place-items:center;font-size:18px;line-height:1;text-shadow:0 1px 0 #2A7414}
-.homebar{display:flex;justify-content:flex-end;margin-bottom:-6px}
+.homebar{display:flex;justify-content:space-between;margin-bottom:-6px}
+.skinpill{--c:#A05EE0;--e:#62309E;padding:4px 14px 4px 8px}.skinpill svg{width:24px;height:24px;color:#fff}
+.skgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.skcard{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--card);border-radius:18px;padding:10px 8px;box-shadow:0 1px 2px rgba(0,0,0,.1);text-align:center}
+.skcard.on{box-shadow:0 0 0 3px #A05EE0}
+.skcard canvas{width:100%;height:150px;display:block}
+.skcard b{font:700 17px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+.skcard small{flex:1;color:var(--muted);font-size:12px;font-weight:700;line-height:1.3;margin-bottom:4px}
+.skcard .price{width:100%}
+#skins .top h2{flex:1}
 svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 .bal{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font:700 20px Fredoka,Nunito,sans-serif}
 .bal span{display:flex;align-items:center;gap:6px}
@@ -402,7 +411,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <div id="field"></div>
  <canvas id="homeCv"></canvas>
  <div class="home-in">
-  <div class="homebar"><button class="coinpill" id="hCoins" aria-label="Coins: open the coin shop"><svg class="cn"><use href="#coin"/></svg><b id="hCoinN">0</b><span class="pls">+</span></button></div>
+  <div class="homebar"><button class="coinpill skinpill" id="hSkins" aria-label="Jar skins"><svg class="i" viewBox="0 0 24 24"><path d="M7 3.5h10M8 3.5v3.2c0 .8-.6 1.3-1.2 1.9C5.7 9.6 5 11 5 12.8V18a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18v-5.2c0-1.8-.7-3.2-1.8-4.2-.6-.6-1.2-1.1-1.2-1.9V3.5"/><path d="M5.3 13.5h13.4"/></svg><b>Skins</b></button><button class="coinpill" id="hCoins" aria-label="Coins: open the coin shop"><svg class="cn"><use href="#coin"/></svg><b id="hCoinN">0</b><span class="pls">+</span></button></div>
   <div class="brand">
    <h1 class="logo" aria-label="Missy and a Matchy"><span class="l1" aria-hidden="true">Missy <span class="amp">and a</span></span><span class="l2" aria-hidden="true">M<svg class="face" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#FFD23F" stroke="#B97800" stroke-width="2.5"/><path d="M9.5 12a13 13 0 0 1 8.5-5.6" stroke="#FFF3B8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="9.6" cy="23.4" r="3.2" fill="#FF7A7A" opacity=".55"/><circle cx="30.4" cy="23.4" r="3.2" fill="#FF7A7A" opacity=".55"/><ellipse cx="13.6" cy="15.8" rx="2.4" ry="3.3" fill="#3A1F33"/><path d="M22.6 16.6q3.6-3.8 7.4 0" stroke="#3A1F33" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M21.6 27.3q.2 6 4.8 5 3.2-.9 1.8-7.3z" fill="#FF5C86" stroke="#3A1F33" stroke-width="1.9" stroke-linejoin="round"/><path d="M24.3 28.2l.6 2.4" stroke="#C2305A" stroke-width="1.4" stroke-linecap="round"/><path d="M11.4 23.2q8.6 9.4 17.4-1.6" stroke="#3A1F33" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>tchy</span><svg class="ls" style="--r:-14deg;--d:0s;left:-.5em;top:.1em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.6 2.5 5.8 4.7 3.6 7.4 3.6c1.9 0 3.6 1 4.6 2.6 1-1.6 2.7-2.6 4.6-2.6 2.7 0 4.9 2.2 4.9 5 0 3.4-2.5 6.9-9.5 11.9z" fill="#FF7AB6" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:12deg;--d:-.7s;right:-.45em;top:-.12em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.95 6.05 6.65.85-4.9 4.6 1.25 6.6L12 17.3l-5.95 3.2 1.25-6.6-4.9-4.6 6.65-.85z" fill="#FFD23F" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:-8deg;--d:-1.4s;left:-.62em;top:1.25em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z" fill="#4FB3FF" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:10deg;--d:-2.1s;right:-.6em;top:1.2em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 9.5-8 9.5-8-9.5z" fill="#5BE08A" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:0deg;--d:-1s;left:42%;top:-.42em;width:.3em;height:.3em" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#B784FF" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:18deg;--d:-1.8s;right:18%;bottom:-.28em;width:.32em;height:.32em" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="#FF9D2E" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg></h1>
    <p class="tag">Sort by shape. Or by colour. Or both.</p>
@@ -445,6 +454,10 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  </div>
 </section>
 
+<section id="skins" class="screen">
+ <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Jar skins</h2><button class="coinpill" id="skCoins" aria-label="Coins: open the coin shop"><svg class="cn"><use href="#coin"/></svg><b class="coinN">0</b><span class="pls">+</span></button></div>
+ <div class="scroll-y"><div class="skgrid" id="skGrid"></div></div>
+</section>
 <section id="friends" class="screen">
  <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Friends</h2><button class="ibtn" id="frRefresh" aria-label="Refresh"><svg class="i" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.2h-4.2"/></svg></button></div>
  <div class="scroll-y">
@@ -808,10 +821,10 @@ const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SKEY='shapeshade.v1';
 // coins buy boosts; wallet is test money in cents for the coin shop (no real payments yet); rew lists the 10th levels already paid out
-let save={max:1,stars:{},sup:[],best:{},set:{sound:true,vib:true,hints:true},coins:0,wallet:50000,rew:[],tut:false,seen:[]};
+let save={max:1,stars:{},sup:[],best:{},set:{sound:true,vib:true,hints:true},coins:0,wallet:50000,rew:[],tut:false,seen:[],skin:'jar',skins:['jar']};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save={max:Math.max(1,s.max|0),stars:s.stars||{},set:{...save.set,...(s.set||{})},
  coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,mapAt:s.mapAt|0,mapMax:s.mapMax|0,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[],sup:Array.isArray(s.sup)?s.sup:[],best:s.best&&typeof s.best==='object'?s.best:{},
- starsV:s.starsV|0,verSeen:typeof s.verSeen==='string'?s.verSeen:'',pid:typeof s.pid==='string'?s.pid:'',fcode:typeof s.fcode==='string'?s.fcode:'',pname:typeof s.pname==='string'?s.pname:'',friends:Array.isArray(s.friends)?s.friends:[]};
+ starsV:s.starsV|0,verSeen:typeof s.verSeen==='string'?s.verSeen:'',pid:typeof s.pid==='string'?s.pid:'',fcode:typeof s.fcode==='string'?s.fcode:'',pname:typeof s.pname==='string'?s.pname:'',friends:Array.isArray(s.friends)?s.friends:[],skin:typeof s.skin==='string'?s.skin:'jar',skins:Array.isArray(s.skins)?s.skins:['jar']};
  // stars got easier (issue #3); old saves never kept move counts, so every cleared level goes up one star, once
  if(save.starsV<2){for(const k in save.stars)save.stars[k]=Math.min(3,(+save.stars[k]||0)+1);save.starsV=2}}catch(e){}
 if(!save.starsV)save.starsV=2;
@@ -880,7 +893,7 @@ function jarPath(g,x,top,w,h){const hw=w/2,nw=w*.41,sh=w*.3,br=w*.3;
  g.lineTo(x-hw,top+h-br);g.quadraticCurveTo(x-hw,top+h,x-hw+br,top+h);
  g.lineTo(x+hw-br,top+h);g.quadraticCurveTo(x+hw,top+h,x+hw,top+h-br);
  g.lineTo(x+hw,top+sh);g.bezierCurveTo(x+hw,top+sh*.35,x+nw,top+sh*.45,x+nw,top);g.closePath()}
-function tube(g,P,x,top,w,h,o){
+function jarBack(g,P,x,top,w,h,o){
  g.fillStyle=P.shadow;g.beginPath();g.ellipse(x,top+h+w*.06,w*.62,w*.13,0,0,Math.PI*2);g.fill();
  const gr=g.createLinearGradient(x-w/2,0,x+w/2,0);
  if(o.done){gr.addColorStop(0,P.d1);gr.addColorStop(.35,P.d0);gr.addColorStop(1,P.d1)}
@@ -892,7 +905,7 @@ function tube(g,P,x,top,w,h,o){
  g.save();jarPath(g,x,top,w,h);g.clip();const bg=g.createLinearGradient(0,top,0,top+h);bg.addColorStop(0,'rgba(0,0,0,.16)');bg.addColorStop(1,'rgba(0,0,0,.04)');
  g.fillStyle=bg;g.fillRect(x-w*.36,top,w*.72,h);g.restore();
 }
-function glass(g,P,x,top,w,h,o){
+function jarFront(g,P,x,top,w,h,o){
  const ps=w/1.22;
  // shine: a long streak down the left, a short one on the right, and a curve in the thick bottom
  g.save();jarPath(g,x,top,w,h);g.clip();
@@ -917,6 +930,144 @@ function glass(g,P,x,top,w,h,o){
  for(let k=1;k<9;k++){const kx=x-lw/2+lw*k/9;g.moveTo(kx,ly+lh*.28);g.lineTo(kx,ly+lh)}g.stroke();
  g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x-lw/2,ly+lh*.06,lw,lh*.14);g.restore();
 }
+// A stone pillar with a little window at every slot. tube() paints the pillar and the dark
+// recesses behind the pieces; glass() goes over them: window lips, base, capital and outline.
+// Every caller sizes a column the same way (width 1.22 piece, pitch 1.04 piece), so the
+// windows can be found from the pillar's own size.
+function windows(top,w,h){const ps=w/1.22,gap=ps*1.04,cap=Math.round((h-ps*.32)/gap),ow=ps*.9,oh=ps*.86,out=[];
+ for(let j=0;j<cap;j++)out.push({x:-ow/2,y:top+h-ps*.16-gap*(j+.5)-oh/2,w:ow,h:oh,r:ow*.24});return{ps,out}}
+function pillarBack(g,P,x,top,w,h,o){
+ const{out}=windows(top,w,h);
+ g.fillStyle=P.shadow;g.beginPath();g.ellipse(x,top+h+w*.14,w*.82,w*.15,0,0,Math.PI*2);g.fill();
+ const gr=g.createLinearGradient(x-w/2,0,x+w/2,0);
+ if(o.done){gr.addColorStop(0,P.d1);gr.addColorStop(.3,P.d0);gr.addColorStop(1,P.d1)}
+ else{gr.addColorStop(0,P.g0);gr.addColorStop(.3,P.g1);gr.addColorStop(.66,P.g2);gr.addColorStop(1,P.g3)}
+ rr(g,x-w/2,top,w,h,w*.08);g.fillStyle=gr;
+ if(o.done){g.save();g.shadowColor=P.glow;g.shadowBlur=w*(.35+.25*(o.pulse||0));g.fill();g.restore()}
+ g.fill();
+ // two shallow flutes down the face, broken by the windows
+ g.save();rr(g,x-w/2,top,w,h,w*.08);g.clip();g.fillStyle='rgba(0,0,0,.05)';g.fillRect(x-w*.47,top,w*.05,h);g.fillRect(x+w*.42,top,w*.05,h);g.restore();
+ for(const s of out){const hg=g.createLinearGradient(0,s.y,0,s.y+s.h);hg.addColorStop(0,P.o0);hg.addColorStop(1,P.o1);
+  rr(g,x+s.x,s.y,s.w,s.h,s.r);g.fillStyle=hg;g.fill()}
+}
+function pillarFront(g,P,x,top,w,h,o){
+ const{ps,out}=windows(top,w,h),lw=Math.max(1.2,ps*.045);
+ for(const s of out){const wx=x+s.x;
+  // the pillar's wall casts a shadow onto the piece from the top of the window
+  g.save();rr(g,wx,s.y,s.w,s.h,s.r);g.clip();
+  const sg=g.createLinearGradient(0,s.y,0,s.y+s.h*.32);sg.addColorStop(0,'rgba(0,0,0,.5)');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.fillRect(wx,s.y,s.w,s.h*.32);
+  const lg=g.createLinearGradient(wx,0,wx+s.w*.22,0);lg.addColorStop(0,'rgba(0,0,0,.28)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(wx,s.y,s.w*.22,s.h);
+  g.restore();
+  rr(g,wx,s.y,s.w,s.h,s.r);g.lineWidth=lw;g.strokeStyle=o.done?P.okD:P.winE;g.stroke();
+  // a lit sill under each window
+  g.beginPath();g.moveTo(wx+s.r,s.y+s.h+lw*1.1);g.lineTo(wx+s.w-s.r,s.y+s.h+lw*1.1);g.lineWidth=lw;g.strokeStyle=P.sill;g.lineCap='round';g.stroke();g.lineCap='butt';
+ }
+ rr(g,x-w/2,top,w,h,w*.08);
+ if(o.hint){g.setLineDash([5,4]);g.lineWidth=2.5;g.strokeStyle=P.hint}
+ else{g.lineWidth=o.done?3:o.sel||o.hov?2.6:2;g.strokeStyle=o.done?P.ok:o.sel?P.hint:o.hov?P.hov:P.edge}
+ g.stroke();g.setLineDash([]);
+ // base and capital: wider slabs with a front face and a darker underside
+ const slab=(y,sw,sh)=>{const d=sh*.32;
+  rr(g,x-sw/2,y+d,sw,sh,sh*.3);g.fillStyle=o.done?P.okD:P.rimD;g.fill();
+  const sg=g.createLinearGradient(0,y,0,y+sh);sg.addColorStop(0,o.done?shade(P.ok,.35):P.rim);sg.addColorStop(1,o.done?P.ok:P.lip);
+  rr(g,x-sw/2,y,sw,sh,sh*.3);g.fillStyle=sg;g.fill();g.lineWidth=1.5;g.strokeStyle=o.done?P.okD:P.edge;g.stroke()};
+ slab(top+h-w*.1,w*1.16,w*.2);
+ slab(top-w*.14,w*1.2,w*.2);
+}
+
+// ---------- jar skins ----------
+// Each skin paints a jar's back (behind the pieces) and front (over them) in the same box:
+// width w, height h, top edge at top. Pieces always sit in the same slots, so any shape works
+// as long as it leaves room for them. The sign above a jar sits higher than any skin's top.
+function edgeStroke(g,P,o,base,lw){
+ if(o.hint){g.setLineDash([5,4]);g.lineWidth=2.5;g.strokeStyle=P.hint}
+ else{g.lineWidth=o.done?3:o.sel||o.hov?lw+.6:lw;g.strokeStyle=o.done?P.ok:o.sel?P.hint:o.hov?P.hov:base}
+ g.stroke();g.setLineDash([])}
+const marked=o=>o.hint||o.sel||o.hov||o.done;
+function glowFill(g,P,o,w){if(!o.done)return;g.save();g.shadowColor=P.glow;g.shadowBlur=w*(.35+.25*(o.pulse||0));g.fillStyle=P.ok;g.globalAlpha=.5;g.fill();g.restore()}
+function floorShadow(g,P,x,y,w){g.fillStyle=P.shadow;g.beginPath();g.ellipse(x,y,w*.6,w*.12,0,0,Math.PI*2);g.fill()}
+function streak(g,x,y,w,h,a=.5){const s=g.createLinearGradient(x,0,x+w,0);s.addColorStop(0,'rgba(255,255,255,0)');s.addColorStop(.5,`rgba(255,255,255,${a})`);s.addColorStop(1,'rgba(255,255,255,0)');rr(g,x,y,w,h,w/2);g.fillStyle=s;g.fill()}
+const skT=()=>RM?0:performance.now();
+// test tube: open flared lip, round bottom, measuring marks
+function ttPath(g,x,top,w,h){const r=w*.4;g.beginPath();g.moveTo(x-r,top);g.lineTo(x-r,top+h-r);g.arc(x,top+h-r,r,Math.PI,0,true);g.lineTo(x+r,top)}
+function ttBack(g,P,x,top,w,h,o){floorShadow(g,P,x,top+h+w*.05,w*.8);ttPath(g,x,top,w,h);g.closePath();glowFill(g,P,o,w);
+ g.fillStyle=o.done?'rgba(80,220,140,.25)':'rgba(200,232,255,.2)';g.fill();
+ g.beginPath();g.ellipse(x,top,w*.4,w*.07,0,Math.PI,Math.PI*2);g.lineWidth=2;g.strokeStyle='rgba(200,225,245,.6)';g.stroke()}
+function ttFront(g,P,x,top,w,h,o){const ps=w/1.22;
+ g.save();ttPath(g,x,top,w,h);g.closePath();g.clip();streak(g,x-w*.36,top+w*.15,w*.1,h-w*.55,.55);
+ g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.5;g.beginPath();for(let y=top+h-ps*.16-ps*1.04;y>top+ps*.3;y-=ps*1.04){g.moveTo(x+w*.26,y);g.lineTo(x+w*.38,y);g.moveTo(x+w*.31,y-ps*.52);g.lineTo(x+w*.38,y-ps*.52)}g.stroke();g.restore();
+ ttPath(g,x,top,w,h);edgeStroke(g,P,o,'rgba(205,228,245,.95)',2.2);
+ g.beginPath();g.ellipse(x,top,w*.47,w*.08,0,0,Math.PI);g.lineWidth=Math.max(2.5,w*.06);g.strokeStyle=o.done?P.ok:'rgba(225,240,252,.95)';g.stroke()}
+// neon: a dark tube with a glowing outline that slowly shifts colour
+function neonPath(g,x,top,w,h){const hw=w*.43,r=w*.32;g.beginPath();g.moveTo(x-hw,top);g.lineTo(x-hw,top+h-r);g.quadraticCurveTo(x-hw,top+h,x-hw+r,top+h);g.lineTo(x+hw-r,top+h);g.quadraticCurveTo(x+hw,top+h,x+hw,top+h-r);g.lineTo(x+hw,top)}
+function neonBack(g,P,x,top,w,h,o){neonPath(g,x,top,w,h);g.closePath();glowFill(g,P,o,w);g.fillStyle='rgba(10,4,26,.78)';g.fill()}
+function neonFront(g,P,x,top,w,h,o){const hue=o.done?145:(x*.8+skT()/45)%360,c=`hsl(${hue} 100% 62%)`;
+ g.save();g.lineCap='round';neonPath(g,x,top,w,h);g.shadowColor=c;g.shadowBlur=w*.3;g.lineWidth=w*.075;g.strokeStyle=c;g.stroke();g.shadowBlur=0;g.lineWidth=w*.025;g.strokeStyle='rgba(255,255,255,.9)';g.stroke();g.restore();
+ if(marked(o)&&!o.done){rr(g,x-w*.52,top-6,w*1.04,h+12,w*.36);edgeStroke(g,P,o,c,2)}}
+// candy stick: a red and white striped rim, open at the top
+const candyPats=new WeakMap();
+function candyPat(g){let p=candyPats.get(g);if(p)return p;const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,16,16);x.fillStyle='#E8233F';
+ for(let k=-16;k<32;k+=8){x.beginPath();x.moveTo(k,0);x.lineTo(k+4,0);x.lineTo(k+20,16);x.lineTo(k+16,16);x.fill()}p=g.createPattern(c,'repeat');candyPats.set(g,p);return p}
+function candyBack(g,P,x,top,w,h,o){floorShadow(g,P,x,top+h+w*.06,w);neonPath(g,x,top,w,h);g.closePath();glowFill(g,P,o,w);g.fillStyle=o.done?'rgba(80,220,140,.25)':'rgba(255,214,232,.28)';g.fill()}
+function candyFront(g,P,x,top,w,h,o){
+ g.save();neonPath(g,x,top,w,h);g.closePath();g.clip();streak(g,x-w*.3,top+w*.2,w*.09,h-w*.5,.45);g.restore();
+ g.save();g.lineCap='round';neonPath(g,x,top,w,h);g.lineWidth=w*.13;g.strokeStyle='rgba(120,10,30,.35)';g.stroke();g.lineWidth=w*.11;g.strokeStyle=candyPat(g);g.stroke();g.restore();
+ if(marked(o)){rr(g,x-w*.52,top-6,w*1.04,h+12,w*.36);edgeStroke(g,P,o,'#E8233F',2)}}
+// potion bottle: purple glass, a cork, and bubbles drifting up
+function potPath(g,x,top,w,h){const hw=w/2,nw=w*.28,br=w*.34;g.beginPath();g.moveTo(x-nw,top-w*.04);g.lineTo(x-nw,top+w*.06);
+ g.bezierCurveTo(x-nw,top+w*.2,x-hw,top+w*.14,x-hw,top+w*.34);g.lineTo(x-hw,top+h-br);g.quadraticCurveTo(x-hw,top+h,x-hw+br,top+h);g.lineTo(x+hw-br,top+h);g.quadraticCurveTo(x+hw,top+h,x+hw,top+h-br);
+ g.lineTo(x+hw,top+w*.34);g.bezierCurveTo(x+hw,top+w*.14,x+nw,top+w*.2,x+nw,top+w*.06);g.lineTo(x+nw,top-w*.04);g.closePath()}
+function potBack(g,P,x,top,w,h,o){floorShadow(g,P,x,top+h+w*.06,w);potPath(g,x,top,w,h);glowFill(g,P,o,w);
+ const gr=g.createLinearGradient(0,top,0,top+h);gr.addColorStop(0,o.done?'rgba(80,220,140,.2)':'rgba(170,110,255,.22)');gr.addColorStop(1,o.done?'rgba(80,220,140,.45)':'rgba(120,50,220,.5)');g.fillStyle=gr;g.fill();
+ g.save();g.clip();const t=skT()/1000;g.fillStyle='rgba(255,255,255,.35)';
+ for(let k=0;k<6;k++){const f=(t*.12+k/6+x*.001)%1,by=top+h-f*h,bx=x+Math.sin(t*2+k*1.7)*w*.28;g.beginPath();g.arc(bx,by,w*(.025+.012*(k%3)),0,Math.PI*2);g.fill()}g.restore()}
+function potFront(g,P,x,top,w,h,o){
+ g.save();potPath(g,x,top,w,h);g.clip();streak(g,x-w*.42,top+w*.4,w*.11,h-w*.8,.5);g.beginPath();g.arc(x+w*.3,top+w*.5,w*.05,0,Math.PI*2);g.fillStyle='rgba(255,255,255,.55)';g.fill();g.restore();
+ potPath(g,x,top,w,h);edgeStroke(g,P,o,'#8B4FD8',2.2);
+ const cw=w*.46,cy=top-w*.24,cg=g.createLinearGradient(x-cw/2,0,x+cw/2,0);cg.addColorStop(0,'#8A5530');cg.addColorStop(.4,'#D69A68');cg.addColorStop(1,'#7A4A28');
+ rr(g,x-cw/2,cy,cw,w*.24,w*.06);g.fillStyle=cg;g.fill();g.lineWidth=1.2;g.strokeStyle='#5A3318';g.stroke();
+ g.fillStyle='rgba(90,50,20,.5)';[[-.1,.07],[.08,.12],[-.02,.16]].forEach(([a,b])=>{g.beginPath();g.arc(x+w*a,cy+w*b,w*.018,0,Math.PI*2);g.fill()})}
+// ice: frosted glass with a snowy rim and icicles
+function iceBack(g,P,x,top,w,h,o){floorShadow(g,P,x,top+h+w*.06,w);rr(g,x-w/2,top,w,h,w*.22);glowFill(g,P,o,w);g.fillStyle=o.done?'rgba(80,220,140,.28)':'rgba(190,232,255,.3)';g.fill()}
+function iceFront(g,P,x,top,w,h,o){
+ g.save();rr(g,x-w/2,top,w,h,w*.22);g.clip();const fr=g.createLinearGradient(0,top+h*.75,0,top+h);fr.addColorStop(0,'rgba(255,255,255,0)');fr.addColorStop(1,'rgba(255,255,255,.55)');g.fillStyle=fr;g.fillRect(x-w/2,top+h*.75,w,h*.25);
+ streak(g,x-w*.4,top+w*.3,w*.1,h-w*.6,.6);g.restore();
+ rr(g,x-w/2,top,w,h,w*.22);edgeStroke(g,P,o,'#A9DCF7',2.4);
+ g.fillStyle='#E4F6FF';[[-.47,.2],[-.3,.3],[.36,.24],[.47,.16]].forEach(([a,l])=>{g.beginPath();g.moveTo(x+w*a-w*.05,top+w*.06);g.lineTo(x+w*a+w*.05,top+w*.06);g.lineTo(x+w*a,top+w*(.06+l));g.closePath();g.fill()});
+ g.save();g.shadowColor='rgba(60,130,190,.45)';g.shadowBlur=4;g.fillStyle='#fff';g.beginPath();for(let k=0;k<5;k++)g.arc(x-w*.44+k*w*.22,top+w*.01*(k%2),w*.13,0,Math.PI*2);g.fill();g.restore()}
+// wooden crate: an open-front box of planks
+function crateBack(g,P,x,top,w,h,o){floorShadow(g,P,x,top+h+w*.04,w*1.1);rr(g,x-w/2,top,w,h,4);glowFill(g,P,o,w);
+ const gr=g.createLinearGradient(x-w/2,0,x+w/2,0);gr.addColorStop(0,'#4E2F14');gr.addColorStop(.5,'#6B4423');gr.addColorStop(1,'#4E2F14');g.fillStyle=o.done?'#2F5A3A':gr;g.fill();
+ g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1.5;g.beginPath();g.moveTo(x-w/6,top);g.lineTo(x-w/6,top+h);g.moveTo(x+w/6,top);g.lineTo(x+w/6,top+h);g.stroke()}
+function crateFront(g,P,x,top,w,h,o){const pw=w*.12,wood=(x0,y0,ww,hh,c0,c1)=>{const gr=g.createLinearGradient(x0,y0,x0+ww,y0+hh);gr.addColorStop(0,c0);gr.addColorStop(1,c1);g.fillStyle=gr;g.fillRect(x0,y0,ww,hh);g.lineWidth=1;g.strokeStyle='#5A3318';g.strokeRect(x0+.5,y0+.5,ww-1,hh-1)};
+ wood(x-w/2,top,pw,h,'#D9A066','#A8743E');wood(x+w/2-pw,top,pw,h,'#C8904F','#9A6634');wood(x-w/2-w*.04,top+h-w*.13,w*1.08,w*.15,'#C8904F','#8E5C2C');wood(x-w/2-w*.04,top-w*.03,w*1.08,w*.11,'#D9A066','#A8743E');
+ g.fillStyle='#3A2210';[[-.44,.06],[.44,.06],[-.44,h/w-.07],[.44,h/w-.07]].forEach(([a,b])=>{g.beginPath();g.arc(x+w*a,top+w*b,w*.022,0,Math.PI*2);g.fill()});
+ if(marked(o)){rr(g,x-w*.56,top-w*.07,w*1.12,h+w*.12,6);edgeStroke(g,P,o,'#5A3318',2)}}
+// royal gold: a gold frame on red velvet, with a little crown
+function goldBack(g,P,x,top,w,h,o){floorShadow(g,P,x,top+h+w*.06,w);rr(g,x-w/2,top,w,h,w*.2);glowFill(g,P,o,w);
+ const gr=g.createLinearGradient(x-w/2,0,x+w/2,0);gr.addColorStop(0,o.done?'#1E5A36':'#4A0820');gr.addColorStop(.5,o.done?'#2E7A4A':'#8A1238');gr.addColorStop(1,o.done?'#1E5A36':'#4A0820');g.fillStyle=gr;g.fill()}
+function goldFront(g,P,x,top,w,h,o){const gg=(y0,y1)=>{const gr=g.createLinearGradient(x-w/2,y0,x+w/2,y1);gr.addColorStop(0,'#FFE38A');gr.addColorStop(.35,'#D9A520');gr.addColorStop(.6,'#FFF2B8');gr.addColorStop(1,'#B8860B');return gr};
+ g.save();rr(g,x-w/2,top,w,h,w*.2);g.clip();streak(g,x-w*.34,top+w*.3,w*.07,h-w*.6,.25);g.restore();
+ rr(g,x-w/2,top,w,h,w*.2);g.lineWidth=w*.09;g.strokeStyle=gg(top,top+h);g.stroke();g.lineWidth=1;g.strokeStyle='#7A5A08';g.stroke();
+ g.beginPath();g.moveTo(x-w*.3,top+w*.03);g.lineTo(x-w*.32,top-w*.18);g.lineTo(x-w*.15,top-w*.06);g.lineTo(x,top-w*.23);g.lineTo(x+w*.15,top-w*.06);g.lineTo(x+w*.32,top-w*.18);g.lineTo(x+w*.3,top+w*.03);g.closePath();
+ g.fillStyle=gg(top-w*.23,top);g.fill();g.lineWidth=1.2;g.strokeStyle='#8A6508';g.stroke();
+ [[-.32,-.18,'#E8233F'],[0,-.23,'#2F95E8'],[.32,-.18,'#4DBB2F']].forEach(([a,b,c])=>{g.beginPath();g.arc(x+w*a,top+w*b,w*.04,0,Math.PI*2);g.fillStyle=c;g.fill();g.lineWidth=1;g.strokeStyle='#fff';g.stroke()});
+ if(marked(o)){rr(g,x-w*.56,top-w*.06,w*1.12,h+w*.12,w*.24);edgeStroke(g,P,o,'#8A6508',2)}}
+const SKINS=[
+ {id:'jar',name:'Glass jar',cost:0,blurb:'Screw-top glass in every land\'s colours',back:jarBack,front:jarFront},
+ {id:'tube',name:'Test tube',cost:80,blurb:'Open lip, round bottom, measuring marks',back:ttBack,front:ttFront},
+ {id:'pillar',name:'Stone pillar',cost:100,blurb:'The classic: stone with a window per slot',back:pillarBack,front:pillarFront},
+ {id:'crate',name:'Wooden crate',cost:120,blurb:'Open-front planks, nailed together',back:crateBack,front:crateFront},
+ {id:'candy',name:'Candy stick',cost:150,blurb:'Red and white stripes, open at the top',back:candyBack,front:candyFront},
+ {id:'potion',name:'Potion bottle',cost:150,blurb:'Purple glass, a cork, and bubbles',back:potBack,front:potFront},
+ {id:'neon',name:'Neon',cost:200,blurb:'A glowing outline that slowly shifts colour',back:neonBack,front:neonFront},
+ {id:'ice',name:'Ice',cost:200,blurb:'Frosted glass, snowy rim and icicles',back:iceBack,front:iceFront},
+ {id:'gold',name:'Royal gold',cost:400,blurb:'A gold frame on velvet, with a crown',back:goldBack,front:goldFront},
+];
+let skinPeek=null;// the store draws each preview in its own skin
+const curSkin=()=>SKINS.find(k=>k.id===(skinPeek||save.skin))||SKINS[0];
+function tube(g,P,x,top,w,h,o){curSkin().back(g,P,x,top,w,h,o)}
+function glass(g,P,x,top,w,h,o){curSkin().front(g,P,x,top,w,h,o)}
 function dish(g,P,x,y,w,h,o){
  const d=Math.max(4,h*.1);
  g.fillStyle=P.shadow;g.beginPath();g.ellipse(x,y+h/2+d,w*.56,h*.16,0,0,Math.PI*2);g.fill();
@@ -1294,6 +1445,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.18',d:'2026-12-10',items:['A Skins store on the home screen to change how your jars look','Nine skins: Glass jar, Test tube, Stone pillar (the classic look), Wooden crate, Candy stick, Potion bottle, Neon, Ice and Royal gold']},
  {v:'1.17',d:'2026-12-10',items:['Sleeker, flatter buttons in an Apple-like style','A plain background behind the jars while you play','Every new level you clear pays 10 coins, and every 10th level pays 25','Coin packs give more: 75 coins for $0.99, 450 for $4.99, 1,050 for $9.99 and 2,400 for $19.99','Watching an advert gives 8 coins']},
  {v:'1.16',d:'2026-12-09',items:['Boosts are laid out as a grid, and each one can be bought once per level; used ones grey out','New boost, Pluck (100 coins): lift out any piece, even from the middle of a jar','Columns are now called jars, and look like glass jars with screw-top lids','No-touch pieces (after level 40, some levels): a piece with a crossed-out shape can never sit right next to that shape','Friends show as a name pin over the level they are on, refreshed whenever you open the map','No more faded spare jars','Wildcard jar (after level 25, at most one): a rainbow jar that takes any piece in any order','No-go jars (after level 30, most levels): each refuses one shape or one colour, shown crossed out on its sign']},
  {v:'1.15',d:'2026-12-09',items:['The lands on the map blend into each other: the ground, scenery, sea and road all shift gradually from one land to the next']},
@@ -1361,7 +1513,7 @@ const isOn=id=>$(id).classList.contains('on');
 function renderCoins(){
  $('hCoinN').textContent=save.coins;$('gBoostN').textContent=save.coins;$('walletN').textContent=money(save.wallet);
  document.querySelectorAll('.coinN').forEach(e=>e.textContent=save.coins);document.querySelectorAll('.adN').forEach(e=>e.textContent=AD_COINS);
- if(isOn('boostM'))renderBoosts();if(isOn('shopM'))renderShop();
+ if(isOn('boostM'))renderBoosts();if(isOn('shopM'))renderShop();if(cur==='skins')renderSkins();
 }
 // each boost can be bought once per level (a restart keeps it used)
 const boostWhy=b=>G.won?'Done':(G.used||[]).includes(b.id)?'Used':b.why();
@@ -1726,6 +1878,28 @@ function walkTo(L,then){
   requestAnimationFrame(step)};
  hop();
 }
+/* ---------- skins store ---------- */
+function renderSkins(){
+ $('skGrid').innerHTML=SKINS.map(k=>{const own=save.skins.includes(k.id)||!k.cost,on=save.skin===k.id;
+  return`<div class="skcard${on?' on':''}"><canvas data-pv="${k.id}"></canvas><b>${k.name}</b><small>${k.blurb}</small>
+  <button class="price${own?' cash':save.coins<k.cost?' short':''}" data-sk="${k.id}"${on?' disabled':''} aria-label="${k.name}: ${on?'in use':own?'use it':k.cost+' coins'}">${on?'In use':own?'Use':coinSvg+k.cost}</button></div>`}).join('');
+ drawSkinPreviews();
+}
+const PV=[{s:0,c:0},{s:0,c:3},{s:2,c:1},{s:4,c:2}];
+function drawSkinPreviews(){
+ const P=palBase();
+ document.querySelectorAll('#skGrid canvas').forEach(cv=>{const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
+  if(cv.width!==Math.round(W*DPR)){cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR)}
+  const g=cv.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);
+  const ps=Math.min(30,H/5.2),gap=ps*1.04,tw=ps*1.22,th=4*gap+ps*.32,top=(H-th)/2+ps*.12;
+  skinPeek=cv.dataset.pv;
+  [W*.3,W*.7].forEach((x,i)=>{tube(g,P,x,top,tw,th,{done:i===1});const col=i?[PV[0],PV[1],{s:0,c:2},{s:0,c:4}]:[PV[2],PV[3]];col.forEach((q,j)=>drawPiece(g,q,x,top+th-ps*.16-gap*(j+.5),ps*PIN));glass(g,P,x,top,tw,th,{done:i===1})});
+  skinPeek=null});
+}
+function skinLoop(){if(cur!=='skins')return;drawSkinPreviews();requestAnimationFrame(skinLoop)}
+function pickSkin(id){const k=SKINS.find(x=>x.id===id);if(!k)return;
+ if(!save.skins.includes(id)&&k.cost){if(save.coins<k.cost){openShop();return}save.coins-=k.cost;save.skins.push(id);sfx.coin();toast(`${k.name} unlocked!`,1500)}else sfx.ui();
+ save.skin=id;persist();renderCoins();renderSkins()}
 /* ---------- friends ---------- */
 // Your device keeps a secret id (pid) and gets a public friend code from the server. Friends see each
 // other's level and stars; yours are sent whenever you finish a level, once you've opened Friends.
@@ -1773,7 +1947,7 @@ let pendingAdd='';{const m=/[?&]add=([A-Za-z0-9-]{6,7})/.exec(location.search);i
 function renderSettings(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',String(!!save.set[b.dataset.k])))}
 function show(n){
  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===n));cur=n;
- if(n==='home')renderHome();if(n==='levels'){renderLevels();if(save.pid)fr('list').then(j=>{const a=JSON.stringify(save.friends);save.friends=j.friends;persist();if(cur==='levels'&&JSON.stringify(j.friends)!==a)renderLevels(true)}).catch(()=>{})}if(n==='settings')renderSettings();if(n==='how')requestAnimationFrame(drawHow);
+ if(n==='home')renderHome();if(n==='skins'){renderSkins();renderCoins();requestAnimationFrame(skinLoop)}if(n==='levels'){renderLevels();if(save.pid)fr('list').then(j=>{const a=JSON.stringify(save.friends);save.friends=j.friends;persist();if(cur==='levels'&&JSON.stringify(j.friends)!==a)renderLevels(true)}).catch(()=>{})}if(n==='settings')renderSettings();if(n==='how')requestAnimationFrame(drawHow);
  if(n==='game')requestAnimationFrame(layout);
 }
 $('playBtn').onclick=()=>{sfx.ui();if(G&&!G.won){show('game');hud();coach()}else if(!save.tut)startTutorial();else startLevel(save.max)};
@@ -1787,6 +1961,9 @@ $('fbCopy').onclick=()=>{navigator.clipboard.writeText(fbText()).then(()=>{$('fb
 $('fbM').addEventListener('click',e=>{if(e.target.id==='fbM')$('fbM').classList.remove('on')});
 $('levelsBtn').onclick=()=>{sfx.ui();show('levels')};
 $('friendsBtn').onclick=()=>{sfx.ui();openFriends()};
+$('hSkins').onclick=()=>{sfx.ui();show('skins')};
+$('skCoins').onclick=openShop;
+$('skGrid').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(b&&!b.disabled)pickSkin(b.dataset.sk)});
 $('frRefresh').onclick=()=>{sfx.ui();loadFriends()};
 $('frAdd').addEventListener('submit',e=>{e.preventDefault();addFriend($('frIn').value)});
 $('frName').addEventListener('change',()=>{save.pname=$('frName').value.trim().slice(0,20);persist();syncMe().catch(()=>{})});
