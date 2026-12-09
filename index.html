@@ -77,8 +77,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .primary .pl{width:48px;height:48px;border-radius:50%;background:linear-gradient(#fff,#E8F3E2);color:var(--c);display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.1),0 2px 0 var(--e)}
 .primary .pl svg{fill:currentColor;stroke:none;width:22px;height:22px;margin-left:3px}
 .primary small{margin-left:auto;font:800 15px Nunito,sans-serif;background:rgba(0,0,0,.16);box-shadow:inset 0 2px 3px rgba(0,0,0,.2);padding:6px 12px;border-radius:99px;white-space:nowrap}
-.row3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.row3 .tile{font-size:14.5px;padding:12px 2px 10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .tile{border-radius:20px;padding:12px 4px 10px;display:grid;justify-items:center;gap:3px;font:600 16px/1.2 Fredoka,Nunito,sans-serif}
 #levelsBtn{--c:#2F95E8;--e:#185C9E}#friendsBtn{--c:#E8457C;--e:#A3224F}#howBtn{--c:#A05EE0;--e:#62309E}#setBtn{--c:#FF9419;--e:#B45A00}
 /* glossy candy buttons, early-2010s mobile style: dark outline, thick bottom edge, top gloss, embossed white text */
@@ -355,7 +354,9 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .coinpill:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 1px 0 var(--e)}
 .coinpill .cn{width:26px;height:26px}.coinpill b{min-width:22px;text-align:left}
 .coinpill .pls{width:24px;height:24px;border-radius:50%;background:#4DBB2F;border:2px solid #2A7414;display:grid;place-items:center;font-size:18px;line-height:1;text-shadow:0 1px 0 #2A7414}
-.homebar{display:flex;justify-content:space-between;margin-bottom:-6px}
+.homebar{display:flex;justify-content:space-between;align-items:center;margin-bottom:-6px}
+.starpill{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;padding:5px 14px 5px 10px;font:700 18px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 1px 2px rgba(0,0,0,.12),0 4px 12px -6px rgba(0,0,0,.25)}
+.starpill svg{width:22px;height:22px;fill:var(--gold)}
 .skinpill{--c:#A05EE0;--e:#62309E;padding:4px 14px 4px 8px}.skinpill svg{width:24px;height:24px;color:#fff}
 .skgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .skcard{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--card);border-radius:18px;padding:10px 8px;box-shadow:0 1px 2px rgba(0,0,0,.1);text-align:center}
@@ -456,7 +457,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  
  <canvas id="homeCv"></canvas>
  <div class="home-in">
-  <div class="homebar"><button class="coinpill skinpill" id="hSkins" aria-label="Jar skins"><svg class="i" viewBox="0 0 24 24"><path d="M7 3.5h10M8 3.5v3.2c0 .8-.6 1.3-1.2 1.9C5.7 9.6 5 11 5 12.8V18a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18v-5.2c0-1.8-.7-3.2-1.8-4.2-.6-.6-1.2-1.1-1.2-1.9V3.5"/><path d="M5.3 13.5h13.4"/></svg><b>Skins</b></button><button class="coinpill" id="hCoins" aria-label="Coins: open the coin shop"><svg class="cn"><use href="#coin"/></svg><b id="hCoinN">0</b><span class="pls">+</span></button></div>
+  <div class="homebar"><button class="coinpill skinpill" id="hSkins" aria-label="Jar skins"><svg class="i" viewBox="0 0 24 24"><path d="M7 3.5h10M8 3.5v3.2c0 .8-.6 1.3-1.2 1.9C5.7 9.6 5 11 5 12.8V18a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18v-5.2c0-1.8-.7-3.2-1.8-4.2-.6-.6-1.2-1.1-1.2-1.9V3.5"/><path d="M5.3 13.5h13.4"/></svg><b>Skins</b></button><span class="starpill" aria-label="Stars"><svg><use href="#star"/></svg><b id="hStars">0</b></span><button class="coinpill" id="hCoins" aria-label="Coins: open the coin shop"><svg class="cn"><use href="#coin"/></svg><b id="hCoinN">0</b><span class="pls">+</span></button></div>
   <div class="brand">
    <h1 class="logo" aria-label="Missy a Matchy"><span class="l1" aria-hidden="true"><span class="pj" style="--cap:#EE3B3B;--pin:#B51F1F"><b>M</b></span><span class="pj" style="--cap:#FF8A1E;--pin:#C25A00"><b>i</b></span><span class="pj" style="--cap:#FFC61A;--pin:#A87A00"><b>s</b></span><span class="pj" style="--cap:#22B86A;--pin:#137A44"><b>s</b></span><span class="pj" style="--cap:#22A7E5;--pin:#0F6E9E"><b>y</b></span><span class="pj sm" style="--cap:#4257D8;--pin:#2A3A9E"><b>a</b></span></span><span class="l2" aria-hidden="true"><span class="pj" style="--cap:#9447D0;--pin:#62268F"><b>M</b></span><span class="pj" style="--cap:#F2559F;--pin:#B02A6A"><b><svg class="face" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#FFD23F" stroke="#B97800" stroke-width="2.5"/><path d="M9.5 12a13 13 0 0 1 8.5-5.6" stroke="#FFF3B8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="9.6" cy="23.4" r="3.2" fill="#FF7A7A" opacity=".55"/><circle cx="30.4" cy="23.4" r="3.2" fill="#FF7A7A" opacity=".55"/><ellipse cx="13.6" cy="15.8" rx="2.4" ry="3.3" fill="#3A1F33"/><path d="M22.6 16.6q3.6-3.8 7.4 0" stroke="#3A1F33" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M21.6 27.3q.2 6 4.8 5 3.2-.9 1.8-7.3z" fill="#FF5C86" stroke="#3A1F33" stroke-width="1.9" stroke-linejoin="round"/><path d="M24.3 28.2l.6 2.4" stroke="#C2305A" stroke-width="1.4" stroke-linecap="round"/><path d="M11.4 23.2q8.6 9.4 17.4-1.6" stroke="#3A1F33" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></b></span><span class="pj" style="--cap:#EE3B3B;--pin:#B51F1F"><b>t</b></span><span class="pj" style="--cap:#FF8A1E;--pin:#C25A00"><b>c</b></span><span class="pj" style="--cap:#FFC61A;--pin:#A87A00"><b>h</b></span><span class="pj" style="--cap:#22B86A;--pin:#137A44"><b>y</b></span></span><canvas class="lpile" id="logoPile" aria-hidden="true"></canvas><svg class="ls" style="--r:-14deg;--d:0s;left:-.5em;top:.1em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.6 2.5 5.8 4.7 3.6 7.4 3.6c1.9 0 3.6 1 4.6 2.6 1-1.6 2.7-2.6 4.6-2.6 2.7 0 4.9 2.2 4.9 5 0 3.4-2.5 6.9-9.5 11.9z" fill="#FF7AB6" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:12deg;--d:-.7s;right:-.45em;top:-.12em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.95 6.05 6.65.85-4.9 4.6 1.25 6.6L12 17.3l-5.95 3.2 1.25-6.6-4.9-4.6 6.65-.85z" fill="#FFD23F" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:-8deg;--d:-1.4s;left:-.62em;top:1.25em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z" fill="#4FB3FF" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:10deg;--d:-2.1s;right:-.6em;top:1.2em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 9.5-8 9.5-8-9.5z" fill="#5BE08A" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:0deg;--d:-1s;left:42%;top:-.42em;width:.3em;height:.3em" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#B784FF" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:18deg;--d:-1.8s;right:18%;bottom:-.28em;width:.32em;height:.32em" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="#FF9D2E" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg></h1>
    <p class="tag">Sort by shape. Or by colour. Or both.</p>
@@ -467,10 +468,8 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
    <div class="row3">
     <button class="tile" id="levelsBtn"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</button>
     <button class="tile" id="friendsBtn"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.8 14.4c2.5-.3 4.6 1.3 5.2 4.3"/></svg>Friends</button>
-    <button class="tile" id="howBtn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9"/><path d="M12 17h.01"/></svg>How to play</button>
     <button class="tile" id="setBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Settings</button>
    </div>
-   <div class="stats"><span><svg><use href="#star"/></svg><b id="hStars">0</b>&nbsp;stars</span><span id="hCleared">0 levels cleared</span></div>
    <div class="hfb"><button class="ghost" id="hFb"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg>Report a bug or idea</button></div>
    <button class="verbtn" id="verBtn"><span id="verT">v1.0</span> · What's new<i class="vdot" id="verDot"></i></button>
   </div>
@@ -482,22 +481,6 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <div class="scroll-y mapscroll" id="lvList"></div>
  <div class="mfx" id="mFx" aria-hidden="true"></div>
  <button class="mjump" id="mJump" aria-label="Back to your level"><svg viewBox="0 0 40 40"><use href="#missy"/></svg><span id="mJumpT">Level 1</span><svg class="i ar" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
-</section>
-
-<section id="how" class="screen">
- <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>How to play</h2></div>
- <div class="scroll-y">
-  <button class="ghost tutbtn" id="howTut" style="width:100%;margin:4px 0 14px">Play the tutorial</button>
-  <div class="card"><canvas data-mini="0"></canvas><div><h3>Same shape</h3><p>Tap a jar to lift its top piece, then tap where it goes. It can land on the same shape, whatever the colour.</p></div></div>
-  <div class="card"><canvas data-mini="1"></canvas><div><h3>Or same colour</h3><p>It can also land on the same colour, whatever the shape.</p></div></div>
-  <div class="card"><canvas data-mini="2"></canvas><div><h3>No match, no move</h3><p>Empty jars take anything. Otherwise the two pieces must share a shape or a colour.</p></div></div>
-  <div class="card"><canvas data-mini="3"></canvas><div><h3>Five makes a set</h3><p>Five of one shape, or five of one colour, glows green. Sets never lock, so you can still take pieces back out.</p></div></div>
-  <div class="card"><canvas data-mini="4"></canvas><div><h3>The bank</h3><p>A boost: one spare spot under the board that takes any single piece. Tap the bank to park a lifted piece, and tap it again to pick it back up.</p></div></div>
-  <div class="card"><canvas data-mini="5"></canvas><div><h3>Tall jars</h3><p>Some levels have a jar that holds 6 or 7. It only counts as a set when every spot is filled, so you need the extras. The purple tag shows how full it is.</p></div></div>
-  <div class="card"><canvas data-mini="6"></canvas><div><h3>Black duds</h3><p>Duds have no shape and no colour. A dud can be dropped on anything, but nothing except another dud stacks on top of one, and they never count toward a set. Park them where they won't block you.</p></div></div>
-  <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets glowing at the same time, with every coloured piece in a set. Levels add shapes and colours as you climb, with the odd breather and the odd tough one along the way. The star targets under your move count show how many moves earn SUPER!, three stars and two. Each level also has a move limit, from 1.5 to 2.5 times the fewest moves depending on how hard it is. Undo is free and gives the move back.</p></div></div>
-  <div class="card wide"><div><h3>Coins and boosts</h3><p>Stuck? Tap Boosts to spend coins on a bank that holds one piece, easier stars, breathing room (easier stars and many more moves), or two sets finished for you. Boosts never cost you a star. Earn coins by clearing every 10th level, by watching an advert, or in the coin shop.</p></div></div>
- </div>
 </section>
 
 <section id="skins" class="screen">
@@ -519,12 +502,27 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 </section>
 <section id="settings" class="screen">
  <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Settings</h2></div>
- <div class="scroll-y">
+ <div class="sktabs sttabs" role="tablist"><button role="tab" data-st="set" class="on" aria-selected="true">Settings</button><button role="tab" data-st="how" aria-selected="false">How to play</button></div>
+ <div class="scroll-y" id="stScroll">
+  <div class="stpane" data-pane="set">
   <div class="set"><div><b>Sound</b><small>Pops, chimes and fanfares</small></div><button class="sw" role="switch" data-k="sound" aria-label="Sound"></button></div>
   <div class="set"><div><b>Vibration</b><small>A little buzz on each move</small></div><button class="sw" role="switch" data-k="vib" aria-label="Vibration"></button></div>
   <div class="set"><div><b>Show where it fits</b><small>Outline the jars a lifted piece can go to</small></div><button class="sw" role="switch" data-k="hints" aria-label="Show where it fits"></button></div>
   <button class="danger" id="resetBtn">Reset progress</button>
   <p class="note">Levels never run out. Every level is built from its number, so level 40 is the same puzzle for everyone.</p>
+  </div>
+  <div class="stpane" data-pane="how" hidden>
+  <button class="ghost tutbtn" id="howTut" style="width:100%;margin:4px 0 14px">Play the tutorial</button>
+  <div class="card"><canvas data-mini="0"></canvas><div><h3>Same shape</h3><p>Tap a jar to lift its top piece, then tap where it goes. It can land on the same shape, whatever the colour.</p></div></div>
+  <div class="card"><canvas data-mini="1"></canvas><div><h3>Or same colour</h3><p>It can also land on the same colour, whatever the shape.</p></div></div>
+  <div class="card"><canvas data-mini="2"></canvas><div><h3>No match, no move</h3><p>Empty jars take anything. Otherwise the two pieces must share a shape or a colour.</p></div></div>
+  <div class="card"><canvas data-mini="3"></canvas><div><h3>Five makes a set</h3><p>Five of one shape, or five of one colour, glows green. Sets never lock, so you can still take pieces back out.</p></div></div>
+  <div class="card"><canvas data-mini="4"></canvas><div><h3>The bank</h3><p>A boost: one spare spot under the board that takes any single piece. Tap the bank to park a lifted piece, and tap it again to pick it back up.</p></div></div>
+  <div class="card"><canvas data-mini="5"></canvas><div><h3>Tall jars</h3><p>Some levels have a jar that holds 6 or 7. It only counts as a set when every spot is filled, so you need the extras. The purple tag shows how full it is.</p></div></div>
+  <div class="card"><canvas data-mini="6"></canvas><div><h3>Black duds</h3><p>Duds have no shape and no colour. A dud can be dropped on anything, but nothing except another dud stacks on top of one, and they never count toward a set. Park them where they won't block you.</p></div></div>
+  <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets glowing at the same time, with every coloured piece in a set. Levels add shapes and colours as you climb, with the odd breather and the odd tough one along the way. The star targets under your move count show how many moves earn SUPER!, three stars and two. Each level also has a move limit, from 1.5 to 2.5 times the fewest moves depending on how hard it is. Undo is free and gives the move back.</p></div></div>
+  <div class="card wide"><div><h3>Coins and boosts</h3><p>Stuck? Tap Boosts to spend coins on a bank that holds one piece, easier stars, breathing room (easier stars and many more moves), or two sets finished for you. Boosts never cost you a star. Earn coins by clearing every 10th level, by watching an advert, or in the coin shop.</p></div></div>
+  </div>
  </div>
 </section>
 
@@ -1564,7 +1562,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
- {v:'1.21',d:'2026-12-10',items:['The front-page demo plays every 20 seconds and fills a whole jar','The game is now called Missy a Matchy','A cleaner front screen: no red header, and faint shapes drift across the whole screen','The logo letters stand on their own, without the glass jar behind them']},
+ {v:'1.21',d:'2026-12-10',items:['How to play moved into Settings, as its own tab','Your star total sits at the top of the home screen, and the levels-cleared line is gone','The front-page demo plays every 20 seconds and fills a whole jar','The game is now called Missy a Matchy','A cleaner front screen: no red header, and faint shapes drift across the whole screen','The logo letters stand on their own, without the glass jar behind them']},
  {v:'1.20',d:'2026-12-10',items:['Every letter of the logo is its own pill bottle with a coloured cap','The game is now called Dude Match My Jar','The logo jar is filled with a jumble of pieces, in your shape skin']},
  {v:'1.19',d:'2026-12-10',items:['Sharper text and pieces on high-resolution phones','The logo now sits in a glass jar, like the ones in the game','Map skins in the Skins store: Golden hour, Starry night, Snowfall, Treasure map and the extra-detailed Storybook','A tough level is now followed by easier ones: never two skull levels in a row, two calm levels after a 2-skull level, and a breather plus two calm levels after a 3-skull level']},
  {v:'1.18',d:'2026-12-10',items:['A Skins store on the home screen, with a Jars tab and a Shapes tab','Shape skins: Classic, Flat, Jelly, Smiley, Pixel, Neon, Iced cookie, Crystal and Gold trim','Nine skins: Glass jar, Test tube, Stone pillar (the classic look), Wooden crate, Candy stick, Potion bottle, Neon, Ice and Royal gold']},
@@ -1855,7 +1853,7 @@ function drawLogoPile(){const c=$('logoPile');if(!c)return;const W=c.clientWidth
 }
 function renderHome(){requestAnimationFrame(drawLogoPile);
  const resume=G&&!G.won;$('playWord').textContent=resume?'Continue':'Play';$('playLvl').textContent=resume&&G.tut?'Tutorial':!resume&&!save.tut?'Tutorial':'Level '+(resume?G.L:save.max);
- renderCoins();renderVer();$('hStars').textContent=totalStars()+(totalSup()?` · ✦ ${totalSup()} super`:'');const c=save.max-1;$('hCleared').textContent=`${c} level${c===1?'':'s'} cleared`;
+ renderCoins();renderVer();$('hStars').textContent=totalStars()+(totalSup()?` · ✦ ${totalSup()}`:'');
 }
 /* ---------- world map ---------- */
 // Levels sit on a winding road through ten lands of 10 levels each (1-100), each with its own
@@ -2131,7 +2129,7 @@ let pendingAdd='';{const m=/[?&]add=([A-Za-z0-9-]{6,7})/.exec(location.search);i
 function renderSettings(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',String(!!save.set[b.dataset.k])))}
 function show(n){
  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===n));cur=n;
- if(n==='home')renderHome();if(n==='skins'){renderSkins();renderCoins();requestAnimationFrame(skinLoop)}if(n==='levels'){renderLevels();if(save.pid)fr('list').then(j=>{const a=JSON.stringify(save.friends);save.friends=j.friends;persist();if(cur==='levels'&&JSON.stringify(j.friends)!==a)renderLevels(true)}).catch(()=>{})}if(n==='settings')renderSettings();if(n==='how')requestAnimationFrame(drawHow);
+ if(n==='home')renderHome();if(n==='skins'){renderSkins();renderCoins();requestAnimationFrame(skinLoop)}if(n==='levels'){renderLevels();if(save.pid)fr('list').then(j=>{const a=JSON.stringify(save.friends);save.friends=j.friends;persist();if(cur==='levels'&&JSON.stringify(j.friends)!==a)renderLevels(true)}).catch(()=>{})}if(n==='settings')renderSettings();if(n==='settings'&&setTab==='how')requestAnimationFrame(drawHow);
  if(n==='game')requestAnimationFrame(layout);
 }
 $('playBtn').onclick=()=>{sfx.ui();if(G&&!G.won){show('game');hud();coach()}else if(!save.tut)startTutorial();else startLevel(save.max)};
@@ -2156,7 +2154,10 @@ $('frShare').onclick=shareCode;
 $('frList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;
  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Remove?';setTimeout(()=>{b.classList.remove('arm');b.textContent='✕'},2500);return}
  removeFriend(b.dataset.rm)});
-$('howBtn').onclick=()=>{sfx.ui();show('how')};
+let setTab='set';
+function settingsTab(t){setTab=t;document.querySelectorAll('.sttabs button').forEach(b=>{const on=b.dataset.st===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+ document.querySelectorAll('.stpane').forEach(p=>p.hidden=p.dataset.pane!==t);$('stScroll').scrollTop=0;if(t==='how')requestAnimationFrame(drawHow)}
+document.querySelectorAll('.sttabs button').forEach(b=>b.onclick=()=>{sfx.ui();settingsTab(b.dataset.st)});
 $('setBtn').onclick=()=>{sfx.ui();show('settings')};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{sfx.ui();show('home')});
 $('lvList').addEventListener('scroll',mapJump,{passive:true});
@@ -2192,7 +2193,7 @@ addEventListener('keydown',e=>{
  else if(e.key==='b'&&G.hasBank)tap(BK);else if(e.key==='z'||e.key==='u')undo();else if(e.key==='r')restart();else if(e.key==='Escape'){G.sel=-1}
 });
 addEventListener('resize',()=>{DPR=Math.min(window.devicePixelRatio||1,3);if(cur==='home')drawLogoPile();if(G)layout();if(cur==='levels'&&!walking&&MAP&&Math.min(640,$('lvList').clientWidth)!==MAP.W){const el=$('lvList'),f=el.scrollTop/Math.max(1,MAP.H);renderLevels(true);el.scrollTop=f*MAP.H}/* phones resize as the address bar slides; only a width change redraws, and the view stays put */if(cur==='how')drawHow()});
-const reTheme=()=>{if(cur==='how')drawHow()};
+const reTheme=()=>{if(cur==='settings'&&setTab==='how')drawHow()};
 new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',reTheme);
 function frame(t){if(ad)adTick(t);else if(cur==='game')drawBoard(t);else if(cur==='home')drawHero(t);drawFx(t);requestAnimationFrame(frame)}
