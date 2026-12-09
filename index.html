@@ -1105,7 +1105,6 @@ function addAnim(p,a,b){const d=Math.hypot(b.x-a.x,b.y-a.y);anims=anims.filter(q
 function drawBoard(t){
  if(!G||!LAY)return;const P=pal(),g=ctx,{ps,tw}=LAY;
  g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,LAY.W,LAY.H);
- if(!G.tut){const T=terrainOf(G.L),bg=g.createLinearGradient(0,0,0,LAY.H);bg.addColorStop(0,T.sky+'00');bg.addColorStop(.55,T.sky+'22');bg.addColorStop(1,T.ground+'66');g.fillStyle=bg;g.fillRect(0,0,LAY.W,LAY.H)}
  const moving=new Set(anims.map(a=>a.p.id)),hint=G.sel!==-1&&save.set.hints,pulse=RM?.5:.5+.5*Math.sin(t/380);
  G.cols.forEach((col,i)=>{
   const c=LAY.cols[i],th=c.th;let ox=0;
@@ -1270,7 +1269,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
- {v:'1.17',d:'2026-12-10',items:['Every new level you clear pays 10 coins, and every 10th level pays 25','Coin packs give more: 75 coins for $0.99, 450 for $4.99, 1,050 for $9.99 and 2,400 for $19.99','Watching an advert gives 8 coins']},
+ {v:'1.17',d:'2026-12-10',items:['A plain background behind the jars while you play','Every new level you clear pays 10 coins, and every 10th level pays 25','Coin packs give more: 75 coins for $0.99, 450 for $4.99, 1,050 for $9.99 and 2,400 for $19.99','Watching an advert gives 8 coins']},
  {v:'1.16',d:'2026-12-09',items:['Boosts are laid out as a grid, and each one can be bought once per level; used ones grey out','New boost, Pluck (100 coins): lift out any piece, even from the middle of a jar','Columns are now called jars, and look like glass jars with screw-top lids','No-touch pieces (after level 40, some levels): a piece with a crossed-out shape can never sit right next to that shape','Friends show as a name pin over the level they are on, refreshed whenever you open the map','No more faded spare jars','Wildcard jar (after level 25, at most one): a rainbow jar that takes any piece in any order','No-go jars (after level 30, most levels): each refuses one shape or one colour, shown crossed out on its sign']},
  {v:'1.15',d:'2026-12-09',items:['The lands on the map blend into each other: the ground, scenery, sea and road all shift gradually from one land to the next']},
  {v:'1.14',d:'2026-12-09',items:['Friends: share your friend code or an invite link, add friends by their code, and see what level they are on','Friends show up on the map beside the level they have reached']},
