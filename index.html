@@ -460,7 +460,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
    <h1 class="logo" aria-label="Missy a Matchy"><span class="l1" aria-hidden="true"><span class="pj" style="--cap:#EE3B3B;--pin:#B51F1F">M</span><span class="pj" style="--cap:#FF8A1E;--pin:#C25A00">i</span><span class="pj" style="--cap:#FFC61A;--pin:#A87A00">s</span><span class="pj" style="--cap:#22B86A;--pin:#137A44">s</span><span class="pj" style="--cap:#22A7E5;--pin:#0F6E9E">y</span><span class="pj sm" style="--cap:#4257D8;--pin:#2A3A9E">a</span></span><span class="l2" aria-hidden="true"><span class="pj" style="--cap:#9447D0;--pin:#62268F">M</span><span class="pj" style="--cap:#F2559F;--pin:#B02A6A"><svg class="face" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#FFD23F" stroke="#B97800" stroke-width="2.5"/><path d="M9.5 12a13 13 0 0 1 8.5-5.6" stroke="#FFF3B8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="9.6" cy="23.4" r="3.2" fill="#FF7A7A" opacity=".55"/><circle cx="30.4" cy="23.4" r="3.2" fill="#FF7A7A" opacity=".55"/><ellipse cx="13.6" cy="15.8" rx="2.4" ry="3.3" fill="#3A1F33"/><path d="M22.6 16.6q3.6-3.8 7.4 0" stroke="#3A1F33" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M21.6 27.3q.2 6 4.8 5 3.2-.9 1.8-7.3z" fill="#FF5C86" stroke="#3A1F33" stroke-width="1.9" stroke-linejoin="round"/><path d="M24.3 28.2l.6 2.4" stroke="#C2305A" stroke-width="1.4" stroke-linecap="round"/><path d="M11.4 23.2q8.6 9.4 17.4-1.6" stroke="#3A1F33" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></span><span class="pj" style="--cap:#EE3B3B;--pin:#B51F1F">t</span><span class="pj" style="--cap:#FF8A1E;--pin:#C25A00">c</span><span class="pj" style="--cap:#FFC61A;--pin:#A87A00">h</span><span class="pj" style="--cap:#22B86A;--pin:#137A44">y</span></span><canvas class="lpile" id="logoPile" aria-hidden="true"></canvas><svg class="ls" style="--r:-14deg;--d:0s;left:-.5em;top:.1em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.6 2.5 5.8 4.7 3.6 7.4 3.6c1.9 0 3.6 1 4.6 2.6 1-1.6 2.7-2.6 4.6-2.6 2.7 0 4.9 2.2 4.9 5 0 3.4-2.5 6.9-9.5 11.9z" fill="#FF7AB6" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:12deg;--d:-.7s;right:-.45em;top:-.12em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.95 6.05 6.65.85-4.9 4.6 1.25 6.6L12 17.3l-5.95 3.2 1.25-6.6-4.9-4.6 6.65-.85z" fill="#FFD23F" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:-8deg;--d:-1.4s;left:-.62em;top:1.25em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z" fill="#4FB3FF" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:10deg;--d:-2.1s;right:-.6em;top:1.2em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 9.5-8 9.5-8-9.5z" fill="#5BE08A" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:0deg;--d:-1s;left:42%;top:-.42em;width:.3em;height:.3em" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#B784FF" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:18deg;--d:-1.8s;right:18%;bottom:-.28em;width:.32em;height:.32em" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="#FF9D2E" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg></h1>
    <p class="tag">Sort by shape. Or by colour. Or both.</p>
   </div>
-  <div id="heroSlot"><div id="heroCap">Same colour</div></div>
+  <div id="heroSlot"><div id="heroCap">Stack by shape or by colour</div></div>
   <div class="actions">
    <button class="primary" id="playBtn"><span class="pl"><svg class="i" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span><span id="playWord">Play</span><small id="playLvl">Level 1</small></button>
    <div class="row3">
@@ -1563,7 +1563,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
- {v:'1.21',d:'2026-12-10',items:['The game is now called Missy a Matchy','A cleaner front screen: no red header, and faint shapes drift across the whole screen','The logo letters stand on their own, without the glass jar behind them']},
+ {v:'1.21',d:'2026-12-10',items:['The front-page demo plays every 20 seconds and fills a whole jar','The game is now called Missy a Matchy','A cleaner front screen: no red header, and faint shapes drift across the whole screen','The logo letters stand on their own, without the glass jar behind them']},
  {v:'1.20',d:'2026-12-10',items:['Every letter of the logo is its own pill bottle with a coloured cap','The game is now called Dude Match My Jar','The logo jar is filled with a jumble of pieces, in your shape skin']},
  {v:'1.19',d:'2026-12-10',items:['Sharper text and pieces on high-resolution phones','The logo now sits in a glass jar, like the ones in the game','Map skins in the Skins store: Golden hour, Starry night, Snowfall, Treasure map and the extra-detailed Storybook','A tough level is now followed by easier ones: never two skull levels in a row, two calm levels after a 2-skull level, and a breather plus two calm levels after a 3-skull level']},
  {v:'1.18',d:'2026-12-10',items:['A Skins store on the home screen, with a Jars tab and a Shapes tab','Shape skins: Classic, Flat, Jelly, Smiley, Pixel, Neon, Iced cookie, Crystal and Gold trim','Nine skins: Glass jar, Test tube, Stone pillar (the classic look), Wooden crate, Candy stick, Potion bottle, Neon, Ice and Royal gold']},
@@ -1761,10 +1761,12 @@ cv.addEventListener('pointerdown',e=>{
 /* ---------- home hero ---------- */
 const hcv=$('homeCv'),hctx=hcv.getContext('2d');
 const deco=Array.from({length:24},(_,i)=>({x:(i+.5)/24+(Math.random()-.5)*.08,y:Math.random(),s:i%8,c:(i*3)%8,r:10+Math.random()*24,v:.012+Math.random()*.02,rot:Math.random()*6,vr:(Math.random()-.5)*.5}));
-const HB=[[{s:0,c:0},{s:0,c:5},{s:4,c:5}],[{s:4,c:2},{s:6,c:2}],[{s:6,c:5}]];
-const HM=[[0,2,'Blue star on blue heart: same colour'],[2,0,'Blue star on blue circle: same colour'],[1,2,'Yellow heart on blue heart: same shape'],[2,1,'Yellow heart on yellow star: same colour']];
+// the front-page demo: three moves fill the middle jar with five blues, every 20 seconds
+const HB=[[{s:0,c:0},{s:0,c:5},{s:4,c:5}],[{s:6,c:5},{s:1,c:5}],[{s:4,c:2},{s:3,c:5}]];
+const HM=[[0,1,'Blue star on blue square: same colour'],[0,1,'Blue circle on blue star: same colour'],[2,1,'Blue diamond tops it off…']];
+const HERO_T=20000,HERO_MV=2000,HERO_T0=1000,HERO_DONE=12000;
 function heroState(k){const st=HB.map(c=>c.slice());for(let i=0;i<k;i++){const[a,b]=HM[i];st[b].push(st[a].pop())}return st}
-let heroStep=-1;
+let heroCapT='';
 function drawHero(t){
  const[w,h]=fit(hcv),g=hctx,P=pal();g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,w,h);
  const base=hcv.getBoundingClientRect();
@@ -1776,11 +1778,17 @@ function drawHero(t){
  if(rh<80)return;
  const ps=Math.min(rw/7.2,rh/(CAP*1.04+1.7),54),gap=ps*1.04,tw=ps*1.22,th=CAP*gap+ps*.32;
  const top=ry+(rh-th-ps*1.15)/2+ps*1.15,xs=[0,1,2].map(i=>rx+rw/2+(i-1)*ps*2.2);
- const per=2000,step=RM?0:Math.floor(t/per)%4,e=RM?0:(t%per)/per;
- if(step!==heroStep){heroStep=step;$('heroCap').textContent=HM[step][2]}
- const st=heroState(step),[a,b]=HM[step],p=st[a][st[a].length-1];
+ // timeline: a moment's pause, the moves two seconds apart, the finished jar glowing, then rest
+ const n=HM.length,tc=RM?HERO_DONE-1:t%HERO_T;let step=0,e=-1,done=false;
+ if(tc>=HERO_T0&&tc<HERO_T0+n*HERO_MV){step=Math.floor((tc-HERO_T0)/HERO_MV);e=((tc-HERO_T0)%HERO_MV)/HERO_MV}
+ else if(tc>=HERO_T0+n*HERO_MV&&tc<HERO_DONE){step=n;done=true}
+ const cap=e>=0?HM[step][2]:done?'Five blues: a full jar!':'Stack by shape or by colour';
+ if(cap!==heroCapT){heroCapT=cap;$('heroCap').textContent=cap}
+ const st=heroState(step),mv=e>=0?HM[step]:null,a=mv?mv[0]:-1,b=mv?mv[1]:-1,p=mv?st[a][st[a].length-1]:null;
+ const pulse=done?.5+.5*Math.sin(t/260):0;
  const sl=(i,j)=>({x:xs[i],y:top+th-ps*.16-gap*(j+.5)}),lf=i=>({x:xs[i],y:top-ps*.62});
- st.forEach((col,i)=>{tube(g,P,xs[i],top,tw,th,{});col.forEach((q,j)=>{if(i===a&&j===col.length-1)return;const s=sl(i,j);drawPiece(g,q,s.x,s.y,ps*PIN)});glass(g,P,xs[i],top,tw,th,{})});
+ st.forEach((col,i)=>{const o={done:done&&i===1,pulse};tube(g,P,xs[i],top,tw,th,o);col.forEach((q,j)=>{if(i===a&&j===col.length-1)return;const s=sl(i,j);drawPiece(g,q,s.x,s.y,ps*PIN)});glass(g,P,xs[i],top,tw,th,o)});
+ if(!mv)return;
  const s0=sl(a,st[a].length-1),l0=lf(a),l1=lf(b),s1=sl(b,st[b].length);let pos;
  if(e<.2){const k=ease(e/.2);pos={x:s0.x,y:s0.y+(l0.y-s0.y)*k}}
  else if(e<.38)pos=l0;
