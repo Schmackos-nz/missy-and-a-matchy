@@ -22,7 +22,7 @@ LAYOUT: phone-first column: field and logo, demo, big Play, three tiles; game is
 :root{color-scheme:light dark;
 --bg:light-dark(#FFF4E6,#16121F);--ink:light-dark(#2A2140,#FFF1E2);--muted:light-dark(#76698C,#B6AACB);
 --card:light-dark(#FFFFFF,#262036);--line:light-dark(#EEDDC8,#3B3251);--field:light-dark(#FF5A4E,#C9392F);
---accent:#FF5A4E;--accent-d:#D9402F;--gold:#FFB61E;--teal:light-dark(#137C8B,#4CC3D2);
+--accent:#FF5A4E;--accent-d:#D9402F;--gold:#FFB61E;--ok:light-dark(#22B86A,#3DDC84);--teal:light-dark(#137C8B,#4CC3D2);
 --shadow:light-dark(rgba(110,60,20,.13),rgba(0,0,0,.45))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -105,7 +105,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .pips{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
 .pip{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;transition:background .25s,border-color .25s,transform .25s}
 .pip svg{width:12px;height:12px;stroke:#fff;stroke-width:3.5;opacity:0}
-.pip.on{background:var(--gold);border-color:var(--gold);transform:scale(1.12)}
+.pip.on{background:var(--ok);border-color:var(--ok);transform:scale(1.12)}
 .pip.on svg{opacity:1}
 .boardwrap{flex:1;position:relative;width:100%;max-width:760px;margin:0 auto}
 #board{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -181,8 +181,9 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
   <div class="card"><canvas data-mini="0"></canvas><div><h3>Same shape</h3><p>Tap a column to lift its top piece, then tap where it goes. It can land on the same shape, whatever the colour.</p></div></div>
   <div class="card"><canvas data-mini="1"></canvas><div><h3>Or same colour</h3><p>It can also land on the same colour, whatever the shape.</p></div></div>
   <div class="card"><canvas data-mini="2"></canvas><div><h3>No match, no move</h3><p>Empty columns take anything. Otherwise the two pieces must share a shape or a colour.</p></div></div>
-  <div class="card"><canvas data-mini="3"></canvas><div><h3>Five makes a set</h3><p>Five of one shape, or five of one colour, locks that column as finished.</p></div></div>
-  <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets, and adds shapes and colours as you climb. Finish within par for three stars. Undo is free; one extra column per level is there if you get stuck, at the cost of a star.</p></div></div>
+  <div class="card"><canvas data-mini="3"></canvas><div><h3>Five makes a set</h3><p>Five of one shape, or five of one colour, glows green. Sets never lock, so you can still take pieces back out.</p></div></div>
+  <div class="card"><canvas data-mini="4"></canvas><div><h3>The bank</h3><p>One spare spot under the board that takes any single piece. Tap the bank to park a lifted piece, and tap it again to pick it back up.</p></div></div>
+  <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets glowing at the same time, and adds shapes and colours as you climb. Finish within par for three stars. Undo is free; one extra column per level is there if you get stuck, at the cost of a star.</p></div></div>
  </div>
 </section>
 
@@ -225,7 +226,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 
 <div class="modal" id="stuckM"><div class="sheet">
  <h2>No moves left</h2>
- <p>Every top piece is blocked. Step back, add a column, or start fresh.</p>
+ <p>Every top piece is blocked and the bank is full. Step back, add a column, or start fresh.</p>
  <div class="btns">
   <button class="primary" id="sUndo">Undo last move</button>
   <div class="two"><button class="ghost" id="sBoost">Extra column</button><button class="ghost" id="sRestart">Restart</button></div>
@@ -247,14 +248,14 @@ function shuffle(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1)
 function cfg(L){
  const N=Math.min(10,2+Math.floor((L-1)/3)),S=Math.min(8,3+Math.floor((L-1)/4)),K=Math.min(8,3+Math.floor((L-1)/5));
  const E=(N>=6&&L<45)?3:2;
- return{N,S,K,E,steps:Math.min(520,8*N+2*L+6)};
+ return{N,S,K,E,steps:Math.min(520,Math.round((8*N+2*L+6)*(L<=3?.6:1)))};
 }
 function tier(L){const n=cfg(L).N;return n<=2?'Warm-up':n<=4?'Easy':n<=6?'Tricky':n<=8?'Hard':L<45?'Expert':'Master'}
 const match=(a,b)=>a.s===b.s||a.c===b.c;
 function complete(col){if(col.length<CAP)return null;const s=col.every(p=>p.s===col[0].s),c=col.every(p=>p.c===col[0].c);return s||c?{s,c}:null}
 // Build the solved board, then walk it backwards with moves whose forward
-// version is legal. Never let a touched column become complete, so the
-// lock-on-complete rule can't block the forward solution.
+// version is legal, so every level has a solution. Columns are kept from
+// filling into a set mid-walk so no level starts with a set already made.
 function generate(L){
  const k=cfg(L);
  for(let at=0;at<120;at++){
@@ -330,20 +331,28 @@ function sprite(s,c,size){
 function drawPiece(g,p,x,y,size){const cv=sprite(p.s,p.c,size),w=cv.width/DPR;g.drawImage(cv,x-w/2,y-w/2,w,w)}
 function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
 function pal(){return isDark()
- ?{t0:'#3A3153',t1:'#2A2340',edge:'#4D4368',lip:'#453B61',shadow:'rgba(0,0,0,.4)',hint:'#FF7A6E',gold:'#FFC23D',goldD:'#C98E10',d0:'#4E4128',d1:'#3B311F',ink:'#FFF1E2'}
- :{t0:'#FFFFFF',t1:'#F6E9D9',edge:'#E6D2BB',lip:'#FFFFFF',shadow:'rgba(110,60,20,.15)',hint:'#FF5A4E',gold:'#FFB61E',goldD:'#D99412',d0:'#FFF8E2',d1:'#FFEBB8',ink:'#2A2140'}}
+ ?{t0:'#3A3153',t1:'#2A2340',edge:'#4D4368',lip:'#453B61',shadow:'rgba(0,0,0,.4)',hint:'#FF7A6E',ok:'#3DDC84',okD:'#1E9E5A',glow:'rgba(61,220,132,.75)',d0:'#24402F',d1:'#1B3125',ink:'#FFF1E2',bank:'#2E2744',muted:'#B6AACB'}
+ :{t0:'#FFFFFF',t1:'#F6E9D9',edge:'#E6D2BB',lip:'#FFFFFF',shadow:'rgba(110,60,20,.15)',hint:'#FF5A4E',ok:'#22B86A',okD:'#178A4E',glow:'rgba(34,184,106,.6)',d0:'#F0FBF4',d1:'#D3F2DF',ink:'#2A2140',bank:'#FBEEDD',muted:'#76698C'}}
 function rr(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function tube(g,P,x,top,w,h,o){
  g.fillStyle=P.shadow;g.beginPath();g.ellipse(x,top+h+w*.03,w*.68,w*.15,0,0,Math.PI*2);g.fill();
  const gr=g.createLinearGradient(x-w/2,0,x+w/2,0);gr.addColorStop(0,o.done?P.d0:P.t0);gr.addColorStop(1,o.done?P.d1:P.t1);
- rr(g,x-w/2,top,w,h,w*.36);g.fillStyle=gr;g.fill();
+ rr(g,x-w/2,top,w,h,w*.36);g.fillStyle=gr;
+ if(o.done){g.save();g.shadowColor=P.glow;g.shadowBlur=w*(.35+.25*(o.pulse||0));g.fill();g.fill();g.restore()}else g.fill();
  if(o.hint){g.setLineDash([5,4]);g.lineWidth=2.5;g.strokeStyle=P.hint}
- else{g.lineWidth=o.done||o.sel?2.6:2;g.strokeStyle=o.done?P.gold:o.sel?P.hint:P.edge}
+ else{g.lineWidth=o.done?3:o.sel?2.6:2;g.strokeStyle=o.done?P.ok:o.sel?P.hint:P.edge}
  g.stroke();g.setLineDash([]);
- rr(g,x-w*.6,top-w*.07,w*1.2,w*.2,w*.1);g.fillStyle=o.done?P.gold:P.lip;g.fill();g.lineWidth=1.5;g.strokeStyle=o.done?P.goldD:P.edge;g.stroke();
+ rr(g,x-w*.6,top-w*.07,w*1.2,w*.2,w*.1);g.fillStyle=o.done?P.ok:P.lip;g.fill();g.lineWidth=1.5;g.strokeStyle=o.done?P.okD:P.edge;g.stroke();
+}
+function dish(g,P,x,y,w,h,o){
+ g.fillStyle=P.shadow;g.beginPath();g.ellipse(x,y+h/2+h*.04,w*.56,h*.16,0,0,Math.PI*2);g.fill();
+ rr(g,x-w/2,y-h/2,w,h,h*.42);g.fillStyle=P.bank;g.fill();
+ if(o.hint){g.setLineDash([5,4]);g.lineWidth=2.5;g.strokeStyle=P.hint}else{g.lineWidth=o.sel?2.6:2;g.strokeStyle=o.sel?P.hint:P.edge}
+ g.stroke();g.setLineDash([]);
+ rr(g,x-w/2+5,y-h/2+5,w-10,h-10,h*.32);g.lineWidth=1.5;g.strokeStyle=P.edge;g.stroke();
 }
 function badge(g,P,x,y,ps,d,col){
- const h=ps*.5,w=ps*1.06;rr(g,x-w/2,y-h/2,w,h,h/2);g.fillStyle=P.gold;g.fill();
+ const h=ps*.5,w=ps*1.06;rr(g,x-w/2,y-h/2,w,h,h/2);g.fillStyle=P.ok;g.fill();
  g.strokeStyle='#fff';g.lineWidth=Math.max(2,ps*.075);g.lineCap='round';g.lineJoin='round';
  const cx=x-w*.2;g.beginPath();g.moveTo(cx-h*.24,y);g.lineTo(cx-h*.05,y+h*.2);g.lineTo(cx+h*.26,y-h*.18);g.stroke();
  const ix=x+w*.2;
@@ -396,68 +405,82 @@ const clone=cols=>cols.map(c=>c.map(p=>({...p})));
 function startLevel(L){
  closeModals();
  const g=generate(L);
- G={L,init:clone(g.cols),cols:g.cols,par:g.par,k:g.k,hist:[],moves:0,sel:-1,boosted:false,won:false,done:[]};
+ G={L,init:clone(g.cols),cols:g.cols,bank:[],par:g.par,k:g.k,hist:[],moves:0,sel:-1,boosted:false,won:false,done:[]};
  anims=[];shakes={};doneAt={};refreshDone();
  show('game');layout();hud();
  const prev=cfg(L-1);let msg=`Finish ${G.k.N} sets`;
- if(L===1)msg='Tap a column to lift its top piece, then tap where it goes';
+ if(L===1)msg='Tap a column to lift its top piece, then tap where it goes. The bank holds any one piece.';
  else if(G.k.S>prev.S)msg+=` · New shape: ${SHN[G.k.S-1]}`;
  else if(G.k.K>prev.K)msg+=` · New colour: ${CO[G.k.K-1][0]}`;
  else if(G.k.N>prev.N)msg+=' · One more set than before';
  setTimeout(()=>toast(msg,L===1?4200:2400),260);
 }
 function refreshDone(){G.done=G.cols.map(complete)}
+// BK is the bank: a one-piece stack that takes anything. -1 means nothing.
+const BK=-2,stk=i=>i===BK?G.bank:G.cols[i];
 function canMove(a,b){
- if(a===b||a<0)return false;const A=G.cols[a],B=G.cols[b];
- if(!A.length||G.done[a]||G.done[b]||B.length>=CAP)return false;
+ if(a===b||a===-1||b===-1)return false;const A=stk(a),B=stk(b);
+ if(!A.length)return false;
+ if(b===BK)return!B.length;
+ if(B.length>=CAP)return false;
  return!B.length||match(A[A.length-1],B[B.length-1]);
 }
-function anyMove(){const n=G.cols.length;for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(canMove(a,b))return true;return false}
+function anyMove(){const ids=[...G.cols.keys(),BK];for(const a of ids)for(const b of ids)if(canMove(a,b))return true;return false}
 function layout(){
  if(!G)return;const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
  DPR=Math.min(window.devicePixelRatio||1,2.5);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
- const C=G.cols.length,rows=C<=6?1:2,per=Math.ceil(C/rows),cw=W/per,ch=H/rows;
+ const bh=Math.round(Math.min(92,Math.max(64,H*.14))),Hc=H-bh;
+ const C=G.cols.length,rows=C<=6?1:2,per=Math.ceil(C/rows),cw=W/per,ch=Hc/rows;
  const ps=Math.max(14,Math.min(cw*.72,ch*.94/(CAP*1.04+1.55),64)),gap=ps*1.04,tw=ps*1.22,th=CAP*gap+ps*.32,lift=ps*1.15;
  const cols=[];
  for(let i=0;i<C;i++){const row=Math.floor(i/per),idx=i%per,inRow=row<rows-1?per:C-per*(rows-1);
   const cx=W/2+(idx-(inRow-1)/2)*cw,top=row*ch+(ch-th-lift)/2+lift;
   cols.push({cx,top,hit:{x:cx-cw/2,y:row*ch,w:cw,h:ch}})}
- LAY={W,H,ps,gap,tw,th,cols};
+ const dh=bh-14,dw=dh*1.45,bank={x:W/2,y:Hc+bh/2,w:dw,h:dh,bps:Math.min(ps,dh*.7)};
+ bank.hit={x:W/2-dw/2-70,y:Hc,w:dw+140,h:bh};
+ LAY={W,H,ps,gap,tw,th,cols,bank};
 }
-const slot=(i,j)=>{const c=LAY.cols[i];return{x:c.cx,y:c.top+LAY.th-LAY.ps*.16-LAY.gap*(j+.5)}};
-const liftP=i=>{const c=LAY.cols[i];return{x:c.cx,y:c.top-LAY.ps*.62}};
-function addAnim(p,a,b){const d=Math.hypot(b.x-a.x,b.y-a.y);anims.push({p,x0:a.x,y0:a.y,x1:b.x,y1:b.y,t0:performance.now(),dur:RM?1:Math.min(380,170+d*.35),arc:Math.min(LAY.ps*1.1,Math.abs(b.x-a.x)*.2)})}
+const slot=(i,j)=>{if(i===BK)return{x:LAY.bank.x,y:LAY.bank.y};const c=LAY.cols[i];return{x:c.cx,y:c.top+LAY.th-LAY.ps*.16-LAY.gap*(j+.5)}};
+const liftP=i=>{if(i===BK)return{x:LAY.bank.x,y:LAY.bank.y-LAY.bank.h*.32};const c=LAY.cols[i];return{x:c.cx,y:c.top-LAY.ps*.62}};
+function addAnim(p,a,b){const d=Math.hypot(b.x-a.x,b.y-a.y);anims=anims.filter(q=>q.p!==p);anims.push({p,x0:a.x,y0:a.y,x1:b.x,y1:b.y,t0:performance.now(),dur:RM?1:Math.min(380,170+d*.35),arc:Math.min(LAY.ps*1.1,Math.abs(b.x-a.x)*.2)})}
 function drawBoard(t){
  if(!G||!LAY)return;const P=pal(),g=ctx,{ps,tw,th}=LAY;
  g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,LAY.W,LAY.H);
- const moving=new Set(anims.map(a=>a.p.id)),hint=G.sel>=0&&save.set.hints;
+ const moving=new Set(anims.map(a=>a.p.id)),hint=G.sel!==-1&&save.set.hints,pulse=RM?.5:.5+.5*Math.sin(t/380);
  G.cols.forEach((col,i)=>{
   const c=LAY.cols[i];let ox=0;
   if(shakes[i]!==undefined){const e=(t-shakes[i])/340;if(e<1&&e>=0)ox=Math.sin(e*Math.PI*6)*(1-e)*ps*.2;else if(e>=1)delete shakes[i]}
-  tube(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel});
-  if(doneAt[i]!==undefined){const e=(t-doneAt[i])/700;if(e>=0&&e<1){g.save();g.globalAlpha=1-e;g.strokeStyle=P.gold;g.lineWidth=4;const s=e*ps*.6;rr(g,c.cx-tw/2-s,c.top-s,tw+s*2,th+s*2,tw*.4+s);g.stroke();g.restore()}else if(e>=1)delete doneAt[i]}
+  tube(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel,pulse});
+  if(doneAt[i]!==undefined){const e=(t-doneAt[i])/700;if(e>=0&&e<1){g.save();g.globalAlpha=1-e;g.strokeStyle=P.ok;g.lineWidth=4;const s=e*ps*.6;rr(g,c.cx-tw/2-s,c.top-s,tw+s*2,th+s*2,tw*.4+s);g.stroke();g.restore()}else if(e>=1)delete doneAt[i]}
   col.forEach((p,j)=>{if(moving.has(p.id)||(i===G.sel&&j===col.length-1))return;const s=slot(i,j);drawPiece(g,p,s.x+ox,s.y,ps)});
   if(G.done[i])badge(g,P,c.cx,c.top-ps*.5,ps,G.done[i],col);
  });
- if(G.sel>=0){const col=G.cols[G.sel],p=col[col.length-1],l=liftP(G.sel),b=RM?0:Math.sin(t/210)*ps*.06;
-  g.fillStyle=P.shadow;g.beginPath();g.ellipse(l.x,LAY.cols[G.sel].top-ps*.02,ps*.36,ps*.08,0,0,Math.PI*2);g.fill();
-  drawPiece(g,p,l.x,l.y+b,ps*1.08)}
+ {const B=LAY.bank;let ox=0;
+  if(shakes[BK]!==undefined){const e=(t-shakes[BK])/340;if(e<1&&e>=0)ox=Math.sin(e*Math.PI*6)*(1-e)*ps*.2;else if(e>=1)delete shakes[BK]}
+  dish(g,P,B.x+ox,B.y,B.w,B.h,{hint:hint&&canMove(G.sel,BK),sel:G.sel===BK});
+  g.font='800 15px Nunito,system-ui,sans-serif';g.fillStyle=P.muted;g.textBaseline='middle';g.textAlign='right';g.fillText('Bank',B.x-B.w/2-12+ox,B.y);
+  g.textAlign='left';g.fillText(G.bank.length?'1 / 1':'empty',B.x+B.w/2+12+ox,B.y);
+  const p=G.bank[0];if(p&&G.sel!==BK&&!moving.has(p.id))drawPiece(g,p,B.x+ox,B.y,B.bps)}
+ if(G.sel!==-1){const col=stk(G.sel),p=col[col.length-1],l=liftP(G.sel),b=RM?0:Math.sin(t/210)*ps*.06;
+  const sy=G.sel===BK?LAY.bank.y+LAY.bank.h*.3:LAY.cols[G.sel].top-ps*.02;
+  g.fillStyle=P.shadow;g.beginPath();g.ellipse(l.x,sy,ps*.36,ps*.08,0,0,Math.PI*2);g.fill();
+  drawPiece(g,p,l.x,l.y+b,G.sel===BK?LAY.bank.bps*1.08:ps*1.08)}
  anims=anims.filter(a=>{const e=Math.max(0,Math.min(1,(t-a.t0)/a.dur)),k=ease(e);
   drawPiece(g,a.p,a.x0+(a.x1-a.x0)*k,a.y0+(a.y1-a.y0)*k-a.arc*Math.sin(Math.PI*k),ps);return e<1});
 }
 function tap(i){
  if(!G||G.won)return;
- if(i<0){if(G.sel>=0){G.sel=-1;sfx.drop()}return}
- if(G.sel<0){if(G.done[i]||!G.cols[i].length){shake(i);return}G.sel=i;sfx.pick();buzz(8);return}
+ if(i===-1){if(G.sel!==-1){G.sel=-1;sfx.drop()}return}
+ if(G.sel===-1){if(!stk(i).length){shake(i);return}G.sel=i;sfx.pick();buzz(8);return}
  if(G.sel===i){G.sel=-1;sfx.drop();return}
  if(canMove(G.sel,i)){move(G.sel,i);return}
  shake(i);G.sel=-1;
 }
 function shake(i){shakes[i]=performance.now();sfx.bad();buzz([16,40,16])}
 function move(a,b){
- const from=liftP(a),p=G.cols[a].pop();G.cols[b].push(p);addAnim(p,from,slot(b,G.cols[b].length-1));
+ const from=liftP(a),p=stk(a).pop();stk(b).push(p);addAnim(p,from,slot(b,stk(b).length-1));
  G.sel=-1;G.moves++;G.hist.push([a,b]);refreshDone();sfx.place();buzz(10);
- if(G.done[b]){
+ if(b>=0&&G.done[b]){
   const d=G.done[b],col=G.cols[b];doneAt[b]=performance.now()+200;
   setTimeout(()=>{if(!G||G.cols[b]!==col||!G.done[b])return;sfx.done();buzz([20,30,20]);const r=cv.getBoundingClientRect(),c=LAY.cols[b];
    burst(r.left+c.cx,r.top+c.top+LAY.th/2,col.map(q=>CO[q.c][1]),26)},200);
@@ -469,10 +492,10 @@ function move(a,b){
 }
 function undo(){
  if(!G||G.won||!G.hist.length)return;closeModals();
- const[a,b]=G.hist.pop(),from=slot(b,G.cols[b].length-1),p=G.cols[b].pop();G.cols[a].push(p);
- addAnim(p,from,slot(a,G.cols[a].length-1));G.sel=-1;refreshDone();sfx.drop();hud();
+ const[a,b]=G.hist.pop(),from=slot(b,stk(b).length-1),p=stk(b).pop();stk(a).push(p);
+ addAnim(p,from,slot(a,stk(a).length-1));G.sel=-1;refreshDone();sfx.drop();hud();
 }
-function restart(){if(!G)return;closeModals();Object.assign(G,{cols:clone(G.init),hist:[],moves:0,sel:-1,boosted:false,won:false});anims=[];shakes={};doneAt={};refreshDone();layout();hud();sfx.ui()}
+function restart(){if(!G)return;closeModals();Object.assign(G,{cols:clone(G.init),bank:[],hist:[],moves:0,sel:-1,boosted:false,won:false});anims=[];shakes={};doneAt={};refreshDone();layout();hud();sfx.ui()}
 function boost(){if(!G||G.boosted||G.won)return;closeModals();G.cols.push([]);G.boosted=true;G.sel=-1;refreshDone();layout();hud();sfx.ui();toast('Extra column added · two stars at most',1800)}
 function starsFor(){const s=G.moves<=G.par?3:G.moves<=Math.ceil(G.par*1.5)?2:1;return G.boosted?Math.min(2,s):s}
 function win(){
@@ -499,7 +522,8 @@ function openStuck(){$('sUndo').disabled=!G.hist.length;$('sBoost').style.displa
 function closeModals(){document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'))}
 cv.addEventListener('pointerdown',e=>{
  if(!G||!LAY)return;e.preventDefault();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
- let hit=-1;LAY.cols.forEach((c,i)=>{const h=c.hit;if(x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h)hit=i});tap(hit);
+ const inR=h=>x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h;
+ let hit=-1;LAY.cols.forEach((c,i)=>{if(inR(c.hit))hit=i});if(inR(LAY.bank.hit))hit=BK;tap(hit);
 });
 
 /* ---------- home hero ---------- */
@@ -539,12 +563,18 @@ const MINI=[
  {cap:3,tubes:[[{s:5,c:4},{s:1,c:1}],[{s:6,c:1}]],move:[0,1],ok:true},
  {cap:3,tubes:[[{s:3,c:6},{s:2,c:4}],[{s:0,c:0}]],move:[0,1],ok:false},
  {cap:5,tubes:[[0,2,4,5,7].map(c=>({s:6,c})),[0,1,2,3,4].map(s=>({s,c:0}))],done:true},
+ {cap:3,tubes:[[{s:2,c:4},{s:6,c:0}]],bank:{s:4,c:6}},
 ];
 function drawMini(c,o){
  const[w,h]=fit(c);if(!w)return;const g=c.getContext('2d'),P=pal(),n=o.tubes.length;
  g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,w,h);
  const ps=Math.min(w/(n*1.9),(h-6)/(o.cap*1.04+1.75)),gap=ps*1.04,tw=ps*1.22,th=o.cap*gap+ps*.32,top=h-th-ps*.3;
  const xs=o.tubes.map((_,i)=>(i+.5)*w/n),sl=(i,j)=>({x:xs[i],y:top+th-ps*.16-gap*(j+.5)});
+ if(o.bank){const x0=w*.28,dx=w*.74,dy=h*.68,dh2=ps*1.25,dw2=dh2*1.4;
+  tube(g,P,x0,top,tw,th,{});o.tubes[0].forEach((q,j)=>drawPiece(g,q,x0,top+th-ps*.16-gap*(j+.5),ps));
+  dish(g,P,dx,dy,dw2,dh2,{sel:true});drawPiece(g,o.bank,dx,dy,ps);
+  g.strokeStyle=isDark()?'#4CC3D2':'#137C8B';g.lineWidth=2.5;g.setLineDash([4,4]);g.lineCap='round';g.beginPath();g.moveTo(x0+ps*.3,top-ps*.3);g.quadraticCurveTo(dx,top-ps*.6,dx,dy-dh2*.75);g.stroke();g.setLineDash([]);g.lineCap='butt';
+  g.font='800 13px Nunito,system-ui,sans-serif';g.fillStyle=P.muted;g.textAlign='center';g.textBaseline='top';g.fillText('Bank',dx,dy+dh2/2+6);return}
  o.tubes.forEach((col,i)=>{tube(g,P,xs[i],top,tw,th,{done:o.done});col.forEach((q,j)=>{if(o.move&&i===o.move[0]&&j===col.length-1)return;const s=sl(i,j);drawPiece(g,q,s.x,s.y,ps)});
   if(o.done)badge(g,P,xs[i],top-ps*.55,ps,complete(col),col)});
  if(!o.move)return;
@@ -601,7 +631,7 @@ $('stuckM').addEventListener('click',e=>{if(e.target.id==='stuckM')closeModals()
 addEventListener('keydown',e=>{
  if(cur!=='game'||!G)return;
  if(/^[0-9]$/.test(e.key)){const i=e.key==='0'?9:+e.key-1;if(i<G.cols.length)tap(i)}
- else if(e.key==='z'||e.key==='u')undo();else if(e.key==='r')restart();else if(e.key==='Escape'){G.sel=-1}
+ else if(e.key==='b')tap(BK);else if(e.key==='z'||e.key==='u')undo();else if(e.key==='r')restart();else if(e.key==='Escape'){G.sel=-1}
 });
 addEventListener('resize',()=>{DPR=Math.min(window.devicePixelRatio||1,2.5);if(G)layout();if(cur==='how')drawHow()});
 const reTheme=()=>{if(cur==='how')drawHow()};
