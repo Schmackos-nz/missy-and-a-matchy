@@ -359,6 +359,28 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
 @media (prefers-reduced-motion:reduce){.screen,.modal,.sheet,.toast,.pip{transition:none}.bigstars svg.pop{animation-duration:.01s}}
 @media (min-height:760px){.home-in{padding-bottom:34px}}
+
+/* Apple-style buttons: a flat fill in the button's colour, soft shadow, no gloss or hard 3D edge,
+   the system font (SF Pro on Apple devices) in semibold, and a gentle shrink when pressed */
+.primary,.tile,.tool,.ibtn,.lt,.ghost,.danger,.price,.coinpill,.mjump{border:0;background:var(--c);text-shadow:none;
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,Nunito,sans-serif;font-weight:600;letter-spacing:-.01em;
+ box-shadow:0 1px 2px rgba(0,0,0,.12),0 6px 16px -6px color-mix(in srgb,var(--c) 70%,transparent);transition:transform .16s cubic-bezier(.3,.7,.4,1),filter .16s,box-shadow .16s}
+.primary::before,.tile::before,.tool::before,.ibtn::before,.lt::before,.ghost::before,.danger::before,.price::before,.coinpill::before,.mjump::before{display:none}
+.tile svg,.tool svg,.ibtn svg,.ghost svg,.mjump svg{filter:none}
+.primary:active,.tile:active,.tool:active,.ibtn:active,.lt:active,.ghost:active,.danger:active,.price:active,.coinpill:active{transform:scale(.96);filter:brightness(.9);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+@media (hover:hover){
+ .primary:not(:disabled):hover,.tile:hover,.tool:not(:disabled):hover,.ibtn:hover,.lt:not(.lock):hover,.ghost:not(:disabled):hover,.danger:hover,.price:not(:disabled):hover,.coinpill:hover{transform:none;filter:brightness(1.07);box-shadow:0 1px 2px rgba(0,0,0,.12),0 8px 20px -6px color-mix(in srgb,var(--c) 80%,transparent)}
+ .primary:not(:disabled):hover:active,.tile:hover:active,.tool:not(:disabled):hover:active,.ibtn:hover:active,.lt:not(.lock):hover:active,.ghost:not(:disabled):hover:active,.danger:hover:active,.price:not(:disabled):hover:active,.coinpill:hover:active{transform:scale(.96);filter:brightness(.9);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+}
+.tool:disabled:active{transform:none;filter:grayscale(.85)}
+.primary{border-radius:18px;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.primary .pl{background:rgba(255,255,255,.24);color:#fff;box-shadow:none}
+.primary small{background:rgba(255,255,255,.2);box-shadow:none;font-family:inherit;font-weight:600}
+.tile{border-radius:16px}.tool{border-radius:14px}.ghost,.danger{border-radius:14px}.ibtn{border-radius:12px}.price{border-radius:11px}
+.tool .cnt{background:#FF3B30;box-shadow:0 1px 3px rgba(0,0,0,.25);text-shadow:none;font-family:inherit}
+.coinpill .pls{background:#34C759;border:0;text-shadow:none}
+.lt{--c:var(--card)}.lt.cur{text-shadow:none}
+.bcard .bi,.brow .bi{border:0;background:var(--c);border-radius:12px;box-shadow:none}.bcard .bi svg,.brow .bi svg{filter:none}
 </style>
 </head>
 <body>
@@ -1269,7 +1291,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
- {v:'1.17',d:'2026-12-10',items:['A plain background behind the jars while you play','Every new level you clear pays 10 coins, and every 10th level pays 25','Coin packs give more: 75 coins for $0.99, 450 for $4.99, 1,050 for $9.99 and 2,400 for $19.99','Watching an advert gives 8 coins']},
+ {v:'1.17',d:'2026-12-10',items:['Sleeker, flatter buttons in an Apple-like style','A plain background behind the jars while you play','Every new level you clear pays 10 coins, and every 10th level pays 25','Coin packs give more: 75 coins for $0.99, 450 for $4.99, 1,050 for $9.99 and 2,400 for $19.99','Watching an advert gives 8 coins']},
  {v:'1.16',d:'2026-12-09',items:['Boosts are laid out as a grid, and each one can be bought once per level; used ones grey out','New boost, Pluck (100 coins): lift out any piece, even from the middle of a jar','Columns are now called jars, and look like glass jars with screw-top lids','No-touch pieces (after level 40, some levels): a piece with a crossed-out shape can never sit right next to that shape','Friends show as a name pin over the level they are on, refreshed whenever you open the map','No more faded spare jars','Wildcard jar (after level 25, at most one): a rainbow jar that takes any piece in any order','No-go jars (after level 30, most levels): each refuses one shape or one colour, shown crossed out on its sign']},
  {v:'1.15',d:'2026-12-09',items:['The lands on the map blend into each other: the ground, scenery, sea and road all shift gradually from one land to the next']},
  {v:'1.14',d:'2026-12-09',items:['Friends: share your friend code or an invite link, add friends by their code, and see what level they are on','Friends show up on the map beside the level they have reached']},
