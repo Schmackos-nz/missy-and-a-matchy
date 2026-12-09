@@ -526,12 +526,16 @@ function cfg(L){
  if(long)lcap=L<15||hsh(L,5)<.5?6:7;
  if(L===11)duds=1;
  else if(L>11&&mood!=='rest'&&hsh(L,6)<.3)duds=1+Math.floor(hsh(L,7)*Math.min(3,1+L/30));
+ // level 25 on, some levels have picky pillars: goal pillars that take only three colours (or three
+ // shapes). Those levels fade their spare pillars: pieces still stack there, but sets never count
+ let pick=0;
+ if(L>=25&&mood!=='rest'&&hsh(L,11)<.4)pick=N>=7&&hsh(L,12)<.45?2:1;
  // duds need somewhere to be parked, so a level with them gets one more spare column
  const E2=E+(duds?1:0);
  const f=Math.min(.62,.4+L*.012)*(mood==='rest'?.72:mood==='spike'?1.12:1)*(.92+hsh(L,2)*.16);
  // move limit: 1.5x par on the easiest levels up to 2.5x on the hardest, where it takes more feeling out
- const hard=Math.max(0,Math.min(1,(B-2)/8*.7+(mood==='spike'?.2:mood==='rest'?-.15:0)+(long?.1:0)+(duds?.1:0)+A*.2));
- return{B,N,S,K,E:E2,A,mood,mys,long,lcap,duds,slack:Math.round((1.5+hard)*100)/100,mess:Math.round((CAP*N+long*(lcap-CAP))*f)};
+ const hard=Math.max(0,Math.min(1,(B-2)/8*.7+(mood==='spike'?.2:mood==='rest'?-.15:0)+(long?.1:0)+(duds?.1:0)+(pick?.1:0)+A*.2));
+ return{B,N,S,K,E:E2,A,mood,mys,long,lcap,duds,pick,slack:Math.round((1.5+hard)*100)/100,mess:Math.round((CAP*N+long*(lcap-CAP))*f)};
 }
 function tier(L){const n=cfg(L).B;return n<=2?'Warm-up':n<=4?'Easy':n<=6?'Tricky':n<=8?'Hard':L<45?'Expert':'Master'}
 const dud=p=>p.s<0;
@@ -539,10 +543,16 @@ const dud=p=>p.s<0;
 const match=(a,b)=>a.s===b.s||a.c===b.c;
 // can p be dropped on q? A dud goes anywhere; nothing but a dud goes on a dud
 const fits=(p,q)=>dud(p)||match(p,q);
-function complete(col,cap=CAP){if(col.length!==cap||dud(col[0]))return null;const s=col.every(p=>p.s===col[0].s),c=col.every(p=>p.c===col[0].c);return s||c?{s,c}:null}
+// Pillar rules, parallel to the columns: null is a normal pillar; {t:'c',v:[..]} takes only those
+// three colours and {t:'s',v:[..]} only those three shapes (never a dud); {t:'x'} is a faded pillar
+// where pieces stack the usual way but a set never counts.
+const accepts=(rule,p)=>!rule||rule.t==='x'||(!dud(p)&&(rule.t==='c'?rule.v.includes(p.c):rule.v.includes(p.s)));
+const faded=rule=>!!rule&&rule.t==='x';
+function complete(col,cap=CAP,rule){if(faded(rule)||col.length!==cap||dud(col[0]))return null;const s=col.every(p=>p.s===col[0].s),c=col.every(p=>p.c===col[0].c);return s||c?{s,c}:null}
 // the level is won when N sets are made and every coloured piece is in one; duds may sit anywhere else
-function cleared(cols,caps,N,bank){let n=0;
- for(let i=0;i<cols.length;i++){const c=cols[i];if(!c.length||c.every(dud))continue;if(complete(c,caps[i]))n++;else return false}
+// (a faded pillar must end with nothing but duds in it)
+function cleared(cols,caps,N,bank,rules=[]){let n=0;
+ for(let i=0;i<cols.length;i++){const c=cols[i];if(!c.length||c.every(dud))continue;if(complete(c,caps[i],rules[i]))n++;else return false}
  return n>=N&&!(bank&&bank.length&&!dud(bank[0]))}
 // length of the column's bottom run: pieces from the floor up that still share a shape or a colour
 function run(col){if(!col.length)return 0;let s=true,c=true;
@@ -550,18 +560,18 @@ function run(col){if(!col.length)return 0;let s=true,c=true;
 // lower bound on moves: everything above a column's bottom run has to move at least once
 const mess=cols=>cols.reduce((t,c)=>t+c.length-run(c),0);
 // play a forward move list under the game rules; moves used to win, or -1
-function replay(cols0,caps,mv,N){const cols=cols0.map(c=>c.slice());
- for(let i=0;i<mv.length;i++){if(cleared(cols,caps,N))return i;const[a,b]=mv[i],A=cols[a],B=cols[b];
-  if(!A.length||B.length>=caps[b]||(B.length&&!fits(A[A.length-1],B[B.length-1])))return -1;B.push(A.pop())}
- return cleared(cols,caps,N)?mv.length:-1}
+function replay(cols0,caps,mv,N,rules=[]){const cols=cols0.map(c=>c.slice());
+ for(let i=0;i<mv.length;i++){if(cleared(cols,caps,N,null,rules))return i;const[a,b]=mv[i],A=cols[a],B=cols[b];
+  if(!A.length||B.length>=caps[b]||!accepts(rules[b],A[A.length-1])||(B.length&&!fits(A[A.length-1],B[B.length-1])))return -1;B.push(A.pop())}
+ return cleared(cols,caps,N,null,rules)?mv.length:-1}
 // squeeze a known solution: a piece that moves twice can often go straight to its second spot
-function shorten(cols,caps,mv,N){
- mv=mv.slice(0,replay(cols,caps,mv,N));
+function shorten(cols,caps,mv,N,rules=[]){
+ mv=mv.slice(0,replay(cols,caps,mv,N,rules));
  for(let again=true;again;){again=false;
   const c=cols.map(x=>x.map(p=>p.id)),who=mv.map(([a,b])=>{const p=c[a].pop();c[b].push(p);return p});
   scan:for(let i=0;i<mv.length;i++)for(let j=i+1;j<mv.length;j++){if(who[j]!==who[i])continue;
    const t=mv.slice();if(mv[i][0]===mv[j][1]){t.splice(j,1);t.splice(i,1)}else{t[i]=[mv[i][0],mv[j][1]];t.splice(j,1)}
-   const n=replay(cols,caps,t,N);if(n>=0){mv=t.slice(0,n);again=true;break scan}
+   const n=replay(cols,caps,t,N,rules);if(n>=0){mv=t.slice(0,n);again=true;break scan}
    break}
  }
  return mv}
@@ -571,14 +581,16 @@ function shorten(cols,caps,mv,N){
 // opt.path returns the moves ([from,to], -1 = the bank) instead of the count; opt.w > 1 trades the
 // shortest answer for a much faster one; opt.bank0 is a piece already sitting in the bank.
 function solve(cols0,caps,N,limit,useBank=false,opt={}){
- const W=opt.w||1;
+ const W=opt.w||1,R=opt.rules||[];
  const S=x=>x<0?-1:x>>3,C=x=>x<0?-1:x&7,m=(a,b)=>a<0||S(a)===S(b)||C(a)===C(b);
+ const acc=(i,x)=>{const r=R[i];return!r||r.t==='x'||(x>=0&&(r.t==='c'?r.v.includes(C(x)):r.v.includes(S(x))))};
+ const RC=caps.map((_,i)=>R[i]?R[i].t+(R[i].v||[]).join(''):'');
  const brk=col=>{if(!col.length)return 0;const s=S(col[0]),c=C(col[0]);let a=true,b=true;
   for(let i=1;i<col.length;i++){a=a&&S(col[i])===s;b=b&&C(col[i])===c;if(!a&&!b)return i}return col.length};
  const h=(cols,bank)=>cols.reduce((t,c)=>t+c.length-brk(c),bank>=0?1:0);
- const done=(c,i)=>c.length===caps[i]&&c[0]>=0&&brk(c)===c.length;
+ const done=(c,i)=>c.length===caps[i]&&c[0]>=0&&brk(c)===c.length&&!faded(R[i]);
  const won=(cols,bank)=>{if(bank>=0)return false;let n=0;for(let i=0;i<cols.length;i++){const c=cols[i];if(!c.length||c.every(x=>x<0))continue;if(done(c,i))n++;else return false}return n>=N};
- const key=(cols,bank)=>cols.map((c,i)=>String.fromCharCode(48+caps[i],...c.map(x=>x+48))).sort().join('|')+'#'+bank;
+ const key=(cols,bank)=>cols.map((c,i)=>RC[i]+String.fromCharCode(48+caps[i],...c.map(x=>x+48))).sort().join('|')+'#'+bank;
  const heap=[],push=n=>{heap.push(n);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p].f<=n.f)break;heap[i]=heap[p];i=p}heap[i]=n};
  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){let i=0;for(;;){const l=2*i+1,r=l+1;let s=i,f=last.f;
    if(l<heap.length&&heap[l].f<f){s=l;f=heap[l].f}if(r<heap.length&&heap[r].f<f)s=r;if(s===i)break;heap[i]=heap[s];i=s}heap[i]=last}return top};
@@ -593,7 +605,7 @@ function solve(cols0,caps,N,limit,useBank=false,opt={}){
   for(let a=lo;a<n.cols.length;a++){
    const A=a<0?(n.bank!==-9?[n.bank]:[]):n.cols[a];if(!A.length||(a>=0&&done(A,a)))continue;const p=A[A.length-1];
    for(let b=lo;b<n.cols.length;b++){if(a===b)continue;
-    if(b<0){if(n.bank!==-9)continue}else{const B=n.cols[b];if(B.length>=caps[b]||(B.length&&!m(p,B[B.length-1]))||(!B.length&&A.length===1&&a>=0&&caps[a]===caps[b]))continue}
+    if(b<0){if(n.bank!==-9)continue}else{const B=n.cols[b];if(B.length>=caps[b]||!acc(b,p)||(B.length&&!m(p,B[B.length-1]))||(!B.length&&A.length===1&&a>=0&&caps[a]===caps[b]&&RC[a]===RC[b]))continue}
     const cols=n.cols.slice();let bank=n.bank;
     if(a<0)bank=-9;else cols[a]=A.slice(0,-1);
     if(b<0)bank=p;else cols[b]=[...n.cols[b],p];
@@ -623,8 +635,12 @@ function generate(L){
   const fill=(free,n,m)=>{let v;const ok=free.filter(x=>(m[x]||0)<CAP-1);
    if(free.length&&r()>=k.A){const pool=ok.length?ok:free;v=pool[Math.floor(r()*pool.length)]}else v=Math.floor(r()*n);
    m[v]=(m[v]||0)+1;return v};
+  const rules=[];
   goals.forEach((g,i)=>{
    const cap=i<k.long?k.lcap:CAP,col=[];caps.push(cap);
+   // the last goal pillars are the picky ones: their own set's colour (or shape) plus two others
+   if(i>=k.N-k.pick){const t='s'in g?'s':'c',own=g[t],pool=shuffle(r,[...Array(t==='s'?k.S:k.K).keys()].filter(v=>v!==own));rules.push({t,v:[own,pool[0],pool[1]].sort((a,b)=>a-b)})}
+   else rules.push(null);
    for(let j=0;j<cap;j++)col.push('s'in g?{s:g.s,c:fill(freeC,k.K,cnt.c),id:id++}:{s:fill(freeS,k.S,cnt.s),c:g.c,id:id++});
    cols.push(col);
   });
@@ -633,17 +649,19 @@ function generate(L){
   if(L<=8){const cs={},cc={};cols.flat().forEach(p=>{cs[p.s]=(cs[p.s]||0)+1;cc[p.c]=(cc[p.c]||0)+1});
    if(Object.keys(cs).some(v=>!gS.has(+v)&&cs[v]>=CAP)||Object.keys(cc).some(v=>!gC.has(+v)&&cc[v]>=CAP))continue}
   // spare columns; the duds start piled in the first one, where a solver would leave them
-  for(let i=0;i<k.E;i++){cols.push(i?[]:Array.from({length:k.duds},()=>({s:-1,c:-1,id:id++})));caps.push(CAP)}
+  for(let i=0;i<k.E;i++){cols.push(i?[]:Array.from({length:k.duds},()=>({s:-1,c:-1,id:id++})));caps.push(CAP);rules.push(k.pick?{t:'x'}:null)}
   const C=cols.length,path=[];let lx=-1,ly=-1,best=null;
   const fair=()=>cols.every(c=>run(c)<4);// no column starts one piece from a set
-  const anyDone=()=>cols.some((c,i)=>complete(c,caps[i]));
+  const anyDone=()=>cols.some((c,i)=>complete(c,caps[i],rules[i]));
   const movable=()=>cols.filter(c=>c.length&&(c.length===1||fits(c[c.length-1],c[c.length-2]))).length;
   while(path.length<400&&!(fair()&&mess(cols)>=k.mess)){
    const opts=[],h0=mess(cols);
    for(let x=0;x<C;x++){const cx=cols[x];if(!cx.length)continue;const p=cx[cx.length-1],q=cx[cx.length-2];if(q&&!fits(p,q))continue;
     const rx=run(cx),dig=rx>=4?8:rx===3&&cx.length===3?3:1;
-    for(let y=0;y<C;y++){const B=cols[y];if(x===y||B.length>=caps[y]||(x===ly&&y===lx))continue;
-     if(B.length===caps[y]-1&&complete([...B,p],caps[y]))continue;
+    // forward, p drops back into x, so x has to accept it; and nothing starts where it isn't allowed
+    if(!accepts(rules[x],p))continue;
+    for(let y=0;y<C;y++){const B=cols[y];if(x===y||B.length>=caps[y]||(x===ly&&y===lx)||!accepts(rules[y],p))continue;
+     if(B.length===caps[y]-1&&complete([...B,p],caps[y],rules[y]))continue;
      B.push(cx.pop());const d=mess(cols)-h0,mob=movable();cx.push(B.pop());
      const frz=B.length>0&&!fits(p,B[B.length-1]);// p would sit on a mismatch: stuck there for the rest of the walk
      const bury=frz&&run(B)>=3&&run(B)===B.length?.04:1;
@@ -651,27 +669,27 @@ function generate(L){
    if(!opts.length)break;
    let t=r()*opts.reduce((a,o)=>a+o[2],0),pick=opts[0];for(const o of opts){t-=o[2];if(t<=0){pick=o;break}}
    const[x,y]=pick;cols[y].push(cols[x].pop());lx=x;ly=y;path.push([x,y]);
-   if(fair()&&!anyDone()){const h=mess(cols);if(!best||h>best.h)best={h,cols:cols.map(c=>c.slice()),path:path.slice()}}
+   if(fair()&&!anyDone()){const h=mess(cols);if(!best||h>best.h)best={h,cols:cols.map(c=>c.slice()),path:path.slice(),rules:rules.slice()}}
   }
   if(best&&(!top||best.h>top.h))top=best;
   // the full target is not always reachable on big boards: after a few tries take the messiest board seen
-  if(!(fair()&&mess(cols)>=k.mess)){if(at<12||!top)continue;cols.splice(0,C,...top.cols.map(c=>c.slice()));path.splice(0,path.length,...top.path)}
+  if(!(fair()&&mess(cols)>=k.mess)){if(at<12||!top)continue;cols.splice(0,C,...top.cols.map(c=>c.slice()));path.splice(0,path.length,...top.path);rules.splice(0,rules.length,...top.rules)}/* the board and its pillar rules come from the same try */
   if(anyDone())continue;
   const order=shuffle(r,[...Array(C).keys()]),inv=[];order.forEach((o,i)=>inv[o]=i);
-  const out=order.map(i=>cols[i]),oc=order.map(i=>caps[i]);
-  const sol=shorten(out,oc,path.slice().reverse().map(([x,y])=>[inv[y],inv[x]]),k.N);
-  const exact=k.N<=4?solve(out,oc,k.N,6000):-1;
+  const out=order.map(i=>cols[i]),oc=order.map(i=>caps[i]),orr=order.map(i=>rules[i]);
+  const sol=shorten(out,oc,path.slice().reverse().map(([x,y])=>[inv[y],inv[x]]),k.N,orr);
+  const exact=k.N<=4?solve(out,oc,k.N,6000,false,{rules:orr}):-1;
   const par=exact>0?Math.min(exact,sol.length):sol.length;
-  return{cols:out,caps:oc,par,limit:Math.max(Math.ceil(par*1.5),Math.min(Math.floor(par*2.5),Math.round(par*k.slack))),k,sol,sets};
+  return{cols:out,caps:oc,rules:orr,par,limit:Math.max(Math.ceil(par*1.5),Math.min(Math.floor(par*2.5),Math.round(par*k.slack))),k,sol,sets};
  }
  throw new Error('generate failed '+L);
 }
 // The auto-finish boost takes up to n of the level's own answer sets off the board, so what is
 // left still splits into sets. It skips sets already built, prefers ones that don't touch a
 // finished column, then the most buried ones, where the help counts most.
-function pickSets(cols,caps,bank,sets,n,ok){
+function pickSets(cols,caps,bank,sets,n,ok,rules=[]){
  const at=new Map();
- cols.forEach((c,i)=>{const d=!!complete(c,caps[i]);c.forEach((p,j)=>at.set(p.id,{i,dep:c.length-1-j,done:d}))});
+ cols.forEach((c,i)=>{const d=!!complete(c,caps[i],rules[i]);c.forEach((p,j)=>at.set(p.id,{i,dep:c.length-1-j,done:d}))});
  bank.forEach(p=>at.set(p.id,{i:-2,dep:0,done:false}));
  const built=s=>{const a=at.get(s[0]);return a.done&&cols[a.i].length===s.length&&s.every(id=>at.get(id).i===a.i)};
  const live=sets.filter(s=>s.every(id=>at.has(id))&&!built(s))
@@ -685,7 +703,7 @@ function pickSets(cols,caps,bank,sets,n,ok){
 function without(cols,mv,gone){const c=cols.map(x=>x.map(p=>p.id)),out=[];
  for(const[a,b]of mv){const id=c[a].pop();c[b].push(id);if(!gone.has(id))out.push([a,b])}return out}
 /*END*/
-if(typeof document==='undefined'){globalThis.__SS={cfg,generate,complete,cleared,match,CAP,run,mess,replay,solve,pickSets,without};}
+if(typeof document==='undefined'){globalThis.__SS={accepts,faded,cfg,generate,complete,cleared,match,CAP,run,mess,replay,solve,pickSets,without};}
 else{
 const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -811,6 +829,19 @@ function badge(g,P,x,y,ps,d,col){
  else{g.beginPath();g.arc(ix,y,h*.26,0,Math.PI*2);g.fillStyle=CO[col[0].c][1];g.fill();g.lineWidth=2;g.stroke()}
  g.lineCap='butt';
 }
+// a picky pillar's sign: the three colours (dots) or three shapes (white outlines) it takes
+function pickSign(g,P,x,y,ps,R){
+ const h=ps*.5,d=h*.62,w=d*3+h*.62;rr(g,x-w/2,y-h/2,w,h,h/2);g.fillStyle='#2B2238';g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();
+ R.v.forEach((v,j)=>{const cx=x+(j-1)*d*1.05;g.save();g.translate(cx,y);
+  if(R.t==='c'){g.beginPath();g.arc(0,0,d*.38,0,Math.PI*2);g.fillStyle=CO[v][1];g.fill();g.lineWidth=1.5;g.strokeStyle='rgba(255,255,255,.8)';g.stroke()}
+  else{shapePath(g,SH[v],d*.42);g.fillStyle='#fff';g.fill()}
+  g.restore()});
+}
+// a faded pillar's tag: sets made here don't count
+function fadeTag(g,P,x,y,ps){
+ const h=ps*.42,w=ps*1.05;g.save();g.globalAlpha=.85;rr(g,x-w/2,y-h/2,w,h,h/2);g.fillStyle='rgba(120,110,135,.55)';g.fill();
+ g.fillStyle='#fff';g.font=`800 ${Math.max(10,Math.round(h*.5))}px Nunito,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('spare',x,y+1);g.restore();
+}
 function capTag(g,P,x,y,ps,cap,n){
  const h=ps*.46,w=ps*1.18;rr(g,x-w/2,y-h/2,w,h,h/2);g.fillStyle=P.tag;g.fill();g.lineWidth=2;g.strokeStyle=P.tagD;g.stroke();
  g.fillStyle='#fff';g.font=`700 ${Math.max(11,Math.round(h*.6))}px Fredoka,Nunito,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(`${n}/${cap}`,x,y+1);
@@ -866,7 +897,7 @@ const clone=cols=>cols.map(c=>c.map(p=>({...p})));
 function startLevel(L){
  closeModals();
  const g=generate(L);
- G={L,init:clone(g.cols),cols:g.cols,caps0:g.caps.slice(),caps:g.caps.slice(),bank:[],par:g.par,k:g.k,hist:[],moves:0,sel:-1,won:false,done:[],sets:g.sets.map(x=>x.slice()),sol:g.sol,auto:0,limit:g.limit,par0:g.par,limit0:g.limit,hasBank:false};
+ G={L,rules:g.rules||[],init:clone(g.cols),cols:g.cols,caps0:g.caps.slice(),caps:g.caps.slice(),bank:[],par:g.par,k:g.k,hist:[],moves:0,sel:-1,won:false,done:[],sets:g.sets.map(x=>x.slice()),sol:g.sol,auto:0,limit:g.limit,par0:g.par,limit0:g.limit,hasBank:false};
  anims=[];shakes={};doneAt={};refreshDone();
  show('game');layout();hud();
  $('coach').classList.remove('on');
@@ -876,6 +907,7 @@ function startLevel(L){
   if(k.S>prev.S)msg+=` · New shape: ${SHN[k.S-1]}`;else if(k.K>prev.K)msg+=` · New colour: ${CO[k.K-1][0]}`;
   if(k.long)msg+=` · ${k.long>1?'Tall columns need':'Tall column needs'} ${k.lcap}`;
   if(k.duds)msg+=` · ${k.duds>1?k.duds+' duds':'1 dud'}`;
+  if(k.pick)msg+=` · ${k.pick>1?'2 picky pillars':'A picky pillar'}`;
  }
  if(L>1&&(L-1)%REGION===0)msg=`Welcome to the ${terrainOf(L).name}! `+msg;
  if(G.k.mys&&L>=save.max)msg='Mystery level: it could be anything! '+msg;
@@ -890,6 +922,8 @@ const INTROS=[
   text:k=>`This level has ${k.long>1?'columns that hold':'a column that holds'} ${k.lcap}. A tall column only counts as a set when every spot is filled, so you need ${k.lcap} matching pieces for it. The purple tag above shows how full it is.`},
  {id:'dud',tag:'New',title:'Black duds',mini:6,when:k=>k.duds>0,
   text:()=>'Duds have no shape and no colour. You can drop a dud on anything, but nothing except another dud stacks on top of one, and they never count toward a set. Park them where they won\'t block you: levels with duds get an extra empty column to help.'},
+ {id:'pick',tag:'New',title:'Picky pillars',when:k=>k.pick>0,
+  text:k=>`${k.pick>1?'Pillars with a sign on top only take':'The pillar with a sign on top only takes'} the three colours, or three shapes, shown on the sign, and every set has to be built in the bright pillars. The faded spare pillars still hold pieces the usual way, but a set made in one doesn't count.`},
  {id:'rest',tag:'Heads up',title:'A breather',when:k=>k.mood==='rest',
   text:()=>'Not every level is harder than the last. This one has fewer sets and a gentler shuffle, so catch your breath.'},
  {id:'spike',tag:'Heads up',title:'A tough one',when:k=>k.mood==='spike',
@@ -919,7 +953,7 @@ const TUT=[
 ];
 function startTutorial(){
  closeModals();let id=0;const cols=TUT_COLS.map(c=>c.map(([s,c2])=>({s,c:c2,id:id++})));
- G={L:0,tut:true,step:0,init:clone(cols),cols,caps0:[CAP,CAP,CAP],caps:[CAP,CAP,CAP],bank:[],par:5,k:{N:2,mood:''},hist:[],moves:0,sel:-1,won:false,done:[],sets:[],sol:[],auto:0,limit:10,par0:5,limit0:10,hasBank:false};
+ G={L:0,tut:true,rules:[],step:0,init:clone(cols),cols,caps0:[CAP,CAP,CAP],caps:[CAP,CAP,CAP],bank:[],par:5,k:{N:2,mood:''},hist:[],moves:0,sel:-1,won:false,done:[],sets:[],sol:[],auto:0,limit:10,par0:5,limit0:10,hasBank:false};
  anims=[];shakes={};doneAt={};refreshDone();$('toast').classList.remove('on');
  show('game');layout();hud();coach();
 }
@@ -935,14 +969,14 @@ function coachDraw(g,P,t){const i=tutWant();if(i<0||!LAY.cols[i])return;const c=
  g.fillRect(c.cx-aw*.35,ay-aw*1.9,aw*.7,aw*1.05);g.strokeRect(c.cx-aw*.35,ay-aw*1.9,aw*.7,aw*1.05);
  g.beginPath();g.moveTo(c.cx-aw+2,ay-aw*.9);g.lineTo(c.cx+aw-2,ay-aw*.9);g.lineTo(c.cx,ay+aw*.6-3);g.closePath();g.fill();
 }
-function refreshDone(){G.done=G.cols.map((c,i)=>complete(c,G.caps[i]))}
+function refreshDone(){G.done=G.cols.map((c,i)=>complete(c,G.caps[i],G.rules[i]))}
 // BK is the bank, a bought boost: a one-piece stack that takes anything. -1 means nothing.
 const BK=-2,stk=i=>i===BK?G.bank:G.cols[i];
 function canMove(a,b){
  if(a===b||a===-1||b===-1)return false;const A=stk(a),B=stk(b);
  if(!A.length)return false;
  if(b===BK)return G.hasBank&&!B.length;
- if(B.length>=G.caps[b])return false;
+ if(B.length>=G.caps[b]||!accepts(G.rules[b],A[A.length-1]))return false;
  return!B.length||fits(A[A.length-1],B[B.length-1]);
 }
 function anyMove(){const ids=[...G.cols.keys(),BK];for(const a of ids)for(const b of ids)if(canMove(a,b))return true;return false}
@@ -972,7 +1006,8 @@ function drawBoard(t){
  G.cols.forEach((col,i)=>{
   const c=LAY.cols[i],th=c.th;let ox=0;
   if(shakes[i]!==undefined){const e=(t-shakes[i])/340;if(e<1&&e>=0)ox=Math.sin(e*Math.PI*6)*(1-e)*ps*.2;else if(e>=1)delete shakes[i]}
-  tube(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel,pulse});const hov=i===hovI;
+  const R=G.rules[i],fx=faded(R);if(fx){g.save();g.globalAlpha=.38}
+  tube(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel,pulse});const hov=i===hovI;if(fx)g.restore();
   if(doneAt[i]!==undefined){const e=(t-doneAt[i])/700;if(e>=0&&e<1){g.save();g.globalAlpha=1-e;g.strokeStyle=P.ok;g.lineWidth=4;const s=e*ps*.6;rr(g,c.cx-tw/2-s,c.top-s,tw+s*2,th+s*2,tw*.4+s);g.stroke();g.restore()}else if(e>=1)delete doneAt[i]}
   // a piece touching a piece it matches (above or below) glows and pulses, in a wave up the column;
   // finished sets have their own green glow, and a lifted piece no longer touches anything
@@ -984,8 +1019,11 @@ function drawBoard(t){
    gl.addColorStop(0,CO[p.c][1]+'FF');gl.addColorStop(.5,CO[p.c][1]+'99');gl.addColorStop(1,CO[p.c][1]+'00');
    g.save();g.beginPath();g.rect(x-ps*.45,s.y-ps*.43,ps*.9,ps*.86);g.clip();g.globalAlpha=.45+.55*w;g.fillStyle=gl;g.fillRect(x-ps*.5,s.y-ps*.5,ps,ps);g.restore();
    drawPiece(g,p,x,s.y-(RM?0:w*ps*.035),ps*PIN*(RM?1.03:1+.08*w))});
-  glass(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel,hov});
+  if(fx){g.save();g.globalAlpha=.45}
+  glass(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel,hov});if(fx)g.restore();
   if(G.done[i])badge(g,P,c.cx,c.top-ps*.5,ps,G.done[i],col);
+  else if(fx){if(G.sel!==i)fadeTag(g,P,c.cx+ox,c.top-ps*.5,ps)}
+  else if(R&&G.sel!==i)pickSign(g,P,c.cx+ox,c.top-ps*.5,ps,R);
   else if(c.cap>CAP&&G.sel!==i)capTag(g,P,c.cx+ox,c.top-ps*.5,ps,c.cap,col.length);
  });
  if(G.hasBank){const B=LAY.bank;let ox=0;
@@ -1012,6 +1050,8 @@ function tap(i){
  if(G.sel===-1){if(!stk(i).length){shake(i);return}G.sel=i;sfx.pick();buzz(8);return}
  if(G.sel===i){G.sel=-1;sfx.drop();return}
  if(canMove(G.sel,i)){move(G.sel,i);return}
+ const R=G.rules[i],p=stk(G.sel)[stk(G.sel).length-1];
+ if(R&&R.t!=='x'&&p&&!accepts(R,p))toast(`This pillar only takes ${R.t==='c'?R.v.map(v=>CO[v][0]).join(', ').replace(/, ([^,]*)$/,' and $1'):R.v.map(v=>SHN[v]+(SHN[v].endsWith('s')?'es':'s')).join(', ').replace(/, ([^,]*)$/,' and $1')}`,1700);
  shake(i);G.sel=-1;
 }
 function shake(i){shakes[i]=performance.now();sfx.bad();buzz([16,40,16])}
@@ -1027,7 +1067,7 @@ function move(a,b){
   if(G.done.filter(Boolean).length<need())toast(d.s?`${SHN[col[0].s]} set complete`:`${CO[col[0].c][0]} set complete`,1300);
  }
  hud();
- if(cleared(G.cols,G.caps,need(),G.bank))win();
+ if(cleared(G.cols,G.caps,need(),G.bank,G.rules))win();
  else if(G.moves>=G.limit)setTimeout(()=>{if(G&&!G.won&&G.moves>=G.limit&&cur==='game')openStuck(true)},700);
  else if(!anyMove())setTimeout(()=>{if(G&&!G.won&&!anyMove()&&cur==='game')openStuck()},700);
 }
@@ -1079,7 +1119,7 @@ function win(){
  },650);
 }
 function hud(){
- $('gLv').textContent=G.tut?'Tutorial':'Level '+G.L;$('gTier').innerHTML=G.tut?'Learn the ropes':terrainOf(G.L).name+' · '+diffHtml(G.L);$('gMoves').textContent=G.moves+'/'+G.limit;renderTiers();$('gMoves').parentNode.classList.toggle('low',G.limit-G.moves<=3);
+ $('gLv').textContent=G.tut?'Tutorial':'Level '+G.L;$('gTier').innerHTML=G.tut?'Learn the ropes':diffHtml(G.L);$('gMoves').textContent=G.moves+'/'+G.limit;renderTiers();$('gMoves').parentNode.classList.toggle('low',G.limit-G.moves<=3);
  const d=Math.min(G.k.N,G.done.filter(Boolean).length+G.auto);$('gGoal').textContent=`Sets ${d} / ${G.k.N}`;
  const pips=$('gPips');if(pips.children.length!==G.k.N)pips.innerHTML=Array.from({length:G.k.N},()=>'<span class="pip"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>').join('');
  [...pips.children].forEach((e,i)=>e.classList.toggle('on',i<d));
@@ -1103,6 +1143,7 @@ const AD_COINS=15,TENTH_COINS=100,AD_SECS=15;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.12',d:'2026-12-09',items:['From level 25: picky pillars that only take three colours, or three shapes, shown on a sign','Levels with picky pillars fade their spares: pieces still stack there, but sets only count in the bright pillars','The land name is gone from under the level number']},
  {v:'1.11',d:'2026-12-09',items:['Under the level number: a 1 to 5 star difficulty rating, with skulls for tough ones, a leaf for breathers and ? for mysteries']},
  {v:'1.10',d:'2026-12-09',items:['The map shows how hard each level is: skulls for twists and tough ones, a leaf for a breather','Mystery levels marked ? on the map: easy, normal or tough, you find out when you play']},
  {v:'1.9',d:'2026-12-09',items:['New boost, Show solution (200 coins): watch every right move played for you, two seconds apart, until the level is won. Tap the board to speed it up']},
@@ -1150,7 +1191,7 @@ const BOOSTS=[
  {id:'room',name:'Breathing room',cost:120,icon:'<path d="M3 12h6M15 12h6"/><path d="M6 9l-3 3 3 3M18 9l3 3-3 3"/><path d="M12 5v14"/>',
   desc:()=>{const r=room();return`★★★ goes from ${threeAt(G.par)} to ${threeAt(G.par+r.par)} moves, and you get ${r.moves} more moves (${G.limit} to ${G.limit+r.moves}).`},why:()=>''},
  {id:'auto',name:'Finish 2 sets',cost:150,icon:'<path d="M4.5 19.5l10-10"/><path d="M12.5 7.5l4 4"/><path d="M18 2.5v3M16.5 4h3M20.5 9v2.5M19.2 10.2h2.6M9.5 3v2.4M8.3 4.2h2.4"/>',
-  desc:()=>need()>1?'Two sets are built for you and lifted off the board.':'The last set is built for you.',why:()=>pickSets(G.cols,G.caps,G.bank,G.sets,2).length?'':'Done'},
+  desc:()=>need()>1?'Two sets are built for you and lifted off the board.':'The last set is built for you.',why:()=>pickSets(G.cols,G.caps,G.bank,G.sets,2,undefined,G.rules).length?'':'Done'},
  {id:'show',name:'Show solution',cost:200,icon:'<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   desc:()=>'Watch every right move played for you, 2 seconds apart, until you win. Worth one star.',why:()=>G.showing?'Playing':''},
 ];
@@ -1193,11 +1234,11 @@ function buyBoost(id){
 function showSolution(){
  const code=i=>i===-1?BK:i,g0=G;
  // small boards: a quick search from right here (kept short so it never stalls a phone)
- let path=solve(G.cols,G.caps,need(),5000,G.hasBank,{w:4,path:true,bank0:G.bank[0]}),rewind=0;
+ let path=solve(G.cols,G.caps,need(),5000,G.hasBank,{w:4,path:true,bank0:G.bank[0],rules:G.rules}),rewind=0;
  if(path)path=path.map(([a,b])=>[code(a),code(b)]);
  else{
   // otherwise wind the player's moves back to the start and play the level's own answer
-  if(replay(G.init,G.caps0,G.sol,need())<0)return false;
+  if(replay(G.init,G.caps0,G.sol,need(),G.rules)<0)return false;
   const cols=G.cols.map(c=>c.slice()),bank=G.bank.slice(),st=i=>i===BK?bank:cols[i];
   for(let k=G.hist.length-1;k>=0;k--){const[a,b]=G.hist[k];st(a).push(st(b).pop())}
   const same=!bank.length&&cols.length===G.init.length&&cols.every((c,i)=>c.length===G.init[i].length&&c.every((p,j)=>p.id===G.init[i][j].id));
@@ -1227,8 +1268,8 @@ function showSolution(){
 // take two of the level's answer sets off the board. The pair is one the level's own solution
 // still works without, so a restart is always winnable; the live board only gets roomier.
 function autoFinish(){
- const okf=pr=>{const gone=new Set(pr.flat());return replay(G.init.map(c=>c.filter(p=>!gone.has(p.id))),G.caps0,without(G.init,G.sol,gone),need()-pr.length)>=0};
- const pick=pickSets(G.cols,G.caps,G.bank,G.sets,2,okf);if(!pick.length)return;
+ const okf=pr=>{const gone=new Set(pr.flat());return replay(G.init.map(c=>c.filter(p=>!gone.has(p.id))),G.caps0,without(G.init,G.sol,gone),need()-pr.length,G.rules)>=0};
+ const pick=pickSets(G.cols,G.caps,G.bank,G.sets,2,okf,G.rules);if(!pick.length)return;
  const gone=new Set(pick.flat()),at=new Map();
  G.cols.forEach((c,i)=>c.forEach((p,j)=>at.set(p.id,slot(i,j))));G.bank.forEach(p=>at.set(p.id,slot(BK,0)));
  const lost=[...G.cols.flat(),...G.bank].filter(p=>gone.has(p.id)),keep=p=>!gone.has(p.id);
@@ -1243,7 +1284,7 @@ function autoFinish(){
  sfx.coin();buzz([20,30,20]);
  setTimeout(()=>{if(!G)return;hud();sfx.done();const r=$('gPips').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,lost.map(q=>CO[q.c][1]),34)},RM?0:520+lost.length*40);
  toast(pick.length>1?'Two sets finished for you':'A set finished for you',1600);
- if(cleared(G.cols,G.caps,need(),G.bank))win();
+ if(cleared(G.cols,G.caps,need(),G.bank,G.rules))win();
  else if(!anyMove())setTimeout(()=>{if(G&&!G.won&&!anyMove()&&cur==='game')openStuck()},900);
 }
 function buyPack(i){const k=PACKS[i];if(!k||save.wallet<k.c)return;save.wallet-=k.c;save.coins+=k.n;persist();sfx.coin();renderCoins();
@@ -1351,7 +1392,7 @@ function drawHow(){document.querySelectorAll('[data-mini]').forEach(c=>drawMini(
 // how hard a level is: rating 1-5 from where it sits on the curve, skulls for a twist (tall columns
 // or duds) and more for a tough one, a leaf for a breather; a mystery hides its mood until cleared
 function diffOf(L){const k=cfg(L),mys=!!k.mys&&L>=save.max;
- return{mys,rest:!mys&&k.mood==='rest',n:mys?0:Math.min(3,(k.mood==='spike'?2:0)+(k.long||k.duds?1:0)),r:Math.max(1,(k.B<=2?1:k.B<=4?2:k.B<=6?3:k.B<=8?4:5)-(!mys&&k.mood==='rest'?1:0))}}/* a breather drops a set and is less mixed up, so one star easier */
+ return{mys,rest:!mys&&k.mood==='rest',n:mys?0:Math.min(3,(k.mood==='spike'?2:0)+(k.long||k.duds||k.pick?1:0)),r:Math.max(1,(k.B<=2?1:k.B<=4?2:k.B<=6?3:k.B<=8?4:5)-(!mys&&k.mood==='rest'?1:0))}}/* a breather drops a set and is less mixed up, so one star easier */
 function diffHtml(L){const d=diffOf(L);
  const st=`<span class="dr" title="Difficulty ${d.r} of 5">${[1,2,3,4,5].map(i=>`<svg class="${i<=d.r?'on':''}"><use href="#star"/></svg>`).join('')}</span>`;
  const ex=d.mys?'<span class="dx mys" title="Mystery level">?</span>':d.rest?'<span class="dx rest" title="Breather"><svg><use href="#leaf"/></svg></span>':d.n?`<span class="dx d${d.n}" title="${d.n===1?'A twist':d.n===2?'Tough one':'Very tough'}">${'<svg><use href="#skull"/></svg>'.repeat(d.n)}</span>`:'';
