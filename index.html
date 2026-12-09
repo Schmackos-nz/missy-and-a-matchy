@@ -113,16 +113,22 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .moves b{display:block;font:600 21px Fredoka,Nunito,sans-serif}
 .moves span{font-size:13px;font-weight:800;color:var(--muted)}
 .moves.low b{color:var(--accent)}
-.tiers{position:relative;margin:1px 0 4px;padding-left:12px;font-size:11.5px;font-weight:900;text-align:left}
-.tiers .tr{display:flex;justify-content:space-between;gap:7px;height:15px;line-height:15px;transition:opacity .25s}
-.tiers i{font-style:normal;color:var(--gold);letter-spacing:-1px;white-space:nowrap}
-.tiers i.sp{background:linear-gradient(90deg,#FFB800,#FF5FC8,#8F6BFF,#2FBCFF);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:0}
-.tiers b{font:800 11.5px Nunito,sans-serif!important;display:inline!important;color:var(--ink,inherit)}
-.tiers .gone{opacity:.32}.tiers .gone b,.tiers .gone i{text-decoration:line-through}
-/* the meter: a track down the left with a fill, and a marker sliding toward the next rating */
-.tiers .tk{position:absolute;left:3px;top:2px;bottom:2px;width:3px;border-radius:3px;background:rgba(127,127,127,.25);overflow:hidden}
-.tiers .tf{position:absolute;left:0;right:0;top:0;height:0;background:var(--accent);border-radius:3px;transition:height .35s cubic-bezier(.3,1.3,.5,1)}
-.tiers .mk{position:absolute;left:0;top:0;width:9px;height:3px;margin-top:-1.5px;border-radius:2px;background:var(--accent);box-shadow:0 0 0 1.5px var(--card);transition:top .35s cubic-bezier(.3,1.3,.5,1)}
+.smeter{position:relative;width:100%;max-width:460px;margin:0 auto;padding:10px 18px 6px;display:flex;gap:4px}
+.smeter .sg{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;transition:opacity .3s}
+.smeter .sl{font:800 12.5px/1 Nunito,sans-serif;white-space:nowrap;color:var(--ink,inherit);display:flex;align-items:center;gap:4px}
+.smeter .sl i{font-style:normal;color:var(--gold);letter-spacing:-1px}
+.smeter .sl i.sp{font-family:Fredoka,Nunito,sans-serif;font-weight:700;letter-spacing:.3px;background:linear-gradient(90deg,#FFB800,#FF5FC8,#8F6BFF,#2FBCFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.smeter .sb{width:100%;height:10px;border-radius:6px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.35)}
+.smeter .sg:nth-child(1) .sb{background:linear-gradient(90deg,#FFB800,#FF5FC8,#8F6BFF,#2FBCFF)}
+.smeter .sg:nth-child(2) .sb{background:#FFC23A}
+.smeter .sg:nth-child(3) .sb{background:#F5D27A}
+.smeter .sg:nth-child(4) .sb{background:#D9BF95}
+.smeter .sg.gone{opacity:.28}.smeter .sg.gone .sl{text-decoration:line-through}
+.smeter .sg.now .sl{transform:scale(1.12)}
+.smeter .sl{transition:transform .25s}
+/* Missy rides the bar: she slides a little with every move */
+.smeter .sk{position:absolute;bottom:-1px;left:18px;width:24px;height:24px;margin-left:-12px;transition:left .4s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 2px 0 rgba(0,0,0,.3));pointer-events:none}
+.smeter .sk svg{width:100%;height:100%}
 .goals{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px 0;font-weight:800;font-size:14px;color:var(--muted);flex-wrap:wrap}
 .pips{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
 .pip{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;transition:background .25s,border-color .25s,transform .25s}
@@ -369,8 +375,9 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <button class="ibtn" id="gHome" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></button>
   <button class="ibtn" id="gFb" aria-label="Report a bug or idea"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg></button>
   <div class="hud-mid"><div class="lv" id="gLv">Level 1</div><div class="tier" id="gTier">Warm-up</div></div>
-  <div class="moves"><b id="gMoves">0</b><div class="tiers" id="gPar"></div></div>
+  <div class="moves"><b id="gMoves">0</b><span>moves</span></div>
  </header>
+ <div class="smeter" id="gPar" aria-label="Star targets"></div>
  <div class="goals"><span id="gGoal">Sets 0 / 2</span><div class="pips" id="gPips"></div></div>
  <div class="boardwrap"><canvas id="board"></canvas><div class="toast" id="toast"></div><div class="coach" id="coach" aria-live="polite"></div></div>
  <footer class="tools">
@@ -1010,22 +1017,20 @@ const threeAt=p=>p+Math.max(2,Math.ceil(p*.25));
 function starsFor(){return G.moves<=threeAt(G.par)?3:G.moves<=twoAt(G.par)?2:1}
 const superFor=()=>G.moves<=G.par0;
 const twoAt=p=>Math.ceil(p*1.75);
-// What each star rating needs, shown under the move count as a little meter. The marker slides
-// down a bit with every move and reaches the next row just as the rating above is lost.
-// The one-star row is "anything more", not the move limit.
+// What each star rating needs, as a bar under the header: four equal sections (SUPER!, three,
+// two and one star) with Missy riding along it. She slides a little with every move and only
+// crosses into the next section once the rating before it is lost. One star is "anything more".
 function renderTiers(){
  const t=[['<i class="sp">SUPER!</i>',G.par0],['<i>★★★</i>',threeAt(G.par)],['<i>★★</i>',twoAt(G.par)]];
  const sig=t.map(x=>x[1]).join(',');const box=$('gPar');
  if(box.dataset.sig!==sig){box.dataset.sig=sig;
-  box.innerHTML=t.map(([l,n])=>`<div class="tr">${l}<b>${n}</b></div>`).join('')+`<div class="tr"><i>★</i><b>${t[2][1]+1}+</b></div><div class="tk"><div class="tf"></div></div><div class="mk"></div>`}
- // position in rows: row i covers the moves from the target above it up to its own target
- const m=G.moves,lim=[0,...t.map(x=>x[1])];let pos=3;
- for(let i=0;i<3;i++)if(m<=lim[i+1]){pos=i+(m-lim[i])/Math.max(1,lim[i+1]-lim[i]);break}
- if(m>lim[3])pos=3+Math.min(1,(m-lim[3])/Math.max(1,G.limit-lim[3]));
- // stay inside the current row until its target is passed, so a marker on a line never misleads
- const ROW=15,r=Math.min(3,Math.floor(pos-1e-9<0?0:pos-1e-9)),f=Math.max(0,Math.min(1,pos-r)),y=2+r*ROW+3+f*(ROW-6);
- box.querySelector('.mk').style.top=y+'px';box.querySelector('.tf').style.height=(y-2)+'px';
- [...box.querySelectorAll('.tr')].forEach((r,i)=>r.classList.toggle('gone',i<3&&m>t[i][1]));
+  box.innerHTML=t.map(([l,n])=>`<div class="sg"><span class="sl">${l}${n}</span><span class="sb"></span></div>`).join('')+`<div class="sg"><span class="sl"><i>★</i>${t[2][1]+1}+</span><span class="sb"></span></div><div class="sk"><svg viewBox="0 0 40 40"><use href="#missy"/></svg></div>`}
+ const m=G.moves,lim=[0,...t.map(x=>x[1])];let r=3,f=Math.min(1,(m-lim[3])/Math.max(1,G.limit-lim[3]));
+ for(let i=0;i<3;i++)if(m<=lim[i+1]){r=i;f=(m-lim[i])/Math.max(1,lim[i+1]-lim[i]);break}
+ f=Math.max(0,Math.min(1,f));
+ const sg=[...box.querySelectorAll('.sg')];sg.forEach((e,i)=>{e.classList.toggle('gone',i<r);e.classList.toggle('now',i===r)});
+ // centre of the knob: inside section r, kept off its edges so it never sits on a boundary
+ const a=sg[r],x=a.offsetLeft+a.offsetWidth*(.08+.84*f);box.querySelector('.sk').style.left=x+'px';
 }
 function win(){
  if(G.tut){G.won=true;G.sel=-1;save.tut=true;persist();coach();hud();const g0=G;
@@ -1069,7 +1074,7 @@ const AD_COINS=15,TENTH_COINS=100,AD_SECS=15;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
- {v:'1.8',d:'2026-12-09',items:['No more "goal": the move counter lists what each rating needs, SUPER! then ★★★ then ★★, and fades the ones you have passed','A little meter beside the star targets slides toward the next rating as you move','The Goal +3 boost is now Easier stars']},
+ {v:'1.8',d:'2026-12-09',items:['No more "goal": the move counter lists what each rating needs, SUPER! then ★★★ then ★★, and fades the ones you have passed','A star bar under the header: Missy rides along it with every move toward the next rating','The Goal +3 boost is now Easier stars']},
  {v:'1.7',d:'2026-12-09',items:['Drag the map up and down to look at other lands, with a button to jump back to your level','The Tutorial button no longer covers the Meadow sign','A changelog, right here']},
  {v:'1.6',d:'2026-12-09',items:['Par is now called the goal','Three stars are easier: finish within the goal plus a quarter','Super stars for finishing in the fewest possible moves','Every level you had already cleared went up one star']},
  {v:'1.5',d:'2026-12-09',items:['A world map in place of the level list, with Missy hopping between levels','Seven lands: Meadow, Beach, Desert, Snowy Peaks, Volcano, Candy Land and Starry Sky','Each land gives the pillars its own look']},
