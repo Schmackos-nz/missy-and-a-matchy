@@ -11,3 +11,12 @@ ALLOWED_ORIGINS = "https://schmackos-nz.github.io"
 
 [triggers]
 crons = ["* * * * *"] # the Discord bot checks the feedback channel every minute
+
+# friends: one SQLite-backed Durable Object holds every player and friendship
+[[durable_objects.bindings]]
+name = "FRIENDS"
+class_name = "Friends"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Friends"]

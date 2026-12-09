@@ -33,6 +33,21 @@ export default {
     if (req.method !== 'POST') return json({ ok: false, error: 'POST a report here' }, 405);
     if (!allowed.includes(origin)) return json({ ok: false, error: 'origin not allowed' }, 403);
 
+    // friends: /p/<op>, handled by the one Friends Durable Object that holds every player
+    const path = new URL(req.url).pathname;
+    if (path.startsWith('/p/')) {
+      const ip = req.headers.get('CF-Connecting-IP') || 'unknown', now = Date.now(), k = 'p:' + ip;
+      const recent = (hits.get(k) || []).filter(t => now - t < 60_000);
+      if (recent.length >= 60) return json({ ok: false, error: 'slow down' }, 429);
+      recent.push(now); hits.set(k, recent);
+      let body;
+      try { body = await req.json(); } catch { return json({ ok: false, error: 'bad json' }, 400); }
+      if (!env.FRIENDS) return json({ ok: false, error: 'friends are not set up' }, 503);
+      const stub = env.FRIENDS.get(env.FRIENDS.idFromName('all'));
+      const r = await stub.fetch('https://friends/' + path.slice(3), { method: 'POST', body: JSON.stringify(body) });
+      return new Response(await r.text(), { status: r.status, headers: { ...cors, 'Content-Type': 'application/json' } });
+    }
+
     const ip = req.headers.get('CF-Connecting-IP') || 'unknown', now = Date.now();
     const recent = (hits.get(ip) || []).filter(t => now - t < 60_000);
     if (recent.length >= 5) return json({ ok: false, error: 'slow down' }, 429);
@@ -168,3 +183,72 @@ async function listen(env) {
 }
 
 export { listen };
+
+
+/* ---------- friends ---------- */
+// One Durable Object with SQLite holds every player. A player is a secret id kept on their device
+// (pid, never sent back to anyone else) and a public friend code they share. Adding a code makes
+// two players friends both ways. The page sends its level and stars whenever they change.
+const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const PID = /^[A-Za-z0-9]{24}$/;
+const MAX_FRIENDS = 100;
+const cleanName = v => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+const cleanCode = v => String(v ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+
+export function friendsApi(sql) {
+  sql.exec('CREATE TABLE IF NOT EXISTS players (pid TEXT PRIMARY KEY, code TEXT UNIQUE, name TEXT, level INTEGER, stars INTEGER, updated INTEGER)');
+  sql.exec('CREATE TABLE IF NOT EXISTS friends (a TEXT, b TEXT, PRIMARY KEY (a, b))');
+  const one = (q, ...a) => sql.exec(q, ...a).toArray()[0];
+  const me = pid => one('SELECT pid, code, name, level, stars FROM players WHERE pid = ?', pid);
+  const pub = p => ({ code: p.code, name: p.name, level: p.level, stars: p.stars, updated: p.updated });
+  const newCode = () => {
+    for (;;) {
+      let c = '';
+      for (let i = 0; i < 6; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
+      if (!one('SELECT 1 AS x FROM players WHERE code = ?', c)) return c;
+    }
+  };
+  return function handle(op, b) {
+    if (!PID.test(String(b.pid || ''))) return [400, { ok: false, error: 'bad id' }];
+    const pid = b.pid, now = Date.now();
+    if (op === 'sync') {
+      const name = cleanName(b.name) || 'Player', level = Math.max(1, Math.min(100000, b.level | 0)), stars = Math.max(0, Math.min(1000000, b.stars | 0));
+      const p = me(pid);
+      if (p) sql.exec('UPDATE players SET name = ?, level = ?, stars = ?, updated = ? WHERE pid = ?', name, level, stars, now, pid);
+      else sql.exec('INSERT INTO players (pid, code, name, level, stars, updated) VALUES (?, ?, ?, ?, ?, ?)', pid, newCode(), name, level, stars, now);
+      return [200, { ok: true, code: me(pid).code }];
+    }
+    const p = me(pid);
+    if (!p) return [404, { ok: false, error: 'sync first' }];
+    if (op === 'add') {
+      const code = cleanCode(b.code);
+      const f = code.length === 6 && one('SELECT pid, code, name, level, stars, updated FROM players WHERE code = ?', code);
+      if (!f) return [404, { ok: false, error: 'No player has that code' }];
+      if (f.pid === pid) return [400, { ok: false, error: "That's your own code" }];
+      if ((one('SELECT COUNT(*) AS n FROM friends WHERE a = ?', pid).n) >= MAX_FRIENDS) return [400, { ok: false, error: 'Your friends list is full' }];
+      sql.exec('INSERT OR IGNORE INTO friends (a, b) VALUES (?, ?)', pid, f.pid);
+      sql.exec('INSERT OR IGNORE INTO friends (a, b) VALUES (?, ?)', f.pid, pid);
+      return [200, { ok: true, friend: pub(f) }];
+    }
+    if (op === 'list') {
+      const rows = sql.exec('SELECT p.code, p.name, p.level, p.stars, p.updated FROM friends f JOIN players p ON p.pid = f.b WHERE f.a = ? ORDER BY p.level DESC, p.name', pid).toArray();
+      return [200, { ok: true, code: p.code, friends: rows.map(pub) }];
+    }
+    if (op === 'remove') {
+      const f = one('SELECT pid FROM players WHERE code = ?', cleanCode(b.code));
+      if (f) { sql.exec('DELETE FROM friends WHERE a = ? AND b = ?', pid, f.pid); sql.exec('DELETE FROM friends WHERE a = ? AND b = ?', f.pid, pid); }
+      return [200, { ok: true }];
+    }
+    return [404, { ok: false, error: 'unknown' }];
+  };
+}
+
+export class Friends {
+  constructor(state) { this.handle = friendsApi(state.storage.sql); }
+  async fetch(req) {
+    let b;
+    try { b = await req.json(); } catch { b = {}; }
+    const [status, body] = this.handle(new URL(req.url).pathname.slice(1), b && typeof b === 'object' ? b : {});
+    return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  }
+}

@@ -59,9 +59,10 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .primary .pl{width:48px;height:48px;border-radius:50%;background:linear-gradient(#fff,#E8F3E2);color:var(--c);display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.1),0 2px 0 var(--e)}
 .primary .pl svg{fill:currentColor;stroke:none;width:22px;height:22px;margin-left:3px}
 .primary small{margin-left:auto;font:800 15px Nunito,sans-serif;background:rgba(0,0,0,.16);box-shadow:inset 0 2px 3px rgba(0,0,0,.2);padding:6px 12px;border-radius:99px;white-space:nowrap}
-.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.row3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.row3 .tile{font-size:14.5px;padding:12px 2px 10px}
 .tile{border-radius:20px;padding:12px 4px 10px;display:grid;justify-items:center;gap:3px;font:600 16px/1.2 Fredoka,Nunito,sans-serif}
-#levelsBtn{--c:#2F95E8;--e:#185C9E}#howBtn{--c:#A05EE0;--e:#62309E}#setBtn{--c:#FF9419;--e:#B45A00}
+#levelsBtn{--c:#2F95E8;--e:#185C9E}#friendsBtn{--c:#E8457C;--e:#A3224F}#howBtn{--c:#A05EE0;--e:#62309E}#setBtn{--c:#FF9419;--e:#B45A00}
 /* glossy candy buttons, early-2010s mobile style: dark outline, thick bottom edge, top gloss, embossed white text */
 .primary,.tile,.tool,.ibtn,.lt,.ghost,.danger{position:relative;isolation:isolate;color:#fff;border:2px solid var(--e);background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 50%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.14),0 5px 0 var(--e),0 9px 14px var(--shadow);text-shadow:0 2px 0 var(--e);transition:transform .08s,box-shadow .08s}
 .primary::before,.tile::before,.tool::before,.ibtn::before,.lt::before,.ghost::before,.danger::before{content:'';position:absolute;z-index:-1;left:4px;right:4px;top:2px;height:46%;border-radius:inherit;border-bottom-left-radius:14px 6px;border-bottom-right-radius:14px 6px;background:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.1));pointer-events:none}
@@ -215,6 +216,31 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 @keyframes mys{50%{transform:rotate(-10deg) scale(1.12)}}
 .mn.lock .df{opacity:.95}
 @media (prefers-reduced-motion:reduce){.mn .df.mys{animation:none}}
+/* friends */
+#friends .top h2{flex:1}
+.frme{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 3px 0 var(--line);display:grid;gap:12px;margin-bottom:12px}
+.frl{display:grid;gap:6px;font-weight:800;font-size:14px;color:var(--muted)}
+.frl input,.fradd input{width:100%;font:700 17px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--rim);border-radius:14px;padding:10px 12px;user-select:text;-webkit-user-select:text}
+.frl input:focus,.fradd input:focus{outline:3px solid var(--teal);outline-offset:1px}
+.frcode{display:flex;align-items:center;gap:12px}.frcode>div{flex:1}
+.frcode small{display:block;font-weight:800;font-size:14px;color:var(--muted)}
+.frcode b{font:700 30px/1.1 Fredoka,Nunito,sans-serif;letter-spacing:2px}
+.frcode .ghost{--c:#E8457C;--e:#A3224F;padding:10px 16px;font-size:17px}
+.fradd{display:flex;gap:10px;background:var(--card);border-radius:20px;padding:12px;box-shadow:0 3px 0 var(--line)}.fradd input{flex:1;text-transform:uppercase;letter-spacing:2px}
+.fradd .ghost{--c:#4DBB2F;--e:#2A7414;padding:10px 20px}
+.frmsg{min-height:22px;margin:8px 2px;font-weight:800;font-size:14px;color:var(--muted)}
+.frmsg.bad{color:var(--accent)}.frmsg.good{color:#22B86A}
+.frrow{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 12px;margin-bottom:10px;box-shadow:0 3px 0 var(--line)}
+.frav{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 20px Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.25);flex:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.frrow .who{flex:1;min-width:0}.frrow .who b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frrow .who small{color:var(--muted);font-weight:800;font-size:13px}
+.frlv{text-align:center;font:700 22px/1 Fredoka,Nunito,sans-serif}.frlv small{display:block;font:800 11px Nunito,sans-serif;color:var(--muted)}
+.frx{background:none;border:0;color:var(--muted);padding:6px;border-radius:10px;font-weight:800;font-size:12px}
+.frx.arm{color:#fff;background:var(--accent)}
+.frempty{text-align:center;color:var(--muted);font-weight:700;padding:24px 10px;line-height:1.5}
+/* friends on the map */
+.mfr{position:absolute;z-index:1;display:flex;flex-direction:column;gap:3px;transform:translate(-100%,-50%);margin-left:-36px;pointer-events:none}
+.mfr span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 13px Fredoka,Nunito,sans-serif;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 /* changelog */
 .verbtn{margin:2px auto 0;background:none;border:0;color:var(--ink2,inherit);opacity:.7;font:800 13px Nunito,sans-serif;padding:8px 14px;border-radius:99px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 @media (hover:hover){.verbtn:hover{opacity:1;background:rgba(127,127,127,.14)}}
@@ -350,6 +376,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
    <button class="primary" id="playBtn"><span class="pl"><svg class="i" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span><span id="playWord">Play</span><small id="playLvl">Level 1</small></button>
    <div class="row3">
     <button class="tile" id="levelsBtn"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</button>
+    <button class="tile" id="friendsBtn"><svg class="i" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.8 14.4c2.5-.3 4.6 1.3 5.2 4.3"/></svg>Friends</button>
     <button class="tile" id="howBtn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9"/><path d="M12 17h.01"/></svg>How to play</button>
     <button class="tile" id="setBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Settings</button>
    </div>
@@ -382,6 +409,18 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  </div>
 </section>
 
+<section id="friends" class="screen">
+ <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Friends</h2><button class="ibtn" id="frRefresh" aria-label="Refresh"><svg class="i" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.2h-4.2"/></svg></button></div>
+ <div class="scroll-y">
+  <div class="frme">
+   <label class="frl">Your name<input id="frName" maxlength="20" autocomplete="nickname" placeholder="Pick a name"></label>
+   <div class="frcode"><div><small>Your friend code</small><b id="frCode">···-···</b></div><button class="ghost" id="frShare"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M5 12.5v6a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-6"/></svg>Invite</button></div>
+  </div>
+  <form class="fradd" id="frAdd"><input id="frIn" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Friend's code" aria-label="Friend's code"><button class="ghost" type="submit" id="frAddBtn">Add</button></form>
+  <div class="frmsg" id="frMsg" aria-live="polite"></div>
+  <div id="frList"></div>
+ </div>
+</section>
 <section id="settings" class="screen">
  <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Settings</h2></div>
  <div class="scroll-y">
@@ -713,7 +752,7 @@ const SKEY='shapeshade.v1';
 let save={max:1,stars:{},sup:[],best:{},set:{sound:true,vib:true,hints:true},coins:0,wallet:50000,rew:[],tut:false,seen:[]};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save={max:Math.max(1,s.max|0),stars:s.stars||{},set:{...save.set,...(s.set||{})},
  coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,mapAt:s.mapAt|0,mapMax:s.mapMax|0,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[],sup:Array.isArray(s.sup)?s.sup:[],best:s.best&&typeof s.best==='object'?s.best:{},
- starsV:s.starsV|0,verSeen:typeof s.verSeen==='string'?s.verSeen:''};
+ starsV:s.starsV|0,verSeen:typeof s.verSeen==='string'?s.verSeen:'',pid:typeof s.pid==='string'?s.pid:'',fcode:typeof s.fcode==='string'?s.fcode:'',pname:typeof s.pname==='string'?s.pname:'',friends:Array.isArray(s.friends)?s.friends:[]};
  // stars got easier (issue #3); old saves never kept move counts, so every cleared level goes up one star, once
  if(save.starsV<2){for(const k in save.stars)save.stars[k]=Math.min(3,(+save.stars[k]||0)+1);save.starsV=2}}catch(e){}
 if(!save.starsV)save.starsV=2;
@@ -1109,6 +1148,7 @@ function win(){
  if(sup&&!hadSup)save.sup.push(L);if(!shown)save.best[L]=Math.min(save.best[L]||1e9,G.moves);
  let rew=0;if(L%10===0&&!save.rew.includes(L)){save.rew.push(L);save.coins+=TENTH_COINS;rew=TENTH_COINS}
  save.stars[L]=Math.max(prev,s);save.max=Math.max(save.max,L+1);persist();hud();renderCoins();
+ if(save.pid)syncMe().catch(()=>{});
  setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur!=='game'||G!==g0||!G.won)return;
   $('wTitle').textContent=`Level ${L} complete`;$('wMoves').textContent=`${G.moves} moves`;$('wPar').textContent=`fewest ${G.par0}`;
   $('wReward').classList.remove('on');if(rew){$('wRewardT').textContent=`+${rew} coins for clearing level ${L}`;setTimeout(()=>{$('wReward').classList.add('on');sfx.coin()},1000)}
@@ -1144,6 +1184,7 @@ const AD_COINS=15,TENTH_COINS=100,AD_SECS=15;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.14',d:'2026-12-09',items:['Friends: share your friend code or an invite link, add friends by their code, and see what level they are on','Friends show up on the map beside the level they have reached']},
  {v:'1.13',d:'2026-12-09',items:['The map now runs all the way to level 100','Ten lands of 10 levels each, with three new ones: Jungle, Autumn Woods and Crystal Caves','Each new land has its own scenery and pillar stone']},
  {v:'1.12',d:'2026-12-09',items:['From level 25: picky pillars that only take three colours, or three shapes, shown on a sign','Levels with picky pillars fade their spares: pieces still stack there, but sets only count in the bright pillars','The land name is gone from under the level number']},
  {v:'1.11',d:'2026-12-09',items:['Under the level number: a 1 to 5 star difficulty rating, with skulls for tough ones, a leaf for breathers and ? for mysteries']},
@@ -1509,6 +1550,9 @@ const diffBadge=L=>{const{mys,rest,n}=diffOf(L);
  for(let L=1;L<=top;L++){const s2=save.stars[L]||0,lock=L>save.max,su=save.sup.includes(L),st=lock?'':`<span class="st">${starSvg(s2>0,su)}${starSvg(s2>1,su)}${starSvg(s2>2,su)}</span>`;
   html+=lock?`<button class="mn lock" disabled style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px" aria-label="Level ${L} locked"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>${diffBadge(L)}</button>`
    :`<button class="mn${L===curL?' cur':''}" data-l="${L}" style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px" aria-label="Level ${L}, ${s2} stars">${st}${L}${diffBadge(L)}</button>`}
+ // friends stand beside the level they're on
+ const byL={};(save.friends||[]).forEach(f=>{if(f.level>=1&&f.level<=top)(byL[f.level]=byL[f.level]||[]).push(f)});
+ for(const L in byL)html+=`<div class="mfr" style="left:${x(+L).toFixed(0)}px;top:${y(+L).toFixed(0)}px">${byL[L].slice(0,3).map(f=>`<span style="background:${avCol(f.code)}" title="${esc(f.name)}">${esc((f.name||'?')[0].toUpperCase())}</span>`).join('')}</div>`;
  html+=`<button class="mstart" id="mStart" style="left:${x(1).toFixed(0)}px;top:${(y(1)+165).toFixed(0)}px">Tutorial</button>`;/* below the first land's sign */
  html+=`<div class="mav" id="mav"><svg viewBox="0 0 40 40"><use href="#missy"/></svg></div>`;
  $('lStars').textContent=totalStars();
@@ -1542,6 +1586,50 @@ function walkTo(L,then){
   requestAnimationFrame(step)};
  hop();
 }
+/* ---------- friends ---------- */
+// Your device keeps a secret id (pid) and gets a public friend code from the server. Friends see each
+// other's level and stars; yours are sent whenever you finish a level, once you've opened Friends.
+const API=FEEDBACK_URL;
+const fmtCode=c=>c&&c.length===6?c.slice(0,3)+'-'+c.slice(3):'···-···';
+const avCol=c=>['#E8457C','#2F95E8','#4DBB2F','#FF9419','#A05EE0','#17A2B8','#D7263D','#8A5530'][[...(c||'')].reduce((a,ch)=>a+ch.charCodeAt(0),0)%8];
+const ago=t=>{const m=(Date.now()-t)/60000;return m<10?'playing now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+'h ago':m<2880?'yesterday':Math.round(m/1440)+' days ago'};
+function newPid(){const a=new Uint8Array(24),ch='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';crypto.getRandomValues(a);return[...a].map(x=>ch[x%62]).join('')}
+async function fr(op,body={}){
+ if(!save.pid){save.pid=newPid();persist()}
+ let r;try{r=await fetch(API+'/p/'+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pid:save.pid,...body}),signal:AbortSignal.timeout(10000)})}
+ catch(e){throw new Error(location.hostname.endsWith('github.io')||location.hostname==='localhost'?"Couldn't reach the friends server. Check your connection.":'Friends work on the game\'s own page: schmackos-nz.github.io/missy-and-a-matchy')}
+ const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Something went wrong');return j}
+let syncT=0;
+function syncMe(){return fr('sync',{name:save.pname||'',level:save.max,stars:totalStars()}).then(j=>{if(j.code&&j.code!==save.fcode){save.fcode=j.code;persist();renderFriends()}return j})}
+function frMsg(t,k=''){$('frMsg').textContent=t;$('frMsg').className='frmsg'+(k?' '+k:'')}
+function renderFriends(){
+ $('frCode').textContent=fmtCode(save.fcode);if(document.activeElement!==$('frName'))$('frName').value=save.pname||'';
+ const fs=save.friends||[];
+ $('frList').innerHTML=fs.length?fs.map(f=>{const d=f.level-save.max;
+  return`<div class="frrow"><div class="frav" style="background:${avCol(f.code)}">${esc((f.name||'?')[0].toUpperCase())}</div><div class="who"><b>${esc(f.name||'Player')}</b><small>★ ${f.stars} · ${d>0?d+' ahead of you':d<0?(-d)+' behind you':'same level as you'} · ${ago(f.updated)}</small></div><div class="frlv">${f.level}<small>LEVEL</small></div><button class="frx" data-rm="${esc(f.code)}" aria-label="Remove ${esc(f.name)}">✕</button></div>`}).join('')
+  :'<div class="frempty">No friends yet.<br>Tap Invite to send your code, or type a friend\'s code above.</div>';
+}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function loadFriends(){frMsg('Updating…');
+ return syncMe().then(()=>fr('list')).then(j=>{save.friends=j.friends;save.fcode=j.code;persist();renderFriends();frMsg(j.friends.length?'':'');return j})
+  .catch(e=>frMsg(e.message,'bad'))}
+function openFriends(){show('friends');renderFriends();frMsg('');
+ return loadFriends().then(()=>{if(pendingAdd){const c=pendingAdd;pendingAdd='';addFriend(c)}})}
+function addFriend(raw){const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(code.length!==6){frMsg('A friend code is 6 letters and numbers, like K7Q-4MX','bad');return}
+ if(code===save.fcode){frMsg("That's your own code",'bad');return}
+ $('frAddBtn').disabled=true;frMsg('Adding…');
+ syncMe().then(()=>fr('add',{code})).then(j=>{$('frIn').value='';sfx.coin();frMsg(`${j.friend.name} is now your friend`,'good');return fr('list')})
+  .then(j=>{save.friends=j.friends;persist();renderFriends()}).catch(e=>frMsg(e.message,'bad')).finally(()=>$('frAddBtn').disabled=false)}
+function removeFriend(code){fr('remove',{code}).then(()=>{save.friends=(save.friends||[]).filter(f=>f.code!==code);persist();renderFriends();frMsg('Removed')}).catch(e=>frMsg(e.message,'bad'))}
+function shareCode(){
+ if(!save.fcode){frMsg('Getting your code…');loadFriends();return}
+ const url=location.origin+location.pathname+'?add='+save.fcode,text=`Play Missy and a Matchy with me! My friend code is ${fmtCode(save.fcode)}.`;
+ if(navigator.share)navigator.share({title:'Missy and a Matchy',text,url}).catch(()=>{});
+ else navigator.clipboard.writeText(text+' '+url).then(()=>frMsg('Invite link copied','good'),()=>frMsg(url));
+}
+// an invite link (?add=CODE) opens Friends and adds them
+let pendingAdd='';{const m=/[?&]add=([A-Za-z0-9-]{6,7})/.exec(location.search);if(m){pendingAdd=m[1];history.replaceState(null,'',location.pathname)}}
 function renderSettings(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',String(!!save.set[b.dataset.k])))}
 function show(n){
  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===n));cur=n;
@@ -1558,6 +1646,14 @@ document.querySelectorAll('.fbseg [data-k]').forEach(b=>b.onclick=()=>{fbKind=b.
 $('fbCopy').onclick=()=>{navigator.clipboard.writeText(fbText()).then(()=>{$('fbCopy').textContent='Copied'},()=>{$('fbCopy').textContent='Select the text above and copy it'})};
 $('fbM').addEventListener('click',e=>{if(e.target.id==='fbM')$('fbM').classList.remove('on')});
 $('levelsBtn').onclick=()=>{sfx.ui();show('levels')};
+$('friendsBtn').onclick=()=>{sfx.ui();openFriends()};
+$('frRefresh').onclick=()=>{sfx.ui();loadFriends()};
+$('frAdd').addEventListener('submit',e=>{e.preventDefault();addFriend($('frIn').value)});
+$('frName').addEventListener('change',()=>{save.pname=$('frName').value.trim().slice(0,20);persist();syncMe().catch(()=>{})});
+$('frShare').onclick=shareCode;
+$('frList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;
+ if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Remove?';setTimeout(()=>{b.classList.remove('arm');b.textContent='✕'},2500);return}
+ removeFriend(b.dataset.rm)});
 $('howBtn').onclick=()=>{sfx.ui();show('how')};
 $('setBtn').onclick=()=>{sfx.ui();show('settings')};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{sfx.ui();show('home')});
@@ -1598,7 +1694,7 @@ const reTheme=()=>{if(cur==='how')drawHow()};
 new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',reTheme);
 function frame(t){if(ad)adTick(t);else if(cur==='game')drawBoard(t);else if(cur==='home')drawHero(t);drawFx(t);requestAnimationFrame(frame)}
-renderHome();requestAnimationFrame(frame);
+renderHome();requestAnimationFrame(frame);if(pendingAdd)setTimeout(openFriends,300);
 }
 }
 </script>
