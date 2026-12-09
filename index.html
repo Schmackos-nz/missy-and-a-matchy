@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Missy and a Matchy</title>
-<meta name="claude:search" content="Missy and a Matchy is an endless mobile sorting puzzle. Players tap columns to move chunky coloured shapes, stacking a piece only onto the same shape or the same colour, and a column glows green as a set once it holds five of one shape or five of one colour. Levels grow from 2 to 10 columns to finish, adding shapes and colours as they go. Coins from every 10th level, adverts or the coin shop buy boosts: a one-piece bank, a looser par, more moves under the move limit, or two sets finished automatically. Chunky 3D tokens sit in glass tubes, with glossy candy-style buttons, in the family of ball-sort and water-sort puzzles.">
+<meta name="claude:search" content="Missy and a Matchy is an endless mobile sorting puzzle. Players tap columns to move chunky coloured shapes, stacking a piece only onto the same shape or the same colour, and a column glows green as a set once it holds five of one shape or five of one colour. Levels grow from 2 to 10 columns to finish, adding shapes and colours as they go. Players can report bugs and ideas from inside the game. Coins from every 10th level, adverts or the coin shop buy boosts: a one-piece bank, a looser par, more moves under the move limit, or two sets finished automatically. Chunky 3D tokens sit in glass tubes, with glossy candy-style buttons, in the family of ball-sort and water-sort puzzles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -169,6 +169,22 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
  .adx:hover{background:rgba(255,255,255,.26)}
  .brow:has(.price:not(:disabled):hover){box-shadow:inset 0 2px 4px rgba(0,0,0,.08),0 0 0 2px var(--line)}
 }
+/* feedback */
+#gFb,#hFb{--c:#17A2B8;--e:#0B6676}
+.fbseg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.fbseg .ghost{--c:#B9AEC9;--e:#857A98;font-size:17px}
+.fbseg .ghost[aria-pressed=true]{--c:#FF5A4E;--e:#B02E24}
+.fbseg .ghost.idea[aria-pressed=true]{--c:#FFC23A;--e:#B97800}
+.fbf{display:grid;gap:10px;margin-top:14px;text-align:left}
+.fbf textarea,.fbf input{width:100%;font:700 16px/1.4 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--rim);border-radius:14px;padding:10px 12px;user-select:text;-webkit-user-select:text}
+.fbf textarea{min-height:120px;resize:vertical}
+.fbf textarea:focus,.fbf input:focus{outline:3px solid var(--teal);outline-offset:1px}
+.fbf .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.fbctx{font-size:13px!important;line-height:1.4}
+.fbmsg{font-weight:800!important;min-height:1.2em}
+.fbmsg.ok{color:var(--ok)!important}.fbmsg.bad{color:var(--accent)!important}
+.hfb{display:flex;justify-content:center;margin-top:2px}
+.hfb .ghost{padding:8px 16px;font-size:15px;border-radius:99px}
 /* coins, boosts, shop, advert */
 .coinpill{--c:#FFC23A;--e:#B97800;position:relative;isolation:isolate;display:flex;align-items:center;gap:6px;color:#fff;border:2px solid var(--e);border-radius:99px;padding:3px 4px 3px 4px;font:700 18px Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 var(--e);background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 50%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 4px 0 var(--e),0 7px 12px var(--shadow);transition:transform .08s,box-shadow .08s}
 .coinpill:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 1px 0 var(--e)}
@@ -240,6 +256,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
     <button class="tile" id="setBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Settings</button>
    </div>
    <div class="stats"><span><svg><use href="#star"/></svg><b id="hStars">0</b>&nbsp;stars</span><span id="hCleared">0 levels cleared</span></div>
+   <div class="hfb"><button class="ghost" id="hFb"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg>Report a bug or idea</button></div>
   </div>
  </div>
 </section>
@@ -259,7 +276,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <div class="card"><canvas data-mini="3"></canvas><div><h3>Five makes a set</h3><p>Five of one shape, or five of one colour, glows green. Sets never lock, so you can still take pieces back out.</p></div></div>
   <div class="card"><canvas data-mini="4"></canvas><div><h3>The bank</h3><p>A boost: one spare spot under the board that takes any single piece. Tap the bank to park a lifted piece, and tap it again to pick it back up.</p></div></div>
   <div class="card"><canvas data-mini="5"></canvas><div><h3>Tall columns</h3><p>Some levels have a column that holds 6 or 7. It only counts as a set when every spot is filled, so you need the extras. The purple tag shows how full it is.</p></div></div>
-  <div class="card"><canvas data-mini="6"></canvas><div><h3>Black duds</h3><p>Duds have no shape and no colour. Nothing stacks on them except another dud, and they never count toward a set. Park them in an empty column.</p></div></div>
+  <div class="card"><canvas data-mini="6"></canvas><div><h3>Black duds</h3><p>Duds have no shape and no colour. A dud can be dropped on anything, but nothing except another dud stacks on top of one, and they never count toward a set. Park them where they won't block you.</p></div></div>
   <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets glowing at the same time, with every coloured piece in a set. Levels add shapes and colours as you climb, with the odd breather and the odd tough one along the way. Finish within par for three stars. Each level also has a move limit, from 1.5 to 2.5 times par depending on how hard it is. Undo is free and gives the move back.</p></div></div>
   <div class="card wide"><div><h3>Coins and boosts</h3><p>Stuck? Tap Boosts to spend coins on a bank that holds one piece, par +3, breathing room (a much higher par and many more moves), or two sets finished for you. Boosts never cost you a star. Earn coins by clearing every 10th level, by watching an advert, or in the coin shop.</p></div></div>
  </div>
@@ -279,6 +296,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 <section id="game" class="screen">
  <header class="hud">
   <button class="ibtn" id="gHome" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></button>
+  <button class="ibtn" id="gFb" aria-label="Report a bug or idea"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg></button>
   <div class="hud-mid"><div class="lv" id="gLv">Level 1</div><div class="tier" id="gTier">Warm-up</div></div>
   <div class="moves"><b id="gMoves">0</b><span id="gPar">par 0</span></div>
  </header>
@@ -334,6 +352,22 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <canvas id="adCv"></canvas>
  <div class="adprog"><i id="adBar"></i></div>
  <button class="primary" id="adClaim" style="justify-content:center">Collect <svg class="cn" style="width:30px;height:30px"><use href="#coin"/></svg> <span class="adN">15</span></button>
+</div></div>
+
+<div class="modal" id="fbM"><div class="sheet">
+ <button class="ibtn x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <h2>Tell us</h2>
+ <p>Found a bug or have an idea? It goes straight to the developer.</p>
+ <div class="fbseg" role="group" aria-label="Kind"><button class="ghost bug" data-k="bug" aria-pressed="true">Bug</button><button class="ghost idea" data-k="idea" aria-pressed="false">Idea</button></div>
+ <form class="fbf" id="fbForm">
+  <textarea id="fbText" maxlength="2000" aria-label="Your message" required></textarea>
+  <input id="fbName" maxlength="40" autocomplete="nickname" placeholder="Your name (optional)" aria-label="Your name (optional)">
+  <input class="hp" id="fbHp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <p class="fbctx" id="fbCtx"></p>
+  <p class="fbmsg" id="fbMsg" aria-live="polite"></p>
+  <button class="primary" id="fbSend" type="submit" style="justify-content:center">Send</button>
+  <button class="ghost" id="fbCopy" type="button" style="display:none">Copy my message instead</button>
+ </form>
 </div></div>
 
 <div class="modal" id="introM"><div class="sheet">
@@ -396,6 +430,8 @@ function tier(L){const n=cfg(L).B;return n<=2?'Warm-up':n<=4?'Easy':n<=6?'Tricky
 const dud=p=>p.s<0;
 // a dud has shape and colour -1, so it matches only other duds
 const match=(a,b)=>a.s===b.s||a.c===b.c;
+// can p be dropped on q? A dud goes anywhere; nothing but a dud goes on a dud
+const fits=(p,q)=>dud(p)||match(p,q);
 function complete(col,cap=CAP){if(col.length!==cap||dud(col[0]))return null;const s=col.every(p=>p.s===col[0].s),c=col.every(p=>p.c===col[0].c);return s||c?{s,c}:null}
 // the level is won when N sets are made and every coloured piece is in one; duds may sit anywhere else
 function cleared(cols,caps,N,bank){let n=0;
@@ -409,7 +445,7 @@ const mess=cols=>cols.reduce((t,c)=>t+c.length-run(c),0);
 // play a forward move list under the game rules; moves used to win, or -1
 function replay(cols0,caps,mv,N){const cols=cols0.map(c=>c.slice());
  for(let i=0;i<mv.length;i++){if(cleared(cols,caps,N))return i;const[a,b]=mv[i],A=cols[a],B=cols[b];
-  if(!A.length||B.length>=caps[b]||(B.length&&!match(A[A.length-1],B[B.length-1])))return -1;B.push(A.pop())}
+  if(!A.length||B.length>=caps[b]||(B.length&&!fits(A[A.length-1],B[B.length-1])))return -1;B.push(A.pop())}
  return cleared(cols,caps,N)?mv.length:-1}
 // squeeze a known solution: a piece that moves twice can often go straight to its second spot
 function shorten(cols,caps,mv,N){
@@ -426,7 +462,7 @@ function shorten(cols,caps,mv,N){
 // The bank is a boost now, so par is found without it (useBank false).
 // Pieces are numbers: shape*8+colour, and -1 for a dud.
 function solve(cols0,caps,N,limit,useBank=false){
- const S=x=>x<0?-1:x>>3,C=x=>x<0?-1:x&7,m=(a,b)=>S(a)===S(b)||C(a)===C(b);
+ const S=x=>x<0?-1:x>>3,C=x=>x<0?-1:x&7,m=(a,b)=>a<0||S(a)===S(b)||C(a)===C(b);
  const brk=col=>{if(!col.length)return 0;const s=S(col[0]),c=C(col[0]);let a=true,b=true;
   for(let i=1;i<col.length;i++){a=a&&S(col[i])===s;b=b&&C(col[i])===c;if(!a&&!b)return i}return col.length};
  const h=(cols,bank)=>cols.reduce((t,c)=>t+c.length-brk(c),bank>=0?1:0);
@@ -491,15 +527,15 @@ function generate(L){
   const C=cols.length,path=[];let lx=-1,ly=-1,best=null;
   const fair=()=>cols.every(c=>run(c)<4);// no column starts one piece from a set
   const anyDone=()=>cols.some((c,i)=>complete(c,caps[i]));
-  const movable=()=>cols.filter(c=>c.length&&(c.length===1||match(c[c.length-1],c[c.length-2]))).length;
+  const movable=()=>cols.filter(c=>c.length&&(c.length===1||fits(c[c.length-1],c[c.length-2]))).length;
   while(path.length<400&&!(fair()&&mess(cols)>=k.mess)){
    const opts=[],h0=mess(cols);
-   for(let x=0;x<C;x++){const cx=cols[x];if(!cx.length)continue;const p=cx[cx.length-1],q=cx[cx.length-2];if(q&&!match(p,q))continue;
+   for(let x=0;x<C;x++){const cx=cols[x];if(!cx.length)continue;const p=cx[cx.length-1],q=cx[cx.length-2];if(q&&!fits(p,q))continue;
     const rx=run(cx),dig=rx>=4?8:rx===3&&cx.length===3?3:1;
     for(let y=0;y<C;y++){const B=cols[y];if(x===y||B.length>=caps[y]||(x===ly&&y===lx))continue;
      if(B.length===caps[y]-1&&complete([...B,p],caps[y]))continue;
      B.push(cx.pop());const d=mess(cols)-h0,mob=movable();cx.push(B.pop());
-     const frz=B.length>0&&!match(p,B[B.length-1]);// p would sit on a mismatch: stuck there for the rest of the walk
+     const frz=B.length>0&&!fits(p,B[B.length-1]);// p would sit on a mismatch: stuck there for the rest of the walk
      const bury=frz&&run(B)>=3&&run(B)===B.length?.04:1;
      opts.push([x,y,(d>0?3:d===0?1:.12)*dig*bury*(frz?(mob>=3?.7:.03):1)])}}
    if(!opts.length)break;
@@ -736,7 +772,7 @@ const INTROS=[
  {id:'tall',tag:'New',title:'Tall columns',mini:5,when:k=>k.long>0,
   text:k=>`This level has ${k.long>1?'columns that hold':'a column that holds'} ${k.lcap}. A tall column only counts as a set when every spot is filled, so you need ${k.lcap} matching pieces for it. The purple tag above shows how full it is.`},
  {id:'dud',tag:'New',title:'Black duds',mini:6,when:k=>k.duds>0,
-  text:()=>'Duds have no shape and no colour. Nothing stacks on a dud except another dud, and they never count toward a set. Dig them out and park them in an empty column: levels with duds get an extra empty column to help.'},
+  text:()=>'Duds have no shape and no colour. You can drop a dud on anything, but nothing except another dud stacks on top of one, and they never count toward a set. Park them where they won\'t block you: levels with duds get an extra empty column to help.'},
  {id:'rest',tag:'Heads up',title:'A breather',when:k=>k.mood==='rest',
   text:()=>'Not every level is harder than the last. This one has fewer sets and a gentler shuffle, so catch your breath.'},
  {id:'spike',tag:'Heads up',title:'A tough one',when:k=>k.mood==='spike',
@@ -790,7 +826,7 @@ function canMove(a,b){
  if(!A.length)return false;
  if(b===BK)return G.hasBank&&!B.length;
  if(B.length>=G.caps[b])return false;
- return!B.length||match(A[A.length-1],B[B.length-1]);
+ return!B.length||fits(A[A.length-1],B[B.length-1]);
 }
 function anyMove(){const ids=[...G.cols.keys(),BK];for(const a of ids)for(const b of ids)if(canMove(a,b))return true;return false}
 function layout(){
@@ -919,6 +955,33 @@ function closeModals(){document.querySelectorAll('.modal.on:not(#adM)').forEach(
 
 /* ---------- coins, boosts, shop, advert ---------- */
 const AD_COINS=15,TENTH_COINS=100,AD_SECS=15;
+
+/* ---------- feedback ---------- */
+// Reports go to a small Cloudflare Worker that holds the Discord webhook and a GitHub token,
+// so neither secret is ever in this page. On claude.ai the request is blocked, so the form
+// falls back to copying the message.
+const FEEDBACK_URL='https://missy-feedback.salostuce.workers.dev',BUILD='2026-12-09';
+let fbKind='bug',fbBusy=false;
+function fbContext(){const c={build:BUILD,screen:innerWidth+'x'+innerHeight,theme:isDark()?'dark':'light',ua:navigator.userAgent.slice(0,160),maxLevel:save.max,coins:save.coins};
+ if(G){Object.assign(c,{level:G.tut?'tutorial':G.L,moves:G.moves,limit:G.limit,par:G.par,sets:(G.done.filter(Boolean).length+G.auto)+'/'+G.k.N,won:G.won})}return c}
+function fbRender(){document.querySelectorAll('.fbseg [data-k]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===fbKind)));
+ $('fbText').placeholder=fbKind==='bug'?'What happened, and what did you expect to happen?':'What would make the game more fun?';
+ const c=fbContext();$('fbCtx').textContent=`Sent along with it: ${c.level!==undefined?(c.level==='tutorial'?'the tutorial':'level '+c.level)+', '+c.moves+'/'+c.limit+' moves, ':''}your screen size, browser and theme.`}
+function openFeedback(){sfx.ui();if(G)G.sel=-1;$('fbMsg').textContent='';$('fbMsg').className='fbmsg';$('fbCopy').style.display='none';$('fbSend').disabled=false;fbRender();$('fbM').classList.add('on');setTimeout(()=>$('fbText').focus(),80)}
+function fbText(){return`[${fbKind}] ${$('fbText').value.trim()}${$('fbName').value.trim()?' (from '+$('fbName').value.trim()+')':''}\n${JSON.stringify(fbContext())}`}
+async function sendFeedback(e){
+ e.preventDefault();if(fbBusy)return;const text=$('fbText').value.trim(),msg=$('fbMsg');
+ if(text.length<3){msg.textContent='Write a few words first.';msg.className='fbmsg bad';return}
+ fbBusy=true;$('fbSend').disabled=true;msg.textContent='Sending…';msg.className='fbmsg';
+ try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);
+  const r=await fetch(FEEDBACK_URL,{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+   body:JSON.stringify({kind:fbKind,text,name:$('fbName').value.trim(),website:$('fbHp').value,ctx:fbContext()})});
+  clearTimeout(tm);if(!r.ok)throw new Error('status '+r.status);
+  msg.textContent='Thanks! It\'s on its way to the developer.';msg.className='fbmsg ok';$('fbText').value='';sfx.coin();
+  setTimeout(()=>{if(isOn('fbM')&&!$('fbText').value)$('fbM').classList.remove('on')},1800);
+ }catch(err){msg.textContent='Couldn\'t send from here. Copy your message and send it to the developer another way.';msg.className='fbmsg bad';$('fbCopy').style.display='flex'}
+ fbBusy=false;$('fbSend').disabled=false;
+}
 const coinSvg='<svg class="cn"><use href="#coin"/></svg>';
 const BOOSTS=[
  {id:'bank',name:'Bank',cost:50,icon:'<rect x="3.5" y="8" width="17" height="10" rx="5"/><path d="M8 13h8"/>',
@@ -1112,6 +1175,10 @@ $('playBtn').onclick=()=>{sfx.ui();if(G&&!G.won){show('game');hud();coach()}else
 $('howTut').onclick=()=>{sfx.ui();startTutorial()};
 $('tGo').onclick=()=>{sfx.ui();startLevel(Math.max(1,save.max===1?1:save.max))};
 $('iOk').onclick=closeIntro;
+$('gFb').onclick=openFeedback;$('hFb').onclick=openFeedback;$('fbForm').addEventListener('submit',sendFeedback);
+document.querySelectorAll('.fbseg [data-k]').forEach(b=>b.onclick=()=>{fbKind=b.dataset.k;sfx.ui();fbRender()});
+$('fbCopy').onclick=()=>{navigator.clipboard.writeText(fbText()).then(()=>{$('fbCopy').textContent='Copied'},()=>{$('fbCopy').textContent='Select the text above and copy it'})};
+$('fbM').addEventListener('click',e=>{if(e.target.id==='fbM')$('fbM').classList.remove('on')});
 $('levelsBtn').onclick=()=>{sfx.ui();show('levels')};
 $('howBtn').onclick=()=>{sfx.ui();show('how')};
 $('setBtn').onclick=()=>{sfx.ui();show('settings')};
@@ -1135,7 +1202,7 @@ $('wNext').onclick=()=>{sfx.ui();startLevel(G.L+1)};$('wReplay').onclick=()=>{sf
 $('sUndo').onclick=undo;$('sBoost').onclick=openBoosts;$('sRestart').onclick=restart;
 $('stuckM').addEventListener('click',e=>{if(e.target.id==='stuckM')closeModals()});
 addEventListener('keydown',e=>{
- if(cur!=='game'||!G||ad)return;
+ if(cur!=='game'||!G||ad||e.target.closest('input,textarea')||isOn('fbM'))return;
  if(/^[0-9]$/.test(e.key)){const i=e.key==='0'?9:+e.key-1;if(i<G.cols.length)tap(i)}
  else if(e.key==='b'&&G.hasBank)tap(BK);else if(e.key==='z'||e.key==='u')undo();else if(e.key==='r')restart();else if(e.key==='Escape'){G.sel=-1}
 });

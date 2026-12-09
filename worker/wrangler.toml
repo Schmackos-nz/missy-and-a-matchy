@@ -1,0 +1,10 @@
+# Feedback relay for Missy and a Matchy. Deployed by .github/workflows/deploy-worker.yml on push to main.
+# Never deploy from a laptop: the workflow also uploads the secrets.
+name = "missy-feedback"
+main = "feedback.js"
+account_id = "e7d11ba6912733c42e1da5aa01a6258f"
+compatibility_date = "2025-06-01"
+
+[vars]
+GH_REPO = "Schmackos-nz/missy-and-a-matchy"
+ALLOWED_ORIGINS = "https://schmackos-nz.github.io"
