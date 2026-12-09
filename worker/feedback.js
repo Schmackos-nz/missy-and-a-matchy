@@ -1,4 +1,4 @@
-// Missy and a Matchy feedback relay.
+// Dude Match My Jar feedback relay (formerly Missy and a Matchy).
 // The game posts {kind, text, name, ctx} here. This worker holds the secrets the page must
 // never carry (the Discord webhook URL and a GitHub token), posts the report to Discord,
 // and files it as a GitHub issue so it can be read later with `gh issue list`.
@@ -105,7 +105,7 @@ export default {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          username: 'Missy and a Matchy',
+          username: 'Dude Match My Jar',
           allowed_mentions: { parse: [] }, // tester text can never ping @everyone
           embeds: [{ title: `${K.emoji} ${K.label} from ${name}`, ...(issueUrl ? { url: issueUrl } : {}), description: text, color: K.color, fields, footer: { text: clip(ctx.ua, 120) }, timestamp: new Date().toISOString() }],
         }),
