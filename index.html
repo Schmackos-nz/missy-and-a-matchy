@@ -1030,19 +1030,10 @@ function jarBack(g,P,x,top,w,h,o){
  jarPath(g,x,top,w,h);
  if(o.done){g.save();g.shadowColor=P.glow;g.shadowBlur=w*(.35+.25*(o.pulse||0));g.fillStyle=P.ok;g.globalAlpha=.5;g.fill();g.restore()}
  g.save();g.globalAlpha=o.done?.9:.42;g.fillStyle=gr;g.fill();g.restore();
- // the inside back wall, a little darker so the pieces stand out
- g.save();jarPath(g,x,top,w,h);g.clip();const bg=g.createLinearGradient(0,top,0,top+h);bg.addColorStop(0,'rgba(0,0,0,.16)');bg.addColorStop(1,'rgba(0,0,0,.04)');
- g.fillStyle=bg;g.fillRect(x-w*.36,top,w*.72,h);g.restore();
+
 }
 function jarFront(g,P,x,top,w,h,o){
  const ps=w/1.22;
- // shine: a long streak down the left, a short one on the right, and a curve in the thick bottom
- g.save();jarPath(g,x,top,w,h);g.clip();
- const sl=g.createLinearGradient(x-w*.42,0,x-w*.3,0);sl.addColorStop(0,'rgba(255,255,255,0)');sl.addColorStop(.5,'rgba(255,255,255,.55)');sl.addColorStop(1,'rgba(255,255,255,0)');
- rr(g,x-w*.42,top+w*.36,w*.12,h-w*.72,w*.06);g.fillStyle=sl;g.fill();
- rr(g,x+w*.3,top+w*.4,w*.05,Math.min(h*.22,w*.9),w*.025);g.fillStyle='rgba(255,255,255,.4)';g.fill();
- g.beginPath();g.ellipse(x,top+h-w*.03,w*.42,w*.1,0,Math.PI*1.05,Math.PI*1.95);g.lineWidth=Math.max(2,w*.05);g.strokeStyle='rgba(255,255,255,.35)';g.stroke();
- g.restore();
  // the outline
  jarPath(g,x,top,w,h);
  if(o.hint){g.setLineDash([5,4]);g.lineWidth=2.5;g.strokeStyle=P.hint}
@@ -1122,7 +1113,7 @@ function ttBack(g,P,x,top,w,h,o){floorShadow(g,P,x,top+h+w*.05,w*.8);ttPath(g,x,
  g.fillStyle=o.done?'rgba(80,220,140,.25)':'rgba(200,232,255,.2)';g.fill();
  g.beginPath();g.ellipse(x,top,w*.4,w*.07,0,Math.PI,Math.PI*2);g.lineWidth=2;g.strokeStyle='rgba(200,225,245,.6)';g.stroke()}
 function ttFront(g,P,x,top,w,h,o){const ps=w/1.22;
- g.save();ttPath(g,x,top,w,h);g.closePath();g.clip();streak(g,x-w*.36,top+w*.15,w*.1,h-w*.55,.55);
+ g.save();ttPath(g,x,top,w,h);g.closePath();g.clip();
  g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.5;g.beginPath();for(let y=top+h-ps*.16-ps*1.04;y>top+ps*.3;y-=ps*1.04){g.moveTo(x+w*.26,y);g.lineTo(x+w*.38,y);g.moveTo(x+w*.31,y-ps*.52);g.lineTo(x+w*.38,y-ps*.52)}g.stroke();g.restore();
  ttPath(g,x,top,w,h);edgeStroke(g,P,o,'rgba(205,228,245,.95)',2.2);
  g.beginPath();g.ellipse(x,top,w*.47,w*.08,0,0,Math.PI);g.lineWidth=Math.max(2.5,w*.06);g.strokeStyle=o.done?P.ok:'rgba(225,240,252,.95)';g.stroke()}
@@ -1141,16 +1132,14 @@ function potBack(g,P,x,top,w,h,o){floorShadow(g,P,x,top+h+w*.06,w);potPath(g,x,t
  g.save();g.clip();const t=skT()/1000;g.fillStyle='rgba(255,255,255,.35)';
  for(let k=0;k<6;k++){const f=(t*.12+k/6+x*.001)%1,by=top+h-f*h,bx=x+Math.sin(t*2+k*1.7)*w*.28;g.beginPath();g.arc(bx,by,w*(.025+.012*(k%3)),0,Math.PI*2);g.fill()}g.restore()}
 function potFront(g,P,x,top,w,h,o){
- g.save();potPath(g,x,top,w,h);g.clip();streak(g,x-w*.42,top+w*.4,w*.11,h-w*.8,.5);g.beginPath();g.arc(x+w*.3,top+w*.5,w*.05,0,Math.PI*2);g.fillStyle='rgba(255,255,255,.55)';g.fill();g.restore();
- potPath(g,x,top,w,h);edgeStroke(g,P,o,'#8B4FD8',2.2);
+  potPath(g,x,top,w,h);edgeStroke(g,P,o,'#8B4FD8',2.2);
  const cw=w*.46,cy=top-w*.24,cg=g.createLinearGradient(x-cw/2,0,x+cw/2,0);cg.addColorStop(0,'#8A5530');cg.addColorStop(.4,'#D69A68');cg.addColorStop(1,'#7A4A28');
  rr(g,x-cw/2,cy,cw,w*.24,w*.06);g.fillStyle=cg;g.fill();g.lineWidth=1.2;g.strokeStyle='#5A3318';g.stroke();
  g.fillStyle='rgba(90,50,20,.5)';[[-.1,.07],[.08,.12],[-.02,.16]].forEach(([a,b])=>{g.beginPath();g.arc(x+w*a,cy+w*b,w*.018,0,Math.PI*2);g.fill()})}
 // ice: frosted glass with a snowy rim and icicles
 function iceBack(g,P,x,top,w,h,o){floorShadow(g,P,x,top+h+w*.06,w);rr(g,x-w/2,top,w,h,w*.22);glowFill(g,P,o,w);g.fillStyle=o.done?'rgba(80,220,140,.28)':'rgba(190,232,255,.3)';g.fill()}
 function iceFront(g,P,x,top,w,h,o){
- g.save();rr(g,x-w/2,top,w,h,w*.22);g.clip();const fr=g.createLinearGradient(0,top+h*.75,0,top+h);fr.addColorStop(0,'rgba(255,255,255,0)');fr.addColorStop(1,'rgba(255,255,255,.55)');g.fillStyle=fr;g.fillRect(x-w/2,top+h*.75,w,h*.25);
- streak(g,x-w*.4,top+w*.3,w*.1,h-w*.6,.6);g.restore();
+ g.save();rr(g,x-w/2,top,w,h,w*.22);g.clip();const fr=g.createLinearGradient(0,top+h*.75,0,top+h);fr.addColorStop(0,'rgba(255,255,255,0)');fr.addColorStop(1,'rgba(255,255,255,.55)');g.fillStyle=fr;g.fillRect(x-w/2,top+h*.75,w,h*.25);g.restore();
  rr(g,x-w/2,top,w,h,w*.22);edgeStroke(g,P,o,'#A9DCF7',2.4);
  g.fillStyle='#E4F6FF';[[-.47,.2],[-.3,.3],[.36,.24],[.47,.16]].forEach(([a,l])=>{g.beginPath();g.moveTo(x+w*a-w*.05,top+w*.06);g.lineTo(x+w*a+w*.05,top+w*.06);g.lineTo(x+w*a,top+w*(.06+l));g.closePath();g.fill()});
  g.save();g.shadowColor='rgba(60,130,190,.45)';g.shadowBlur=4;g.fillStyle='#fff';g.beginPath();for(let k=0;k<5;k++)g.arc(x-w*.44+k*w*.22,top+w*.01*(k%2),w*.13,0,Math.PI*2);g.fill();g.restore()}
@@ -1166,7 +1155,6 @@ function crateFront(g,P,x,top,w,h,o){const pw=w*.12,wood=(x0,y0,ww,hh,c0,c1)=>{c
 function goldBack(g,P,x,top,w,h,o){floorShadow(g,P,x,top+h+w*.06,w);rr(g,x-w/2,top,w,h,w*.2);glowFill(g,P,o,w);
  const gr=g.createLinearGradient(x-w/2,0,x+w/2,0);gr.addColorStop(0,o.done?'#1E5A36':'#4A0820');gr.addColorStop(.5,o.done?'#2E7A4A':'#8A1238');gr.addColorStop(1,o.done?'#1E5A36':'#4A0820');g.fillStyle=gr;g.fill()}
 function goldFront(g,P,x,top,w,h,o){const gg=(y0,y1)=>{const gr=g.createLinearGradient(x-w/2,y0,x+w/2,y1);gr.addColorStop(0,'#FFE38A');gr.addColorStop(.35,'#D9A520');gr.addColorStop(.6,'#FFF2B8');gr.addColorStop(1,'#B8860B');return gr};
- g.save();rr(g,x-w/2,top,w,h,w*.2);g.clip();streak(g,x-w*.34,top+w*.3,w*.07,h-w*.6,.25);g.restore();
  rr(g,x-w/2,top,w,h,w*.2);g.lineWidth=w*.09;g.strokeStyle=gg(top,top+h);g.stroke();g.lineWidth=1;g.strokeStyle='#7A5A08';g.stroke();
  g.beginPath();g.moveTo(x-w*.3,top+w*.03);g.lineTo(x-w*.32,top-w*.18);g.lineTo(x-w*.15,top-w*.06);g.lineTo(x,top-w*.23);g.lineTo(x+w*.15,top-w*.06);g.lineTo(x+w*.32,top-w*.18);g.lineTo(x+w*.3,top+w*.03);g.closePath();
  g.fillStyle=gg(top-w*.23,top);g.fill();g.lineWidth=1.2;g.strokeStyle='#8A6508';g.stroke();
@@ -1563,7 +1551,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
- {v:'1.22',d:'2026-12-10',items:['New setting, Slot windows: a little window for every slot, on any jar skin','The Stone pillar skin is a plain carved column now (turn on Slot windows for the classic look)','The Pixel shape skin is redrawn as crisp pixel art so every shape is easy to tell apart','The Candy stick jar skin is retired: if you had it, you are back on the glass jar and your 150 coins are refunded']},
+ {v:'1.22',d:'2026-12-10',items:['Cleaner glass: no shine streaks on the Glass jar, Test tube, Potion bottle, Ice and Royal gold skins','New setting, Slot windows: a little window for every slot, on any jar skin','The Stone pillar skin is a plain carved column now (turn on Slot windows for the classic look)','The Pixel shape skin is redrawn as crisp pixel art so every shape is easy to tell apart','The Candy stick jar skin is retired: if you had it, you are back on the glass jar and your 150 coins are refunded']},
  {v:'1.21',d:'2026-12-10',items:['How to play moved into Settings, as its own tab','Your star total sits at the top of the home screen, and the levels-cleared line is gone','The front-page demo plays every 20 seconds and fills a whole jar','The game is now called Missy a Matchy','A cleaner front screen: no red header, and faint shapes drift across the whole screen','The logo letters stand on their own, without the glass jar behind them']},
  {v:'1.20',d:'2026-12-10',items:['Every letter of the logo is its own pill bottle with a coloured cap','The game is now called Dude Match My Jar','The logo jar is filled with a jumble of pieces, in your shape skin']},
  {v:'1.19',d:'2026-12-10',items:['Sharper text and pieces on high-resolution phones','The logo now sits in a glass jar, like the ones in the game','Map skins in the Skins store: Golden hour, Starry night, Snowfall, Treasure map and the extra-detailed Storybook','A tough level is now followed by easier ones: never two skull levels in a row, two calm levels after a 2-skull level, and a breather plus two calm levels after a 3-skull level']},
