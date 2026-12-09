@@ -190,6 +190,11 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .modal.on .sheet{transform:none}
 .sheet h2{margin:0;font-size:34px;line-height:1.05}
 .sheet p{margin:8px 0 0;color:var(--muted);font-weight:700}
+.supban{display:none;margin:6px 0 -6px;font:700 38px/1.1 Fredoka,Nunito,sans-serif;letter-spacing:.01em;background:linear-gradient(90deg,#FFB61E,#FF6FB5,#7AD7FF,#C08BFF,#FFB61E);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.supban.on{display:block;animation:supin .7s cubic-bezier(.2,1.7,.4,1) both,supshine 2.4s linear .7s infinite}
+@keyframes supin{from{transform:scale(.2) rotate(-10deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes supshine{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.supban.on{animation:none}}
 .bigstars{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:16px 0 4px;height:72px}
 .bigstars svg{width:56px;height:56px;fill:var(--line);transform:scale(0)}
 .bigstars svg:nth-child(2){width:70px;height:70px}
@@ -576,6 +581,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 
 <div class="modal" id="winM"><div class="sheet">
  <h2 id="wTitle">Level complete</h2>
+ <div class="supban" id="wSup" aria-hidden="true">Super stars!</div>
  <div class="bigstars" id="wStars"><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg></div>
  <div class="res"><span id="wMoves">0 moves</span><span id="wPar">fewest 0</span></div>
  <p id="wNote"></p>
@@ -1366,6 +1372,23 @@ const SOUNDS=[
 let sndPeek=null,sndForce=false;
 const curSnd=()=>SOUNDS.find(k=>k.id===(sndPeek||save.snd))||SOUNDS[0];
 const sfx=new Proxy({},{get:(_,k)=>(...a)=>{const f=curSnd().fx[k]||SND_CLASSIC[k];if(f)f(...a)}});
+// Super stars: a stadium crowd. Pink noise through three voice bands swells and wobbles like a
+// roaring crowd, with applause (many tiny claps), whoops and whistles on top.
+function cheer(){if(!sndOn())return;const t0=AC.currentTime,D=3.6,len=Math.ceil(AC.sampleRate*D),buf=AC.createBuffer(1,len,AC.sampleRate),a=buf.getChannelData(0);
+ let b0=0,b1=0,b2=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;a[i]=(b0+b1+b2+w*.1848)*.22}
+ [[480,.9,.55],[1050,1.1,.38],[2300,1.4,.18]].forEach(([f,q,v],i)=>{const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
+  src.buffer=buf;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.4);g.gain.setValueAtTime(v,t0+1.8);g.gain.exponentialRampToValueAtTime(.0001,t0+D);
+  lfo.frequency.value=2.6+i*1.9;lg.gain.value=v*.3;lfo.connect(lg).connect(g.gain);lfo.start(t0);lfo.stop(t0+D);
+  src.connect(bp).connect(g).connect(AC.destination);src.start(t0);src.stop(t0+D)});
+ for(let i=0;i<90;i++){const d=.05+Math.random()*3.1;noise(.03,.05+.18*(1-d/3.4),1100+Math.random()*1600,d,1.8)}
+ for(let i=0;i<6;i++){const d=.15+Math.random()*2,f=250+Math.random()*200;tone(f,.5,'triangle',.045,f*1.8,d)}
+ for(let i=0;i<3;i++){const d=.3+Math.random()*1.8,f=1800+Math.random()*500;tone(f,.3,'sine',.035,f*1.45,d);tone(f*1.45,.28,'sine',.03,f*1.15,d+.32)}
+}
+function fwLaunch(){if(!sndOn())return;const t=AC.currentTime,n=Math.ceil(AC.sampleRate*.8),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let k=0;k<n;k++)a[k]=Math.random()*2-1;
+ const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=b;bp.type='bandpass';bp.Q.value=4;bp.frequency.setValueAtTime(500,t);bp.frequency.exponentialRampToValueAtTime(3200,t+.75);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+.8);src.connect(bp).connect(g).connect(AC.destination);src.start(t);src.stop(t+.82)}
+function fwBang(){if(!sndOn())return;tone(80,.7,'sine',.3,38);noise(.6,.28,700,0,.5);for(let i=0;i<14;i++)noise(.015,.1,2500+Math.random()*3000,.12+Math.random()*.9,2)}
 // a short listen in the store: lift, shape match, colour match, finished set
 function hearPack(id){unlockAudio();const go=(fn,ms)=>setTimeout(()=>{sndPeek=id;sndForce=true;try{fn()}finally{sndPeek=null;sndForce=false}},ms);
  go(()=>sfx.pick(),0);go(()=>sfx.shape(2),320);go(()=>sfx.colour(4),680);go(()=>sfx.done(),1100)}
@@ -1376,13 +1399,29 @@ document.addEventListener('pointerdown',unlockAudio,true);
 const fx=$('fx'),fctx=fx.getContext('2d');let parts=[],fxDirty=false,lastT=0;
 function burst(x,y,cols,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=2+Math.random()*5;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,g:.22,r:4+Math.random()*5,s:Math.floor(Math.random()*8),col:cols[i%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.3,life:1,decay:.016+Math.random()*.012})}}
 function confetti(){if(RM)return;const W=innerWidth;for(let i=0;i<150;i++)parts.push({x:Math.random()*W,y:-20-Math.random()*innerHeight*.5,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,g:.05,r:4+Math.random()*5,s:Math.floor(Math.random()*8),col:CO[i%8][1],rot:Math.random()*6,vr:(Math.random()-.5)*.2,life:1,decay:.004})}
+// Fireworks: a rocket climbs with a spark trail, and at the top of its flight bursts into a ring of
+// glowing sparks (a few of them little stars) in two colours.
+const FW_COLS=['#FFD23F','#FF6FB5','#7AD7FF','#7CF29A','#FFFFFF','#FFA24C','#C08BFF'];
+function rocket(){const W=innerWidth,H=innerHeight,top=H*(.12+Math.random()*.3),g=.16;
+ parts.push({k:'rk',x:W*(.15+Math.random()*.7),y:H+10,vx:(Math.random()-.5)*1.6,vy:-Math.sqrt(2*g*(H+10-top)),g,r:2,s:0,col:FW_COLS[Math.floor(Math.random()*FW_COLS.length)],rot:0,vr:0,life:1,decay:0});fwLaunch()}
+function explode(p){const c2=FW_COLS[Math.floor(Math.random()*FW_COLS.length)],n=80,sp=4+Math.random()*2.5;
+ for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.1,v=sp*(.55+Math.random()*.45);
+  parts.push({k:'sp',x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.045,dr:.97,r:Math.random()<.15?7:2.8+Math.random()*1.6,s:4,star:Math.random()<.15,col:i%2?p.col:c2,rot:Math.random()*6,vr:.1,life:1,decay:.011+Math.random()*.008})}
+ fwBang()}
 function drawFx(t){
  const dt=Math.min(3,(t-lastT)/16.7||1);lastT=t;
  if(!parts.length){if(fxDirty){fctx.clearRect(0,0,fx.width,fx.height);fxDirty=false}return}
  fxDirty=true;const[w,h]=fit(fx);fctx.setTransform(DPR,0,0,DPR,0,0);fctx.clearRect(0,0,w,h);
- parts=parts.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;p.vx*=.99;p.rot+=p.vr*dt;p.life-=p.decay*dt;
+ const born=[];
+ parts=parts.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;p.vx*=p.dr||.99;if(p.dr)p.vy*=p.dr;p.rot+=p.vr*dt;p.life-=p.decay*dt;
+  if(p.k==='rk'){if(p.vy>=-.8){born.push(p);return false}
+   fctx.save();fctx.globalCompositeOperation='lighter';fctx.beginPath();fctx.moveTo(p.x,p.y);fctx.lineTo(p.x-p.vx*4,p.y-p.vy*4);fctx.lineWidth=3;fctx.lineCap='round';fctx.strokeStyle=p.col;fctx.globalAlpha=.8;fctx.stroke();
+   fctx.beginPath();fctx.arc(p.x,p.y,2.4,0,Math.PI*2);fctx.fillStyle='#fff';fctx.globalAlpha=1;fctx.fill();fctx.restore();return true}
   if(p.life<=0||p.y>h+30)return false;
+  if(p.k==='sp'){fctx.save();fctx.globalCompositeOperation='lighter';fctx.globalAlpha=Math.min(1,p.life*1.6)*(.75+.25*Math.sin(t/60+p.rot*9));fctx.fillStyle=p.col;fctx.translate(p.x,p.y);
+   if(p.star){fctx.rotate(p.rot);shapePath(fctx,'star',p.r)}else{const r=p.r*(.5+.5*p.life);fctx.beginPath();fctx.arc(0,0,r*2.4,0,Math.PI*2);fctx.globalAlpha*=.22;fctx.fill();fctx.globalAlpha/=.22;fctx.beginPath();fctx.arc(0,0,r,0,Math.PI*2)}fctx.fill();fctx.restore();return true}
   fctx.save();fctx.globalAlpha=Math.min(1,p.life*2);fctx.translate(p.x,p.y);fctx.rotate(p.rot);shapePath(fctx,SH[p.s],p.r);fctx.fillStyle=p.col;fctx.fill();fctx.restore();return true});
+ born.forEach(explode);
 }
 
 /* ---------- game ---------- */
@@ -1636,12 +1675,15 @@ function win(){
   $('wTitle').textContent=`Level ${L} complete`;$('wMoves').textContent=`${G.moves} moves`;$('wPar').textContent=`fewest ${G.par0}`;
   $('wReward').classList.remove('on');if(rew){$('wRewardT').textContent=`+${rew} coins for clearing level ${L}`;setTimeout(()=>{$('wReward').classList.add('on');sfx.coin()},1000)}
   $('wNote').textContent=shown?'Solved for you. Play it yourself for more stars.':sup?(hadSup?'Fewest moves again. Super stars!':'Fewest possible moves! Three super stars.'):s===3?(prev===3?'Three stars again.':'Three stars!')+` Finish in ${G.par0} moves for super stars.`:`Finish in ${threeAt(G.par)} moves or fewer for three stars.`;
-  $('wStars').classList.toggle('sup',sup);
+  $('wStars').classList.toggle('sup',sup);$('wSup').classList.remove('on');if(sup)setTimeout(()=>{if(G===g0&&G.won)superShow()},900);
   const st=[...$('wStars').children];st.forEach(e=>e.classList.remove('pop','on'));
   $('winM').classList.add('on');
   st.forEach((e,i)=>setTimeout(()=>{e.classList.add('pop');if(i<s){e.classList.add('on');tone((sup?880:660)+i*220,.15,'triangle',.12);if(sup&&i===2)setTimeout(()=>{tone(1760,.25,'sine',.08);tone(2200,.3,'sine',.06)},120)}},250+i*230));
  },650);
 }
+// Super stars: a banner drops in, the crowd roars and a fireworks show goes up over the board
+function superShow(){$('wSup').classList.add('on');buzz([40,60,40,60,80]);setTimeout(cheer,650);
+ if(RM)return;for(let i=0;i<10;i++)setTimeout(rocket,i*330+Math.random()*160);setTimeout(confetti,1600)}
 function hud(){
  $('gLv').textContent=G.tut?'Tutorial':'Level '+G.L;$('gTier').innerHTML=G.tut?'Learn the ropes':diffHtml(G.L);$('gMoves').textContent=G.moves+'/'+G.limit;renderTiers();$('gMoves').parentNode.classList.toggle('low',G.limit-G.moves<=3);
  const d=Math.min(G.k.N,G.done.filter(Boolean).length+G.auto);$('gGoal').textContent=`Sets ${d} / ${G.k.N}`;
@@ -1669,6 +1711,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.25',d:'2026-12-10',items:['Super stars are a celebration now: a Super stars! banner, a fireworks show and a cheering crowd']},
  {v:'1.24',d:'2026-12-10',items:['Button styles in Skins: Flat, Classic candy (the original buttons), Bubble, Outline, Pastel, Sticker, Pixel and Neon, priced like the other skins']},
  {v:'1.23',d:'2026-12-10',items:['Sound packs in Skins: Bubble pop, 8-bit arcade, Wood & marimba, Wind chimes, Space and Squeaky toys, each with a Listen button','Every pack has its own sounds for lifting, shape and colour matches, refused moves, finished sets, wins, coins, undo and boosts','Colour help in Settings: colour-blind colours, colour letters on every piece, and press and hold a piece to see its colour and shape','Glossy buttons to match the candy pieces, and a flat caption under the front-page demo']},
  {v:'1.22',d:'2026-12-10',items:['Cleaner glass: no shine streaks on the Glass jar, Test tube, Potion bottle, Ice and Royal gold skins','New setting, Slot windows: a little window for every slot, on any jar skin','The Stone pillar skin is a plain carved column now (turn on Slot windows for the classic look)','The Pixel shape skin is redrawn as crisp pixel art so every shape is easy to tell apart','The Candy stick jar skin is retired: if you had it, you are back on the glass jar and your 150 coins are refunded']},
