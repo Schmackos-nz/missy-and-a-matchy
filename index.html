@@ -571,7 +571,7 @@ function move(a,b){
 }
 function undo(){
  if(!G||G.won||!G.hist.length)return;closeModals();
- const[a,b]=G.hist.pop(),from=slot(b,stk(b).length-1),p=stk(b).pop();stk(a).push(p);
+ const[a,b]=G.hist.pop(),from=slot(b,stk(b).length-1),p=stk(b).pop();stk(a).push(p);G.moves=Math.max(0,G.moves-1);// undo is free: the move comes back off the count
  addAnim(p,from,slot(a,stk(a).length-1));G.sel=-1;refreshDone();sfx.drop();hud();
 }
 function restart(){if(!G)return;closeModals();Object.assign(G,{cols:clone(G.init),bank:[],hist:[],moves:0,sel:-1,boosted:false,won:false});anims=[];shakes={};doneAt={};refreshDone();layout();hud();sfx.ui()}
