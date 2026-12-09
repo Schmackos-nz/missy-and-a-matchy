@@ -270,6 +270,30 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .mapscroll{scrollbar-width:none;-ms-overflow-style:none}.mapscroll::-webkit-scrollbar{display:none}/* no scroll bar: drag, wheel or the jump button move the map */
 .map{position:relative;width:100%;max-width:640px;margin:0 auto;overflow:hidden}
 .map>svg{position:absolute;left:0;top:0}
+.map>svg.mtop{pointer-events:none}
+.mlamp{position:absolute;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:radial-gradient(rgba(255,206,110,.55),rgba(255,190,90,.18) 45%,rgba(255,190,90,0) 68%);pointer-events:none}
+#lvList .map[data-ms=golden]>svg:first-child,.mpv[data-ms=golden]>svg:first-child{filter:saturate(1.2) sepia(.3) brightness(1.04) hue-rotate(-8deg)}
+#lvList .map[data-ms=night]>svg:first-child,.mpv[data-ms=night]>svg:first-child{filter:brightness(.42) saturate(.9) hue-rotate(-20deg) contrast(1.1)}
+#lvList .map[data-ms=snow]>svg:first-child,.mpv[data-ms=snow]>svg:first-child{filter:saturate(.5) brightness(1.14) contrast(.94)}
+#lvList .map[data-ms=treasure]>svg:first-child,.mpv[data-ms=treasure]>svg:first-child{filter:sepia(.85) saturate(.75) contrast(1.06) brightness(.97)}
+#lvList .map[data-ms=story]>svg:first-child,.mpv[data-ms=story]>svg:first-child{filter:saturate(1.1) contrast(1.03)}
+.mfx{position:absolute;left:0;right:0;bottom:0;pointer-events:none;overflow:hidden;z-index:4}
+.mfx i{position:absolute;display:block}
+.fx-snow i{width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:.9;box-shadow:0 0 4px rgba(255,255,255,.8);animation:mfall linear infinite}
+@keyframes mfall{from{top:-3%;margin-left:0}50%{margin-left:14px}to{top:103%;margin-left:-6px}}
+.fx-stars i{width:var(--s);height:var(--s);border-radius:50%;background:#FFF6D8;box-shadow:0 0 6px #FFF6D8;animation:twinkle ease-in-out infinite alternate}
+.fx-stars i:nth-child(odd){top:auto!important;bottom:calc(var(--s)*20)}
+@keyframes twinkle{from{opacity:.15}to{opacity:1}}
+.fx-clouds i{width:var(--s);height:calc(var(--s)*.45);border-radius:50%;background:rgba(40,60,40,.16);filter:blur(10px);animation:drift linear infinite}
+@keyframes drift{from{left:-40%}to{left:110%}}
+.fx-sun::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 85% 0%,rgba(255,196,90,.5),rgba(255,160,60,0) 60%),linear-gradient(rgba(255,170,60,.14),rgba(255,110,80,.1))}
+.fx-sun i{width:var(--s);height:var(--s);border-radius:50%;background:#FFE9A8;box-shadow:0 0 8px #FFD46A;opacity:.8;animation:rise linear infinite}
+@keyframes rise{from{top:103%;opacity:0}20%{opacity:.85}to{top:-3%;opacity:0}}
+.fx-paper{box-shadow:inset 0 0 70px rgba(90,48,10,.6),inset 0 0 14px rgba(60,30,5,.5)}
+@media (prefers-reduced-motion:reduce){.mfx i{animation:none!important}}
+.mpv{position:relative;width:100%;height:150px;border-radius:12px;overflow:hidden}
+.mpv>svg{display:block;width:100%;height:100%}.mpv>svg.mtop{position:absolute;inset:0}
+.mpv .mfx{top:0}.mpv .mlamp{width:80px;height:80px;margin:-40px 0 0 -40px}
 :root[data-theme=dark] .map>svg{filter:brightness(.8) saturate(.95)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .map>svg{filter:brightness(.8) saturate(.95)}}
 .mn{--c:#2F95E8;--e:#185C9E;position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;color:#fff;border:3px solid var(--e);font:700 22px/1 Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 var(--e);display:grid;place-items:center;
@@ -323,7 +347,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .skcard small{flex:1;color:var(--muted);font-size:12px;font-weight:700;line-height:1.3;margin-bottom:4px}
 .skcard .price{width:100%}
 #skins .top h2{flex:1}
-.sktabs{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:rgba(127,127,127,.2);border-radius:11px;padding:2px;margin:0 14px 12px;max-width:520px;align-self:center;width:calc(100% - 28px)}
+.sktabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;background:rgba(127,127,127,.2);border-radius:11px;padding:2px;margin:0 14px 12px;max-width:520px;align-self:center;width:calc(100% - 28px)}
 .sktabs button{padding:8px;border-radius:9px;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--ink);transition:background .2s}
 .sktabs button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
@@ -438,6 +462,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 <section id="levels" class="screen">
  <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Map</h2><span class="meta"><svg><use href="#star"/></svg><span id="lStars">0</span></span></div>
  <div class="scroll-y mapscroll" id="lvList"></div>
+ <div class="mfx" id="mFx" aria-hidden="true"></div>
  <button class="mjump" id="mJump" aria-label="Back to your level"><svg viewBox="0 0 40 40"><use href="#missy"/></svg><span id="mJumpT">Level 1</span><svg class="i ar" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
 </section>
 
@@ -459,7 +484,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 
 <section id="skins" class="screen">
  <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Skins</h2><button class="coinpill" id="skCoins" aria-label="Coins: open the coin shop"><svg class="cn"><use href="#coin"/></svg><b class="coinN">0</b><span class="pls">+</span></button></div>
- <div class="sktabs" role="tablist"><button role="tab" data-tab="jar" class="on">Jars</button><button role="tab" data-tab="shape">Shapes</button></div>
+ <div class="sktabs" role="tablist"><button role="tab" data-tab="jar" class="on">Jars</button><button role="tab" data-tab="shape">Shapes</button><button role="tab" data-tab="map">Map</button></div>
  <div class="scroll-y"><div class="skgrid" id="skGrid"></div></div>
 </section>
 <section id="friends" class="screen">
@@ -841,10 +866,10 @@ const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SKEY='shapeshade.v1';
 // coins buy boosts; wallet is test money in cents for the coin shop (no real payments yet); rew lists the 10th levels already paid out
-let save={max:1,stars:{},sup:[],best:{},set:{sound:true,vib:true,hints:true},coins:0,wallet:50000,rew:[],tut:false,seen:[],skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic']};
+let save={max:1,stars:{},sup:[],best:{},set:{sound:true,vib:true,hints:true},coins:0,wallet:50000,rew:[],tut:false,seen:[],skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic'],mskin:'classic',mskins:['classic']};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save={max:Math.max(1,s.max|0),stars:s.stars||{},set:{...save.set,...(s.set||{})},
  coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,mapAt:s.mapAt|0,mapMax:s.mapMax|0,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[],sup:Array.isArray(s.sup)?s.sup:[],best:s.best&&typeof s.best==='object'?s.best:{},
- starsV:s.starsV|0,verSeen:typeof s.verSeen==='string'?s.verSeen:'',pid:typeof s.pid==='string'?s.pid:'',fcode:typeof s.fcode==='string'?s.fcode:'',pname:typeof s.pname==='string'?s.pname:'',friends:Array.isArray(s.friends)?s.friends:[],skin:typeof s.skin==='string'?s.skin:'jar',skins:Array.isArray(s.skins)?s.skins:['jar'],pskin:typeof s.pskin==='string'?s.pskin:'classic',pskins:Array.isArray(s.pskins)?s.pskins:['classic']};
+ starsV:s.starsV|0,verSeen:typeof s.verSeen==='string'?s.verSeen:'',pid:typeof s.pid==='string'?s.pid:'',fcode:typeof s.fcode==='string'?s.fcode:'',pname:typeof s.pname==='string'?s.pname:'',friends:Array.isArray(s.friends)?s.friends:[],skin:typeof s.skin==='string'?s.skin:'jar',skins:Array.isArray(s.skins)?s.skins:['jar'],pskin:typeof s.pskin==='string'?s.pskin:'classic',pskins:Array.isArray(s.pskins)?s.pskins:['classic'],mskin:typeof s.mskin==='string'?s.mskin:'classic',mskins:Array.isArray(s.mskins)?s.mskins:['classic']};
  // stars got easier (issue #3); old saves never kept move counts, so every cleared level goes up one star, once
  if(save.starsV<2){for(const k in save.stars)save.stars[k]=Math.min(3,(+save.stars[k]||0)+1);save.starsV=2}}catch(e){}
 if(!save.starsV)save.starsV=2;
@@ -1521,7 +1546,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
- {v:'1.19',d:'2026-12-10',items:['A tough level is now followed by easier ones: never two skull levels in a row, two calm levels after a 2-skull level, and a breather plus two calm levels after a 3-skull level']},
+ {v:'1.19',d:'2026-12-10',items:['Map skins in the Skins store: Golden hour, Starry night, Snowfall, Treasure map and the extra-detailed Storybook','A tough level is now followed by easier ones: never two skull levels in a row, two calm levels after a 2-skull level, and a breather plus two calm levels after a 3-skull level']},
  {v:'1.18',d:'2026-12-10',items:['A Skins store on the home screen, with a Jars tab and a Shapes tab','Shape skins: Classic, Flat, Jelly, Smiley, Pixel, Neon, Iced cookie, Crystal and Gold trim','Nine skins: Glass jar, Test tube, Stone pillar (the classic look), Wooden crate, Candy stick, Potion bottle, Neon, Ice and Royal gold']},
  {v:'1.17',d:'2026-12-10',items:['Sleeker, flatter buttons in an Apple-like style','A plain background behind the jars while you play','Every new level you clear pays 10 coins, and every 10th level pays 25','Coin packs give more: 75 coins for $0.99, 450 for $4.99, 1,050 for $9.99 and 2,400 for $19.99','Watching an advert gives 8 coins']},
  {v:'1.16',d:'2026-12-09',items:['Boosts are laid out as a grid, and each one can be bought once per level; used ones grey out','New boost, Pluck (100 coins): lift out any piece, even from the middle of a jar','Columns are now called jars, and look like glass jars with screw-top lids','No-touch pieces (after level 40, some levels): a piece with a crossed-out shape can never sit right next to that shape','Friends show as a name pin over the level they are on, refreshed whenever you open the map','No more faded spare jars','Wildcard jar (after level 25, at most one): a rainbow jar that takes any piece in any order','No-go jars (after level 30, most levels): each refuses one shape or one colour, shown crossed out on its sign']},
@@ -1866,6 +1891,27 @@ function mapGeo(){
  const x=L=>W/2+Math.min(W*.3,150)*Math.sin((L-1)*.72);
  return{W,H,top,x,y}
 }
+// ---------- map skins ----------
+// A map skin tints the drawn map (a CSS filter), can add its own layer (lanterns, a treasure trail,
+// extra scenery) and a moving overlay (snow, stars, clouds, light motes).
+const MAP_SKINS=[
+ {id:'classic',name:'Classic',cost:0,blurb:'The bright, sunny lands',fx:''},
+ {id:'golden',name:'Golden hour',cost:80,blurb:'A warm sunset glow and drifting light',fx:'sun'},
+ {id:'night',name:'Starry night',cost:120,blurb:'Lanterns light your path under the stars',fx:'stars'},
+ {id:'snow',name:'Snowfall',cost:120,blurb:'Frosty lands with snow drifting down',fx:'snow'},
+ {id:'treasure',name:'Treasure map',cost:180,blurb:'Old parchment, a red trail, and X marks the coins',fx:'paper'},
+ {id:'story',name:'Storybook',cost:200,blurb:'A detailed map: more scenery, ponds, grass and clouds',fx:'clouds',deco:32},
+];
+const curMapSkin=()=>MAP_SKINS.find(k=>k.id===save.mskin)||MAP_SKINS[0];
+function fxHtml(kind,n){const R=Math.random;if(!kind)return'';let h='';
+ const cnt=kind==='snow'?n:kind==='stars'?n:kind==='clouds'?Math.ceil(n/8):kind==='sun'?Math.ceil(n/3):0;
+ for(let i=0;i<cnt;i++){const l=(R()*100).toFixed(1),t=(R()*100).toFixed(1),d=(kind==='clouds'?40+R()*40:kind==='snow'?7+R()*8:3+R()*5).toFixed(1),z=kind==='clouds'?(120+R()*140).toFixed(0):kind==='snow'?(3+R()*5).toFixed(1):(1.5+R()*2.5).toFixed(1);
+  h+=`<i style="left:${l}%;top:${t}%;--s:${z}px;animation-duration:${d}s;animation-delay:-${(R()*d).toFixed(1)}s"></i>`}
+ return h}
+// small extras drawn into the map itself: grass tufts and a pond (Storybook)
+function tuftSvg(cx,cy,c){return`<path d="M${cx} ${cy} l-3 -7 M${cx} ${cy} l0 -9 M${cx} ${cy} l3 -7" stroke="${c}" stroke-width="2" stroke-linecap="round" fill="none"/>`}
+function pondSvg(cx,cy,rx){return`<ellipse cx="${cx}" cy="${cy+3}" rx="${rx+3}" ry="${rx*.42+3}" fill="rgba(0,0,0,.12)"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${rx*.42}" fill="#5BB8E8"/><ellipse cx="${cx-rx*.3}" cy="${cy-rx*.12}" rx="${rx*.35}" ry="${rx*.08}" fill="rgba(255,255,255,.55)"/>`}
+const compassSvg=(cx,cy)=>`<g transform="translate(${cx} ${cy})" opacity=".75"><circle r="22" fill="none" stroke="#7A4A1A" stroke-width="2"/><circle r="17" fill="none" stroke="#7A4A1A" stroke-width="1" stroke-dasharray="2 3"/><path d="M0 -26 L5 -5 L26 0 L5 5 L0 26 L-5 5 L-26 0 L-5 -5 Z" fill="#B5462A" stroke="#7A4A1A" stroke-width="1"/><path d="M0 -26 L5 -5 L0 0 Z M26 0 L5 5 L0 0 Z M0 26 L-5 5 L0 0 Z M-26 0 L-5 -5 L0 0 Z" fill="#F3E2B8"/><text y="-30" text-anchor="middle" font-size="11" font-weight="800" fill="#7A4A1A">N</text></g>`;
 function renderLevels(keep){
  const g=mapGeo(),{W,H,top,x,y}=g,R=regionOf(top),r=rng(12345);let svg='',html='';
  const curL=save.max;
@@ -1891,10 +1937,15 @@ function renderLevels(keep){
   for(let i=0;i<10;i++){const cy=yt+r()*(yb-yt),cx=r()*W,e=Math.min(k<R?(cy-yt)/BL:1,k>0?(yb-cy)/BL:1);
    svg+=`<ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="${(30+r()*50).toFixed(0)}" ry="${(12+r()*18).toFixed(0)}" fill="${T.ground2}" opacity="${(.7*Math.max(0,Math.min(1,e))).toFixed(2)}"/>`}
   // scenery, kept off the road; near a border some of it belongs to the land next door
-  let placed=0;for(let tries=0;tries<80&&placed<16;tries++){const cy=yt+30+r()*(yb-yt-60),Lf=(H-MBOT-MBAN*.2-cy-k*MBAN)/MSTEP+1,px=W/2+Math.min(W*.3,150)*Math.sin((Lf-1)*.72),cx=14+r()*(W-28);
+  const ms=curMapSkin(),want=ms.deco||16;
+  let placed=0;for(let tries=0;tries<want*5;tries++){if(placed>=want)break;const cy=yt+30+r()*(yb-yt-60),Lf=(H-MBOT-MBAN*.2-cy-k*MBAN)/MSTEP+1,px=W/2+Math.min(W*.3,150)*Math.sin((Lf-1)*.72),cx=14+r()*(W-28);
    const D=land(landAt(k,cy));
    if(Math.abs(cx-px)<58||((T.sea||D.sea)&&cx<W*.17))continue;const kind=D.deco[Math.floor(r()*D.deco.length)],sc=(.8+r()*.5).toFixed(2);
    svg+=`<g transform="translate(${cx.toFixed(0)} ${cy.toFixed(0)}) scale(${sc})">${DECO[kind]()}</g>`;placed++}
+  // Storybook: grass tufts and a pond in every land, kept off the road
+  if(ms.id==='story'){const off=cy=>{const Lf=(H-MBOT-MBAN*.2-cy-k*MBAN)/MSTEP+1;return W/2+Math.min(W*.3,150)*Math.sin((Lf-1)*.72)};
+   for(let i=0;i<40;i++){const cy=yt+20+r()*(yb-yt-40),cx=10+r()*(W-20);if(Math.abs(cx-off(cy))<40)continue;svg+=tuftSvg(cx.toFixed(0),cy.toFixed(0),shade(T.ground,-.25))}
+   for(let tries=0;tries<20;tries++){const cy=yt+60+r()*(yb-yt-120),cx=40+r()*(W-80),rx=22+r()*14;if(Math.abs(cx-off(cy))<rx+50||(T.sea&&cx<W*.25))continue;svg+=pondSvg(cx.toFixed(0),cy.toFixed(0),rx);break}}
   // the land's sign
   const got=Array.from({length:REGION},(_,i)=>save.stars[a+i]||0).reduce((p,q)=>p+q,0),gs=save.sup.filter(l=>l>=a&&l<=z).length,by=y(a)+MSTEP*.5+MBAN*.35;
   html+=`<div class="mban" style="top:${by.toFixed(0)}px"><b>${regionName(k)}</b><small>Levels ${a}–${z} · ★ ${got}/${REGION*3}${gs?` · ✦ ${gs} super`:''}</small></div>`;
@@ -1908,6 +1959,11 @@ function renderLevels(keep){
  defs+=roadGrad('rdE','roadE')+roadGrad('rdM','road');
  svg+=`<path d="${d}" stroke="url(#rdE)" stroke-width="30" fill="none" stroke-linecap="round"/><path d="${d}" stroke="url(#rdM)" stroke-width="22" fill="none" stroke-linecap="round"/><path d="${d}" stroke="url(#rdE)" stroke-width="3" fill="none" stroke-dasharray="2 12" stroke-linecap="round" opacity=".6"/>`;
  svg=`<defs>${defs}</defs>`+svg;
+ const msk=curMapSkin();let top2='';
+ if(msk.id==='treasure'){top2+=`<path d="${d}" stroke="#A3241A" stroke-width="3.5" fill="none" stroke-dasharray="10 10" stroke-linecap="round" opacity=".85"/>`;
+  bounds.forEach(({yb,yt})=>{top2+=compassSvg((W*.86).toFixed(0),((yb+yt)/2).toFixed(0))});
+  for(let L=10;L<=top;L+=10)if(!save.rew.includes(L))top2+=`<text x="${(x(L)+34).toFixed(0)}" y="${(y(L)+12).toFixed(0)}" font-size="34" font-weight="900" fill="#B3261E" stroke="#F3E2B8" stroke-width="2" paint-order="stroke">✕</text>`}
+ if(msk.id==='night')for(let L=1;L<=Math.min(top,save.max);L++)html+=`<i class="mlamp" style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px"></i>`;
  // difficulty: a skull for tall columns or duds, more for a tough one, a leaf for a breather,
 // and ? for a mystery level until it has been cleared
 const diffBadge=L=>{const{mys,rest,n}=diffOf(L);
@@ -1925,7 +1981,8 @@ const diffBadge=L=>{const{mys,rest,n}=diffOf(L);
  html+=`<button class="mstart" id="mStart" style="left:${x(1).toFixed(0)}px;top:${(y(1)+165).toFixed(0)}px">Tutorial</button>`;/* below the first land's sign */
  html+=`<div class="mav" id="mav"><svg viewBox="0 0 40 40"><use href="#missy"/></svg></div>`;
  $('lStars').textContent=totalStars();
- $('lvList').innerHTML=`<div class="map" style="height:${H.toFixed(0)}px;max-width:${W}px"><svg width="${W}" height="${H.toFixed(0)}" viewBox="0 0 ${W} ${H.toFixed(0)}" aria-hidden="true">${svg}</svg>${html}</div>`;
+ $('lvList').innerHTML=`<div class="map" data-ms="${msk.id}" style="height:${H.toFixed(0)}px;max-width:${W}px"><svg width="${W}" height="${H.toFixed(0)}" viewBox="0 0 ${W} ${H.toFixed(0)}" aria-hidden="true">${svg}</svg>${top2?`<svg class="mtop" width="${W}" height="${H.toFixed(0)}" viewBox="0 0 ${W} ${H.toFixed(0)}" aria-hidden="true">${top2}</svg>`:''}${html}</div>`;
+ {const fx=$('mFx');fx.className='mfx'+(msk.fx?' fx-'+msk.fx:'');fx.style.top=$('lvList').offsetTop+'px';fx.innerHTML=fxHtml(msk.fx,40)}
  MAP=g;
  // Missy stands where she was last; after a win she walks on to the new level
  const from=Math.min(save.max,Math.max(1,save.mapAt||save.max));placeAvatar(from);
@@ -1957,14 +2014,24 @@ function walkTo(L,then){
 }
 /* ---------- skins store ---------- */
 let skTab='jar';
-const skList=()=>skTab==='jar'?{list:SKINS,own:save.skins,cur:save.skin}:{list:SHAPE_SKINS,own:save.pskins,cur:save.pskin};
+const skList=()=>skTab==='jar'?{list:SKINS,own:save.skins,cur:save.skin}:skTab==='map'?{list:MAP_SKINS,own:save.mskins,cur:save.mskin}:{list:SHAPE_SKINS,own:save.pskins,cur:save.pskin};
 function renderSkins(){const{list,own:owned,cur:using}=skList();
  $('skGrid').innerHTML=list.map(k=>{const own=owned.includes(k.id)||!k.cost,on=using===k.id;
-  return`<div class="skcard${on?' on':''}"><canvas data-pv="${k.id}"></canvas><b>${k.name}</b><small>${k.blurb}</small>
+  return`<div class="skcard${on?' on':''}">${skTab==='map'?miniMap(k):`<canvas data-pv="${k.id}"></canvas>`}<b>${k.name}</b><small>${k.blurb}</small>
   <button class="price${own?' cash':save.coins<k.cost?' short':''}" data-sk="${k.id}"${on?' disabled':''} aria-label="${k.name}: ${on?'in use':own?'use it':k.cost+' coins'}">${on?'In use':own?'Use':coinSvg+k.cost}</button></div>`}).join('');
  drawSkinPreviews();
 }
 const PV=[{s:0,c:0},{s:0,c:3},{s:2,c:1},{s:4,c:2}];
+// a little patch of meadow in the map skin's style, for the store
+function miniMap(k){const T=TERRAINS[0],rd='M28 170 C40 105 125 118 108 66 S66 -4 92 -20';
+ return`<div class="mpv" data-ms="${k.id}"><svg viewBox="0 0 160 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="160" height="150" fill="${T.ground}"/><ellipse cx="40" cy="28" rx="30" ry="10" fill="${T.ground2}" opacity=".7"/><ellipse cx="125" cy="125" rx="34" ry="11" fill="${T.ground2}" opacity=".7"/>
+ ${k.id==='story'?pondSvg(132,32,18)+[[20,90],[48,140],[140,100],[150,60],[70,20],[12,130],[96,138]].map(([a,b])=>tuftSvg(a,b,shade(T.ground,-.25))).join('')+`<g transform="translate(150 135) scale(.6)">${DECO.flower()}</g><g transform="translate(14 60) scale(.6)">${DECO.bush()}</g>`:''}
+ <path d="${rd}" stroke="${T.roadE}" stroke-width="18" fill="none" stroke-linecap="round"/><path d="${rd}" stroke="${T.road}" stroke-width="12" fill="none" stroke-linecap="round"/>
+ <g transform="translate(32 48) scale(.85)">${DECO.tree()}</g><g transform="translate(138 84) scale(.7)">${DECO.bush()}</g><g transform="translate(70 124) scale(.8)">${DECO.flower()}</g>
+ <circle cx="62" cy="113" r="11" fill="#2F95E8" stroke="#fff" stroke-width="3"/><circle cx="111" cy="62" r="11" fill="#FF5A4E" stroke="#fff" stroke-width="3"/></svg>
+ ${k.id==='treasure'?`<svg class="mtop" viewBox="0 0 160 150" preserveAspectRatio="xMidYMid slice"><path d="${rd}" stroke="#A3241A" stroke-width="2.5" fill="none" stroke-dasharray="6 6"/><text x="124" y="40" font-size="24" font-weight="900" fill="#B3261E" stroke="#F3E2B8" stroke-width="1.5" paint-order="stroke">✕</text><g transform="translate(140 125) scale(.6)">${compassSvg(0,0)}</g></svg>`:''}
+ ${k.id==='night'?'<i class="mlamp" style="left:39%;top:75%"></i><i class="mlamp" style="left:69%;top:41%"></i>':''}
+ <div class="mfx${k.fx?' fx-'+k.fx:''}">${fxHtml(k.fx,14)}</div></div>`}
 function drawSkinPreviews(){
  const P=palBase();
  document.querySelectorAll('#skGrid canvas').forEach(cv=>{const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;
@@ -1980,7 +2047,7 @@ function drawSkinPreviews(){
 function skinLoop(){if(cur!=='skins')return;drawSkinPreviews();requestAnimationFrame(skinLoop)}
 function pickSkin(id){const{list,own}=skList(),k=list.find(x=>x.id===id);if(!k)return;
  if(!own.includes(id)&&k.cost){if(save.coins<k.cost){openShop();return}save.coins-=k.cost;own.push(id);sfx.coin();toast(`${k.name} unlocked!`,1500)}else sfx.ui();
- if(skTab==='jar')save.skin=id;else save.pskin=id;persist();renderCoins();renderSkins()}
+ if(skTab==='jar')save.skin=id;else if(skTab==='map')save.mskin=id;else save.pskin=id;persist();renderCoins();renderSkins()}
 /* ---------- friends ---------- */
 // Your device keeps a secret id (pid) and gets a public friend code from the server. Friends see each
 // other's level and stars; yours are sent whenever you finish a level, once you've opened Friends.
