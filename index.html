@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Missy and a Matchy</title>
-<meta name="claude:search" content="Missy and a Matchy is an endless mobile sorting puzzle. Players tap columns to move chunky coloured shapes, stacking a piece only onto the same shape or the same colour, and a column glows green as a set once it holds five of one shape or five of one colour. Levels grow from 2 to 10 columns to finish, adding shapes and colours as they go. Players can report bugs and ideas from inside the game. Coins from every 10th level, adverts or the coin shop buy boosts: a one-piece bank, a looser par, more moves under the move limit, or two sets finished automatically. Chunky 3D tokens sit in glass tubes, with glossy candy-style buttons, in the family of ball-sort and water-sort puzzles.">
+<meta name="claude:search" content="Missy and a Matchy is an endless mobile sorting puzzle. Players tap columns to move chunky coloured shapes, stacking a piece only onto the same shape or the same colour, and a column glows green as a set once it holds five of one shape or five of one colour. Levels grow from 2 to 10 columns to finish, adding shapes and colours as they go. A world map winds through themed lands (meadow, beach, desert, snowy peaks, volcano, candy land, starry sky) that also restyle the pillars. Players can report bugs and ideas from inside the game. Coins from every 10th level, adverts or the coin shop buy boosts: a one-piece bank, a looser par, more moves under the move limit, or two sets finished automatically. Chunky 3D tokens sit in glass tubes, with glossy candy-style buttons, in the family of ball-sort and water-sort puzzles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -169,6 +169,32 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
  .adx:hover{background:rgba(255,255,255,.26)}
  .brow:has(.price:not(:disabled):hover){box-shadow:inset 0 2px 4px rgba(0,0,0,.08),0 0 0 2px var(--line)}
 }
+/* world map */
+.mapscroll{padding:0!important;max-width:none!important;user-select:none!important}
+.map{position:relative;width:100%;max-width:640px;margin:0 auto;overflow:hidden}
+.map>svg{position:absolute;left:0;top:0}
+:root[data-theme=dark] .map>svg{filter:brightness(.8) saturate(.95)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .map>svg{filter:brightness(.8) saturate(.95)}}
+.mn{--c:#2F95E8;--e:#185C9E;position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;color:#fff;border:3px solid var(--e);font:700 22px/1 Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 var(--e);display:grid;place-items:center;
+ background:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--c) 45%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 80%,#000));box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 5px 0 var(--e),0 9px 12px rgba(0,0,0,.28);transition:transform .1s;z-index:1}
+.mn:active{transform:translateY(3px)}
+@media (hover:hover){.mn:not(:disabled):hover{transform:translateY(-2px) scale(1.06);filter:brightness(1.08)}}
+.mn.cur{--c:#FF5A4E;--e:#B02E24;width:66px;height:66px;margin:-33px 0 0 -33px;font-size:26px;animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{50%{box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 5px 0 var(--e),0 0 0 10px rgba(255,90,78,.28)}}
+.mn.lock{--c:#A99FB8;--e:#7A708A;cursor:default}
+.mn.lock svg.i{width:22px;height:22px;filter:none}
+.mn .st{position:absolute;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:0;pointer-events:none}
+.mn .st svg{width:17px;height:17px;fill:rgba(0,0,0,.28);stroke:#fff;stroke-width:1.6;paint-order:stroke}
+.mn .st svg:nth-child(2){width:21px;height:21px;margin-bottom:4px}
+.mn .st svg.on{fill:#FFC23A;stroke:#8A5A00;stroke-width:1.2}
+.mban{position:absolute;left:50%;transform:translate(-50%,-50%);z-index:1;background:linear-gradient(#A8713C,#8A5A2B);border:3px solid #5E3A16;border-radius:14px;color:#FFF3D6;text-shadow:0 2px 0 #5E3A16;padding:6px 18px 7px;text-align:center;box-shadow:0 5px 0 #5E3A16,0 10px 16px rgba(0,0,0,.3);white-space:nowrap}
+.mban b{display:block;font:700 22px/1.1 Fredoka,Nunito,sans-serif}
+.mban small{font-weight:800;font-size:13px;opacity:.9}
+.mstart{--c:#4DBB2F;--e:#2A7414;position:absolute;transform:translate(-50%,-50%);z-index:1;border-radius:14px;padding:8px 14px;font:600 16px Fredoka,Nunito,sans-serif;color:#fff;border:2px solid var(--e);background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 50%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:0 4px 0 var(--e),0 8px 12px rgba(0,0,0,.25);text-shadow:0 2px 0 var(--e)}
+.mav{position:absolute;left:0;top:0;width:50px;height:50px;margin:-25px 0 0 -25px;z-index:2;pointer-events:none;filter:drop-shadow(0 5px 0 rgba(0,0,0,.25))}
+.mav svg{width:100%;height:100%;animation:mbob 1.4s ease-in-out infinite}
+@keyframes mbob{50%{transform:translateY(-4px) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.mn.cur,.mav svg{animation:none}}
 /* feedback */
 #gFb,#hFb{--c:#17A2B8;--e:#0B6676}
 .fbseg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -233,6 +259,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <defs>
+  <symbol id="missy" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#FFD23F" stroke="#B97800" stroke-width="2.5"/><path d="M9.5 12a13 13 0 0 1 8.5-5.6" stroke="#FFF3B8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="9.6" cy="23.4" r="3.2" fill="#FF7A7A" opacity=".55"/><circle cx="30.4" cy="23.4" r="3.2" fill="#FF7A7A" opacity=".55"/><ellipse cx="13.6" cy="15.8" rx="2.4" ry="3.3" fill="#3A1F33"/><path d="M22.6 16.6q3.6-3.8 7.4 0" stroke="#3A1F33" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M21.6 27.3q.2 6 4.8 5 3.2-.9 1.8-7.3z" fill="#FF5C86" stroke="#3A1F33" stroke-width="1.9" stroke-linejoin="round"/><path d="M24.3 28.2l.6 2.4" stroke="#C2305A" stroke-width="1.4" stroke-linecap="round"/><path d="M11.4 23.2q8.6 9.4 17.4-1.6" stroke="#3A1F33" stroke-width="2.6" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12.8" r="10" fill="#B97800"/><circle cx="12" cy="11.4" r="10" fill="#FFC23A" stroke="#B97800" stroke-width="1.6"/><circle cx="12" cy="11.4" r="6.6" fill="#FFD866" stroke="#E09A00" stroke-width="1.4"/><path d="M12 7.6l1.2 2.5 2.7.3-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.3z" fill="#E09A00"/><path d="M6.4 8.4a6.4 6.4 0 0 1 4-3.2" stroke="#FFF6D6" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.05 6.65.85-4.9 4.6 1.25 6.6L12 17.3l-5.95 3.2 1.25-6.6-4.9-4.6 6.65-.85z" stroke-linejoin="round"/></symbol>
  </defs>
@@ -251,7 +278,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <div class="actions">
    <button class="primary" id="playBtn"><span class="pl"><svg class="i" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span><span id="playWord">Play</span><small id="playLvl">Level 1</small></button>
    <div class="row3">
-    <button class="tile" id="levelsBtn"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Levels</button>
+    <button class="tile" id="levelsBtn"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5l-5.5 2.5-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Map</button>
     <button class="tile" id="howBtn"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.9"/><path d="M12 17h.01"/></svg>How to play</button>
     <button class="tile" id="setBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>Settings</button>
    </div>
@@ -262,8 +289,8 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 </section>
 
 <section id="levels" class="screen">
- <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Levels</h2><span class="meta"><svg><use href="#star"/></svg><span id="lStars">0</span></span></div>
- <div class="scroll-y" id="lvList"></div>
+ <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Map</h2><span class="meta"><svg><use href="#star"/></svg><span id="lStars">0</span></span></div>
+ <div class="scroll-y mapscroll" id="lvList"></div>
 </section>
 
 <section id="how" class="screen">
@@ -583,7 +610,7 @@ const SKEY='shapeshade.v1';
 // coins buy boosts; wallet is test money in cents for the coin shop (no real payments yet); rew lists the 10th levels already paid out
 let save={max:1,stars:{},set:{sound:true,vib:true,hints:true},coins:0,wallet:50000,rew:[],tut:false,seen:[]};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save={max:Math.max(1,s.max|0),stars:s.stars||{},set:{...save.set,...(s.set||{})},
- coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[]}}catch(e){}
+ coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,mapAt:s.mapAt|0,mapMax:s.mapMax|0,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[]}}catch(e){}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}}
 let DPR=Math.min(window.devicePixelRatio||1,2.5);
 
@@ -628,7 +655,8 @@ function sprite(s,c,size){
 }
 function drawPiece(g,p,x,y,size){const cv=sprite(p.s,p.c,size),w=cv.width/DPR;g.drawImage(cv,x-w/2,y-w/2,w,w)}
 function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
-function pal(){return isDark()
+function pal(){const b=palBase(),T=cur==='game'&&G&&!G.tut?terrainOf(G.L):null;return T?{...b,...T.pillar}:b}
+function palBase(){return isDark()
  ?{t0:'#3A3153',t1:'#2A2340',edge:'#4D4368',lip:'#453B61',shadow:'rgba(0,0,0,.4)',hint:'#FF7A6E',ok:'#3DDC84',okD:'#1E9E5A',glow:'rgba(61,220,132,.75)',d0:'#24402F',d1:'#1B3125',ink:'#FFF1E2',tag:'#8E5BD6',tagD:'#5B3399',bank:'#2E2744',bankD:'#1B1628',well:'#211B31',g0:'#221B33',g1:'#433A5E',g2:'#2C2541',g3:'#1A1528',hi:'rgba(255,255,255,.2)',rim:'#5A4E7C',rimD:'#2E2645',muted:'#B6AACB',o0:'#0B0812',o1:'#241C36',winE:'#120D1C',sill:'rgba(160,140,210,.35)',hov:'#9C8AD8'}
  :{t0:'#FFFFFF',t1:'#F6E9D9',edge:'#E6D2BB',lip:'#FFFFFF',shadow:'rgba(110,60,20,.15)',hint:'#FF5A4E',ok:'#22B86A',okD:'#178A4E',glow:'rgba(34,184,106,.6)',d0:'#F0FBF4',d1:'#D3F2DF',ink:'#2A2140',tag:'#A05EE0',tagD:'#62309E',bank:'#FBEEDD',bankD:'#DDC4A4',well:'#EBD8C0',g0:'#E6D3BC',g1:'#FFFFFF',g2:'#FAF0E3',g3:'#D8C1A5',hi:'rgba(255,255,255,.75)',rim:'#FFFFFF',rimD:'#D9C2A5',muted:'#76698C',o0:'#4E3B2E',o1:'#8F7660',winE:'#B39878',sill:'rgba(255,255,255,.9)',hov:'#C9905E'}}
 function rr(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -762,6 +790,7 @@ function startLevel(L){
   if(k.long)msg+=` · ${k.long>1?'Tall columns need':'Tall column needs'} ${k.lcap}`;
   if(k.duds)msg+=` · ${k.duds>1?k.duds+' duds':'1 dud'}`;
  }
+ if(L>1&&(L-1)%REGION===0)msg=`Welcome to the ${terrainOf(L).name}! `+msg;
  if(L%10===0&&!save.rew.includes(L))msg+=` · Clear it for ${TENTH_COINS} coins`;
  // the first time something new turns up, explain it on that level before play starts
  const intro=INTROS.find(x=>!save.seen.includes(x.id)&&x.when(k,L));
@@ -850,6 +879,7 @@ function addAnim(p,a,b){const d=Math.hypot(b.x-a.x,b.y-a.y);anims=anims.filter(q
 function drawBoard(t){
  if(!G||!LAY)return;const P=pal(),g=ctx,{ps,tw}=LAY;
  g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,LAY.W,LAY.H);
+ if(!G.tut){const T=terrainOf(G.L),bg=g.createLinearGradient(0,0,0,LAY.H);bg.addColorStop(0,T.sky+'00');bg.addColorStop(.55,T.sky+'22');bg.addColorStop(1,T.ground+'66');g.fillStyle=bg;g.fillRect(0,0,LAY.W,LAY.H)}
  const moving=new Set(anims.map(a=>a.p.id)),hint=G.sel!==-1&&save.set.hints,pulse=RM?.5:.5+.5*Math.sin(t/380);
  G.cols.forEach((col,i)=>{
   const c=LAY.cols[i],th=c.th;let ox=0;
@@ -938,7 +968,7 @@ function win(){
  },650);
 }
 function hud(){
- $('gLv').textContent=G.tut?'Tutorial':'Level '+G.L;$('gTier').textContent=G.tut?'Learn the ropes':tier(G.L)+(G.k.mood==='rest'?' · Breather':G.k.mood==='spike'?' · Tough one':'');$('gMoves').textContent=G.moves+'/'+G.limit;$('gPar').textContent='par '+G.par;$('gMoves').parentNode.classList.toggle('low',G.limit-G.moves<=3);
+ $('gLv').textContent=G.tut?'Tutorial':'Level '+G.L;$('gTier').textContent=G.tut?'Learn the ropes':terrainOf(G.L).name+' · '+tier(G.L)+(G.k.mood==='rest'?' · Breather':G.k.mood==='spike'?' · Tough one':'');$('gMoves').textContent=G.moves+'/'+G.limit;$('gPar').textContent='par '+G.par;$('gMoves').parentNode.classList.toggle('low',G.limit-G.moves<=3);
  const d=Math.min(G.k.N,G.done.filter(Boolean).length+G.auto);$('gGoal').textContent=`Sets ${d} / ${G.k.N}`;
  const pips=$('gPips');if(pips.children.length!==G.k.N)pips.innerHTML=Array.from({length:G.k.N},()=>'<span class="pip"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>').join('');
  [...pips.children].forEach((e,i)=>e.classList.toggle('on',i<d));
@@ -1155,15 +1185,113 @@ function renderHome(){
  const resume=G&&!G.won;$('playWord').textContent=resume?'Continue':'Play';$('playLvl').textContent=resume&&G.tut?'Tutorial':!resume&&!save.tut?'Tutorial':'Level '+(resume?G.L:save.max);
  renderCoins();$('hStars').textContent=totalStars();const c=save.max-1;$('hCleared').textContent=`${c} level${c===1?'':'s'} cleared`;
 }
+/* ---------- world map ---------- */
+// Levels sit on a winding road through lands of 15 levels each. Each land has its own ground,
+// scenery and pillar stone, and the lands repeat as the levels go on.
+const REGION=15;
+const TERRAINS=[
+ {name:'Meadow',ground:'#8DCB6A',ground2:'#7BBB59',sky:'#BFE6FF',road:'#F4E4B6',roadE:'#C7AE73',deco:['tree','tree','bush','flower','flower','rock'],
+  pillar:{g0:'#CDBF9E',g1:'#F7EFD8',g2:'#E9DEC2',g3:'#B3A37D',rim:'#FFF9E8',lip:'#EADFC3',rimD:'#A0905F',edge:'#8F7F58',winE:'#7D6C45',sill:'rgba(255,255,240,.75)',o0:'#24321A',o1:'#4E6A30',hov:'#5DB86A'}},
+ {name:'Beach',ground:'#F2DB9E',ground2:'#E8CD86',sky:'#9FDBFF',road:'#FFFFFF',roadE:'#D9C08A',deco:['palm','palm','shell','wave','rock','shell'],sea:true,
+  pillar:{g0:'#C3D4E1',g1:'#FFFFFF',g2:'#EDF4F9',g3:'#A8BDCD',rim:'#FFFFFF',lip:'#DCEAF3',rimD:'#2E7FB8',edge:'#6F9BBA',winE:'#2E7FB8',sill:'rgba(255,255,255,.95)',o0:'#0C324D',o1:'#2A6E96',hov:'#2E9BD8'}},
+ {name:'Desert',ground:'#EDB872',ground2:'#E0A55C',sky:'#FFE2A8',road:'#FFE9C4',roadE:'#B97C3E',deco:['cactus','cactus','dune','rock','dune','skull'],
+  pillar:{g0:'#C9793F',g1:'#F3B676',g2:'#E29C59',g3:'#A35B2A',rim:'#F9C891',lip:'#E3A464',rimD:'#83441D',edge:'#83441D',winE:'#6A3312',sill:'rgba(255,224,176,.85)',o0:'#341605',o1:'#6B3716',hov:'#FFB14A'}},
+ {name:'Snowy Peaks',ground:'#E9F3FA',ground2:'#D5E7F3',sky:'#CFE9FF',road:'#B8D4E8',roadE:'#8FB2CC',deco:['pine','pine','snowman','flake','pine','rock'],
+  pillar:{g0:'#98C1DC',g1:'#EAF7FF',g2:'#CAE6F7',g3:'#7AA6C6',rim:'#FFFFFF',lip:'#D6EDFA',rimD:'#668FB0',edge:'#668FB0',winE:'#4A7393',sill:'rgba(255,255,255,.95)',o0:'#0E2236',o1:'#2B4E6E',hov:'#7CC8FF'}},
+ {name:'Volcano',ground:'#4A3A3A',ground2:'#3A2C2D',sky:'#FF8A4C',road:'#6B5452',roadE:'#2A1F20',deco:['cone','lava','rock','rock','lava','cone'],
+  pillar:{g0:'#2A2226',g1:'#504247',g2:'#3B3035',g3:'#191316',rim:'#5E4E54',lip:'#40343A',rimD:'#110C0E',edge:'#110C0E',winE:'#FF6A1A',sill:'rgba(255,120,40,.65)',o0:'#180502',o1:'#5C1A06',hov:'#FF7A2E'}},
+ {name:'Candy Land',ground:'#FFC9DE',ground2:'#FFB3D0',sky:'#FFE3F0',road:'#FFFFFF',roadE:'#E58AB0',deco:['lolly','cane','gum','lolly','gum','cane'],
+  pillar:{g0:'#F0A3C1',g1:'#FFE6F1',g2:'#FFCBE0',g3:'#D77CA4',rim:'#FFFFFF',lip:'#FFD8E8',rimD:'#B5528A',edge:'#BF648F',winE:'#A04575',sill:'rgba(255,255,255,.9)',o0:'#3A0E2E',o1:'#782C5C',hov:'#FF6FB0'}},
+ {name:'Starry Sky',ground:'#2E2460',ground2:'#261D52',sky:'#6C5BB0',road:'#8F7FE0',roadE:'#4A3C94',deco:['star','star','moon','planet','star','star'],
+  pillar:{g0:'#3B2F6B',g1:'#6E5DB3',g2:'#50418F',g3:'#221946',rim:'#9584E6',lip:'#6252AE',rimD:'#150E2E',edge:'#150E2E',winE:'#C2B3FF',sill:'rgba(195,178,255,.6)',o0:'#06041A',o1:'#1E1650',hov:'#C2B3FF'}},
+];
+const regionOf=L=>Math.floor((Math.max(1,L)-1)/REGION);
+const terrainOf=L=>TERRAINS[regionOf(L)%TERRAINS.length];
+const regionName=r=>TERRAINS[r%TERRAINS.length].name+(r>=TERRAINS.length?' '+['','II','III','IV','V','VI'][Math.min(5,Math.floor(r/TERRAINS.length))]:'');
+const MSTEP=96,MBAN=96,MBOT=150,MTOP=150;
+let MAP=null,walking=false;
+const DECO={
+ tree:(c)=>`<rect x="-3" y="0" width="6" height="15" rx="2" fill="#7A4E26"/><circle r="14" cy="-6" fill="#3E9B4F"/><circle r="7" cx="-5" cy="-11" fill="#5DBA6B"/>`,
+ bush:()=>`<circle r="9" cx="-8" fill="#4FA85B"/><circle r="11" cy="-3" fill="#5DBA6B"/><circle r="8" cx="9" fill="#4FA85B"/>`,
+ flower:()=>`<circle r="3" fill="#FFD23F"/>${[0,1,2,3,4].map(i=>`<circle r="3.4" cx="${(Math.cos(i*1.256)*5).toFixed(1)}" cy="${(Math.sin(i*1.256)*5).toFixed(1)}" fill="#FF7AB6"/>`).join('')}`,
+ rock:()=>`<path d="M-14 6 L-9 -6 L2 -10 L12 -3 L14 6 Z" fill="rgba(90,80,90,.55)"/><path d="M-9 -6 L2 -10 L5 -2 Z" fill="rgba(255,255,255,.25)"/>`,
+ palm:()=>`<path d="M0 18 Q-4 2 4 -16" stroke="#8A5A2B" stroke-width="5" fill="none" stroke-linecap="round"/>${[-150,-100,-40,10,60].map(a=>`<ellipse rx="15" ry="5" cx="${(4+Math.cos(a*Math.PI/180)*13).toFixed(1)}" cy="${(-16+Math.sin(a*Math.PI/180)*9).toFixed(1)}" transform="rotate(${a} ${(4+Math.cos(a*Math.PI/180)*13).toFixed(1)} ${(-16+Math.sin(a*Math.PI/180)*9).toFixed(1)})" fill="#3FA34D"/>`).join('')}<circle cx="3" cy="-13" r="3" fill="#6B3E16"/>`,
+ shell:()=>`<path d="M-8 5 Q0 -12 8 5 Z" fill="#FFB3A6" stroke="#E07F70" stroke-width="1.5"/><path d="M0 5V-5M-4 5L-2 -3M4 5L2 -3" stroke="#E07F70" stroke-width="1.2"/>`,
+ wave:()=>`<path d="M-14 0 q3.5 -5 7 0 t7 0 t7 0 t7 0" stroke="rgba(255,255,255,.8)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+ cactus:()=>`<rect x="-5" y="-22" width="10" height="34" rx="5" fill="#3E9B4F"/><path d="M-5 -4 H-12 V-14" stroke="#3E9B4F" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 0 H11 V-10" stroke="#3E9B4F" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+ dune:()=>`<path d="M-30 8 Q-8 -12 30 8 Z" fill="rgba(255,240,200,.45)"/>`,
+ skull:()=>`<circle r="6" cy="-2" fill="#FFF6E2"/><rect x="-3.5" y="2" width="7" height="4" rx="1" fill="#FFF6E2"/><circle cx="-2.2" cy="-2" r="1.5" fill="#6A3312"/><circle cx="2.2" cy="-2" r="1.5" fill="#6A3312"/>`,
+ pine:()=>`<rect x="-2.5" y="8" width="5" height="8" fill="#6B4423"/><path d="M0 -22 L13 8 H-13 Z" fill="#2E7D4F"/><path d="M0 -22 L6 -8 Q0 -10 -6 -8 Z" fill="#fff"/><path d="M-9 -2 Q0 -5 9 -2 L11 2 Q0 -1 -11 2 Z" fill="#fff" opacity=".9"/>`,
+ snowman:()=>`<circle r="10" cy="4" fill="#fff" stroke="#BFD6E6"/><circle r="7" cy="-11" fill="#fff" stroke="#BFD6E6"/><path d="M0 -11 l7 2 -7 1z" fill="#FF8A1E"/><circle cx="-2.5" cy="-13" r="1.2" fill="#333"/><circle cx="2.5" cy="-13" r="1.2" fill="#333"/>`,
+ flake:()=>`<path d="M0 -8V8M-7 -4L7 4M-7 4L7 -4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
+ cone:()=>`<path d="M-26 14 L-6 -18 H6 L26 14 Z" fill="#2A1F20"/><path d="M-6 -18 H6 L3 -8 Q0 -4 -3 -10 Z" fill="#FF6A1A"/><ellipse cy="-20" rx="9" ry="4" fill="rgba(255,140,60,.5)"/>`,
+ lava:()=>`<ellipse rx="16" ry="6" fill="#FF6A1A"/><ellipse rx="9" ry="3" cx="-3" cy="-1" fill="#FFC23A"/>`,
+ lolly:()=>`<rect x="-1.5" y="0" width="3" height="20" fill="#fff" stroke="#E0C9D3"/><circle r="11" fill="#FF5C9A"/><path d="M0 0 m-7 0 a7 7 0 1 1 7 7 a4 4 0 1 1 -4 -4" stroke="#fff" stroke-width="2.5" fill="none"/>`,
+ cane:()=>`<path d="M4 18 V-8 a6 6 0 0 0 -12 0" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M4 18 V-8 a6 6 0 0 0 -12 0" stroke="#E8304A" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="4 4"/>`,
+ gum:()=>`<path d="M-9 8 Q-10 -9 0 -10 Q10 -9 9 8 Z" fill="#7FD6A0"/><ellipse cx="-3" cy="-4" rx="2.5" ry="4" fill="rgba(255,255,255,.5)"/>`,
+ star:()=>`<path d="M0 -7l2 4.6 5 .5-3.8 3.4 1.1 5L0 3l-4.3 2.5 1.1-5L-7 -2.4l5-.5z" fill="#FFE27A"/>`,
+ moon:()=>`<circle r="14" fill="#FFF3C4"/><circle r="12" cx="7" cy="-4" fill="#2E2460"/>`,
+ planet:()=>`<circle r="10" fill="#FF9DC7"/><ellipse rx="18" ry="5" fill="none" stroke="#FFE27A" stroke-width="2.5" transform="rotate(-18)"/>`,
+};
+function mapGeo(){
+ const el=$('lvList'),W=Math.min(640,el.clientWidth||360),top=Math.max(REGION*(regionOf(save.max)+2),save.max+8);
+ const H=MBOT+MTOP+(top-1)*MSTEP+(regionOf(top)+1)*MBAN;
+ const y=L=>H-MBOT-(L-1)*MSTEP-regionOf(L)*MBAN-MBAN*.2;
+ const x=L=>W/2+Math.min(W*.3,150)*Math.sin((L-1)*.72);
+ return{W,H,top,x,y}
+}
 function renderLevels(){
- const top=save.max+12,groups=[];
- for(let L=1;L<=top;L++){const t=tier(L);if(!groups.length||groups[groups.length-1].t!==t)groups.push({t,ls:[]});groups[groups.length-1].ls.push(L)}
+ const g=mapGeo(),{W,H,top,x,y}=g,R=regionOf(top),r=rng(12345);let svg='',html='';
+ const curL=save.max;
+ for(let k=0;k<=R;k++){
+  const T=TERRAINS[k%TERRAINS.length],a=k*REGION+1,z=(k+1)*REGION;
+  const yb=k===0?H:y(a-1)-MSTEP*.5,yt=k===R?0:y(z)-MSTEP*.5;/* each land starts exactly where the last one ends */
+  svg+=`<rect x="0" y="${yt.toFixed(0)}" width="${W}" height="${(yb-yt+2).toFixed(0)}" fill="${T.ground}"/>`;
+  if(T.sea)svg+=`<path d="M0 ${yt} H${(W*.14).toFixed(0)} ${Array.from({length:Math.ceil((yb-yt)/40)},(_,i)=>`Q${(W*.14+12*(i%2?1:-1)).toFixed(0)} ${(yt+i*40+20).toFixed(0)} ${(W*.14).toFixed(0)} ${Math.min(yb,yt+i*40+40).toFixed(0)}`).join(' ')} H0 Z" fill="#4FB3E8"/>`;
+  for(let i=0;i<10;i++){const cy=yt+r()*(yb-yt),cx=r()*W;svg+=`<ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="${(30+r()*50).toFixed(0)}" ry="${(12+r()*18).toFixed(0)}" fill="${T.ground2}" opacity=".7"/>`}
+  // scenery, kept off the road
+  let placed=0;for(let tries=0;tries<80&&placed<16;tries++){const cy=yt+30+r()*(yb-yt-60),Lf=(H-MBOT-MBAN*.2-cy-k*MBAN)/MSTEP+1,px=W/2+Math.min(W*.3,150)*Math.sin((Lf-1)*.72),cx=14+r()*(W-28);
+   if(Math.abs(cx-px)<58||(T.sea&&cx<W*.17))continue;const kind=T.deco[Math.floor(r()*T.deco.length)],sc=(.8+r()*.5).toFixed(2);
+   svg+=`<g transform="translate(${cx.toFixed(0)} ${cy.toFixed(0)}) scale(${sc})">${DECO[kind]()}</g>`;placed++}
+  // the land's sign
+  if(true){const got=Array.from({length:REGION},(_,i)=>save.stars[a+i]||0).reduce((p,q)=>p+q,0),by=y(a)+MSTEP*.5+MBAN*.35;
+   html+=`<div class="mban" style="top:${by.toFixed(0)}px"><b>${regionName(k)}</b><small>Levels ${a}–${z} · ★ ${got}/${REGION*3}</small></div>`}
+ }
+ // the road, a smooth curve through every level, coloured by land
+ const pts=L=>[x(L),y(L)];
+ for(let k=0;k<=R;k++){const T=TERRAINS[k%TERRAINS.length],a=Math.max(1,k*REGION),z=Math.min(top,(k+1)*REGION+1);let d=`M${pts(a).map(v=>v.toFixed(1)).join(' ')}`;
+  for(let L=a;L<z;L++){const[p0x,p0y]=pts(Math.max(1,L-1)),[p1x,p1y]=pts(L),[p2x,p2y]=pts(L+1),[p3x,p3y]=pts(Math.min(top,L+2));
+   d+=` C${(p1x+(p2x-p0x)/6).toFixed(1)} ${(p1y+(p2y-p0y)/6).toFixed(1)} ${(p2x-(p3x-p1x)/6).toFixed(1)} ${(p2y-(p3y-p1y)/6).toFixed(1)} ${p2x.toFixed(1)} ${p2y.toFixed(1)}`}
+  svg+=`<path d="${d}" stroke="${T.roadE}" stroke-width="30" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${T.road}" stroke-width="22" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${T.roadE}" stroke-width="3" fill="none" stroke-dasharray="2 12" stroke-linecap="round" opacity=".6"/>`}
+ for(let L=1;L<=top;L++){const s2=save.stars[L]||0,lock=L>save.max,st=lock?'':`<span class="st">${starSvg(s2>0)}${starSvg(s2>1)}${starSvg(s2>2)}</span>`;
+  html+=lock?`<button class="mn lock" disabled style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px" aria-label="Level ${L} locked"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></button>`
+   :`<button class="mn${L===curL?' cur':''}" data-l="${L}" style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px" aria-label="Level ${L}, ${s2} stars">${st}${L}</button>`}
+ html+=`<button class="mstart" id="mStart" style="left:${x(1).toFixed(0)}px;top:${(y(1)+70).toFixed(0)}px">Tutorial</button>`;
+ html+=`<div class="mav" id="mav"><svg viewBox="0 0 40 40"><use href="#missy"/></svg></div>`;
  $('lStars').textContent=totalStars();
- $('lvList').innerHTML=groups.map(gr=>{const a=gr.ls[0],z=gr.ls[gr.ls.length-1],k=cfg(a),kz=cfg(z);
-  return`<div class="tierh"><h3>${gr.t}</h3><span>Levels ${a}–${z}${gr.t==='Master'?' and on':''} · ${k.B===kz.B?k.B:k.B+'–'+kz.B} sets</span></div><div class="lgrid">${gr.ls.map(L=>{
-   if(L>save.max)return`<button class="lt lock" disabled aria-label="Level ${L} locked"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg></button>`;
-   const s=save.stars[L]||0;return`<button class="lt${L===save.max?' cur':''}" data-l="${L}" aria-label="Level ${L}, ${s} stars">${L}<span class="st">${starSvg(s>0)}${starSvg(s>1)}${starSvg(s>2)}</span></button>`}).join('')}</div>`}).join('');
- const c=$('lvList').querySelector('.cur');if(c)requestAnimationFrame(()=>c.scrollIntoView({block:'center'}));
+ $('lvList').innerHTML=`<div class="map" style="height:${H.toFixed(0)}px;max-width:${W}px"><svg width="${W}" height="${H.toFixed(0)}" viewBox="0 0 ${W} ${H.toFixed(0)}" aria-hidden="true">${svg}</svg>${html}</div>`;
+ MAP=g;
+ // Missy stands where she was last; after a win she walks on to the new level
+ const from=Math.min(save.max,Math.max(1,save.mapAt||save.max));placeAvatar(from);
+ const el=$('lvList');el.scrollTop=y(from)-el.clientHeight*.55;
+ // walk on only when a new level has opened since the map was last seen, not after a replay
+ if(from<save.max&&save.max>(save.mapMax||0))setTimeout(()=>walkTo(save.max),450);
+ if(save.mapMax!==save.max){save.mapMax=save.max;persist()}
+}
+const avPos=L=>({x:MAP.x(L),y:MAP.y(L)-(L===save.max?58:52)});
+function placeAvatar(L,dx,dy){const a=$('mav');if(!a)return;const p=dx===undefined?avPos(L):{x:dx,y:dy};a.style.transform=`translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`}
+// hop from level to level along the road; a long way is one big glide
+function walkTo(L,then){
+ if(walking||!MAP)return;const from=Math.min(save.max,Math.max(1,save.mapAt||save.max));
+ const stops=[];if(Math.abs(L-from)<=8){const d=Math.sign(L-from);for(let i=from+d;d&&i!==L+d;i+=d)stops.push(i)}else stops.push(L);
+ if(!stops.length){save.mapAt=L;persist();if(then)then();return}
+ walking=true;let i=0,prev=from;const el=$('lvList');
+ const hop=()=>{const to=stops[i],a=avPos(prev),b=avPos(to),dur=RM?1:stops.length>1?190:520,t0=performance.now();tone(520+((i*3)%7)*60,.06,'sine',.06);
+  const step=t=>{const e=Math.min(1,(t-t0)/dur),k=ease(e);placeAvatar(0,a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k-Math.sin(Math.PI*e)*(stops.length>1?16:40));
+   const want=a.y+(b.y-a.y)*k-el.clientHeight*.5;el.scrollTop+=(want-el.scrollTop)*.12;
+   if(e<1)requestAnimationFrame(step);else{prev=to;i++;if(i<stops.length)hop();else{walking=false;save.mapAt=L;persist();placeAvatar(L);if(then)setTimeout(then,160)}}};
+  requestAnimationFrame(step)};
+ hop();
 }
 function renderSettings(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',String(!!save.set[b.dataset.k])))}
 function show(n){
@@ -1183,7 +1311,7 @@ $('levelsBtn').onclick=()=>{sfx.ui();show('levels')};
 $('howBtn').onclick=()=>{sfx.ui();show('how')};
 $('setBtn').onclick=()=>{sfx.ui();show('settings')};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{sfx.ui();show('home')});
-$('lvList').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b){sfx.ui();startLevel(+b.dataset.l)}});
+$('lvList').addEventListener('click',e=>{if(walking)return;if(e.target.closest('#mStart')){sfx.ui();startTutorial();return}const b=e.target.closest('[data-l]');if(b){sfx.ui();const L=+b.dataset.l;walkTo(L,()=>startLevel(L))}});
 document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{save.set[b.dataset.k]=!save.set[b.dataset.k];persist();renderSettings();sfx.ui();if(b.dataset.k==='vib'&&save.set.vib)buzz(20)});
 let armT=0;$('resetBtn').onclick=()=>{const b=$('resetBtn');
  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase all levels and stars';clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('arm');b.textContent='Reset progress'},3000);return}
@@ -1206,7 +1334,7 @@ addEventListener('keydown',e=>{
  if(/^[0-9]$/.test(e.key)){const i=e.key==='0'?9:+e.key-1;if(i<G.cols.length)tap(i)}
  else if(e.key==='b'&&G.hasBank)tap(BK);else if(e.key==='z'||e.key==='u')undo();else if(e.key==='r')restart();else if(e.key==='Escape'){G.sel=-1}
 });
-addEventListener('resize',()=>{DPR=Math.min(window.devicePixelRatio||1,2.5);if(G)layout();if(cur==='how')drawHow()});
+addEventListener('resize',()=>{DPR=Math.min(window.devicePixelRatio||1,2.5);if(G)layout();if(cur==='levels'&&!walking)renderLevels();if(cur==='how')drawHow()});
 const reTheme=()=>{if(cur==='how')drawHow()};
 new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',reTheme);
