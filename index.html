@@ -1184,6 +1184,7 @@ const AD_COINS=15,TENTH_COINS=100,AD_SECS=15;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.15',d:'2026-12-09',items:['The lands on the map blend into each other: the ground, scenery, sea and road all shift gradually from one land to the next']},
  {v:'1.14',d:'2026-12-09',items:['Friends: share your friend code or an invite link, add friends by their code, and see what level they are on','Friends show up on the map beside the level they have reached']},
  {v:'1.13',d:'2026-12-09',items:['The map now runs all the way to level 100','Ten lands of 10 levels each, with three new ones: Jungle, Autumn Woods and Crystal Caves','Each new land has its own scenery and pillar stone']},
  {v:'1.12',d:'2026-12-09',items:['From level 25: picky pillars that only take three colours, or three shapes, shown on a sign','Levels with picky pillars fade their spares: pieces still stack there, but sets only count in the bright pillars','The land name is gone from under the level number']},
@@ -1520,26 +1521,45 @@ function mapGeo(){
 function renderLevels(keep){
  const g=mapGeo(),{W,H,top,x,y}=g,R=regionOf(top),r=rng(12345);let svg='',html='';
  const curL=save.max;
- for(let k=0;k<=R;k++){
-  const T=TERRAINS[k%TERRAINS.length],a=k*REGION+1,z=(k+1)*REGION;
-  const yb=k===0?H:y(a-1)-MSTEP*.5,yt=k===R?0:y(z)-MSTEP*.5;/* each land starts exactly where the last one ends */
-  svg+=`<rect x="0" y="${yt.toFixed(0)}" width="${W}" height="${(yb-yt+2).toFixed(0)}" fill="${T.ground}"/>`;
-  if(T.sea)svg+=`<path d="M0 ${yt} H${(W*.14).toFixed(0)} ${Array.from({length:Math.ceil((yb-yt)/40)},(_,i)=>`Q${(W*.14+12*(i%2?1:-1)).toFixed(0)} ${(yt+i*40+20).toFixed(0)} ${(W*.14).toFixed(0)} ${Math.min(yb,yt+i*40+40).toFixed(0)}`).join(' ')} H0 Z" fill="#4FB3E8"/>`;
-  for(let i=0;i<10;i++){const cy=yt+r()*(yb-yt),cx=r()*W;svg+=`<ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="${(30+r()*50).toFixed(0)}" ry="${(12+r()*18).toFixed(0)}" fill="${T.ground2}" opacity=".7"/>`}
-  // scenery, kept off the road
+ // Lands blend into each other: the ground fades across a wide band at each border, scenery
+ // strays a little into the next land, the sea fades in and out, and the road's colours shift
+ // gradually along its length.
+ const TL=TERRAINS.length,BL=110,land=k=>TERRAINS[k%TL],bounds=[];
+ for(let k=0;k<=R;k++){const a=k*REGION+1,z=(k+1)*REGION;bounds.push({a,z,yb:k===0?H:y(a-1)-MSTEP*.5,yt:k===R?0:y(z)-MSTEP*.5})}
+ let defs='';
+ bounds.forEach(({yb,yt},k)=>{svg+=`<rect x="0" y="${yt.toFixed(0)}" width="${W}" height="${(yb-yt+2).toFixed(0)}" fill="${land(k).ground}"/>`});
+ for(let k=0;k<R;k++){const b=bounds[k].yt;
+  defs+=`<linearGradient id="gb${k}" gradientUnits="userSpaceOnUse" x1="0" y1="${(b-BL).toFixed(0)}" x2="0" y2="${(b+BL).toFixed(0)}"><stop offset="0" stop-color="${land(k+1).ground}"/><stop offset="1" stop-color="${land(k).ground}"/></linearGradient>`;
+  svg+=`<rect x="0" y="${(b-BL).toFixed(0)}" width="${W}" height="${2*BL}" fill="url(#gb${k})"/>`}
+ // which land a spot belongs to, with a soft edge: near a border it may be either
+ const landAt=(k,cy)=>{const{yb,yt}=bounds[k];
+  if(k<R&&cy<yt+BL&&r()<.5*(1-(cy-yt)/BL))return k+1;
+  if(k>0&&cy>yb-BL&&r()<.5*(1-(yb-cy)/BL))return k-1;return k};
+ bounds.forEach(({a,z,yb,yt},k)=>{const T=land(k);
+  if(T.sea){const s0=Math.max(0,yt-BL*.7),s1=Math.min(H,yb+BL*.7),n=Math.ceil((s1-s0)/40),f=v=>((v-s0)/(s1-s0)).toFixed(3);
+   defs+=`<linearGradient id="sea${k}" gradientUnits="userSpaceOnUse" x1="0" y1="${s0.toFixed(0)}" x2="0" y2="${s1.toFixed(0)}"><stop offset="0" stop-color="#4FB3E8" stop-opacity="0"/><stop offset="${f(s0+BL*1.2)}" stop-color="#4FB3E8"/><stop offset="${f(s1-BL*1.2)}" stop-color="#4FB3E8"/><stop offset="1" stop-color="#4FB3E8" stop-opacity="0"/></linearGradient>`;
+   svg+=`<path d="M0 ${s0.toFixed(0)} H${(W*.14).toFixed(0)} ${Array.from({length:n},(_,i)=>`Q${(W*.14+12*(i%2?1:-1)).toFixed(0)} ${(s0+i*40+20).toFixed(0)} ${(W*.14).toFixed(0)} ${Math.min(s1,s0+i*40+40).toFixed(0)}`).join(' ')} H0 Z" fill="url(#sea${k})"/>`}
+  // patches of the land's second shade, fading out toward its borders
+  for(let i=0;i<10;i++){const cy=yt+r()*(yb-yt),cx=r()*W,e=Math.min(k<R?(cy-yt)/BL:1,k>0?(yb-cy)/BL:1);
+   svg+=`<ellipse cx="${cx.toFixed(0)}" cy="${cy.toFixed(0)}" rx="${(30+r()*50).toFixed(0)}" ry="${(12+r()*18).toFixed(0)}" fill="${T.ground2}" opacity="${(.7*Math.max(0,Math.min(1,e))).toFixed(2)}"/>`}
+  // scenery, kept off the road; near a border some of it belongs to the land next door
   let placed=0;for(let tries=0;tries<80&&placed<16;tries++){const cy=yt+30+r()*(yb-yt-60),Lf=(H-MBOT-MBAN*.2-cy-k*MBAN)/MSTEP+1,px=W/2+Math.min(W*.3,150)*Math.sin((Lf-1)*.72),cx=14+r()*(W-28);
-   if(Math.abs(cx-px)<58||(T.sea&&cx<W*.17))continue;const kind=T.deco[Math.floor(r()*T.deco.length)],sc=(.8+r()*.5).toFixed(2);
+   const D=land(landAt(k,cy));
+   if(Math.abs(cx-px)<58||((T.sea||D.sea)&&cx<W*.17))continue;const kind=D.deco[Math.floor(r()*D.deco.length)],sc=(.8+r()*.5).toFixed(2);
    svg+=`<g transform="translate(${cx.toFixed(0)} ${cy.toFixed(0)}) scale(${sc})">${DECO[kind]()}</g>`;placed++}
   // the land's sign
-  if(true){const got=Array.from({length:REGION},(_,i)=>save.stars[a+i]||0).reduce((p,q)=>p+q,0),gs=save.sup.filter(l=>l>=a&&l<=z).length,by=y(a)+MSTEP*.5+MBAN*.35;
-   html+=`<div class="mban" style="top:${by.toFixed(0)}px"><b>${regionName(k)}</b><small>Levels ${a}–${z} · ★ ${got}/${REGION*3}${gs?` · ✦ ${gs} super`:''}</small></div>`}
- }
- // the road, a smooth curve through every level, coloured by land
- const pts=L=>[x(L),y(L)];
- for(let k=0;k<=R;k++){const T=TERRAINS[k%TERRAINS.length],a=Math.max(1,k*REGION),z=Math.min(top,(k+1)*REGION+1);let d=`M${pts(a).map(v=>v.toFixed(1)).join(' ')}`;
-  for(let L=a;L<z;L++){const[p0x,p0y]=pts(Math.max(1,L-1)),[p1x,p1y]=pts(L),[p2x,p2y]=pts(L+1),[p3x,p3y]=pts(Math.min(top,L+2));
-   d+=` C${(p1x+(p2x-p0x)/6).toFixed(1)} ${(p1y+(p2y-p0y)/6).toFixed(1)} ${(p2x-(p3x-p1x)/6).toFixed(1)} ${(p2y-(p3y-p1y)/6).toFixed(1)} ${p2x.toFixed(1)} ${p2y.toFixed(1)}`}
-  svg+=`<path d="${d}" stroke="${T.roadE}" stroke-width="30" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${T.road}" stroke-width="22" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${T.roadE}" stroke-width="3" fill="none" stroke-dasharray="2 12" stroke-linecap="round" opacity=".6"/>`}
+  const got=Array.from({length:REGION},(_,i)=>save.stars[a+i]||0).reduce((p,q)=>p+q,0),gs=save.sup.filter(l=>l>=a&&l<=z).length,by=y(a)+MSTEP*.5+MBAN*.35;
+  html+=`<div class="mban" style="top:${by.toFixed(0)}px"><b>${regionName(k)}</b><small>Levels ${a}–${z} · ★ ${got}/${REGION*3}${gs?` · ✦ ${gs} super`:''}</small></div>`;
+ });
+ // the road: one smooth curve through every level, its colours shifting from land to land
+ const pts=L=>[x(L),y(L)];let d=`M${pts(1).map(v=>v.toFixed(1)).join(' ')}`;
+ for(let L=1;L<top;L++){const[p0x,p0y]=pts(Math.max(1,L-1)),[p1x,p1y]=pts(L),[p2x,p2y]=pts(L+1),[p3x,p3y]=pts(Math.min(top,L+2));
+  d+=` C${(p1x+(p2x-p0x)/6).toFixed(1)} ${(p1y+(p2y-p0y)/6).toFixed(1)} ${(p2x-(p3x-p1x)/6).toFixed(1)} ${(p2y-(p3y-p1y)/6).toFixed(1)} ${p2x.toFixed(1)} ${p2y.toFixed(1)}`}
+ const off=v=>Math.max(0,Math.min(1,(H-v)/H)).toFixed(4);
+ const roadGrad=(id,key)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${H.toFixed(0)}" x2="0" y2="0">${bounds.map(({yb,yt},k)=>`<stop offset="${off(k?yb-BL*.6:yb)}" stop-color="${land(k)[key]}"/><stop offset="${off(k<R?yt+BL*.6:yt)}" stop-color="${land(k)[key]}"/>`).join('')}</linearGradient>`;
+ defs+=roadGrad('rdE','roadE')+roadGrad('rdM','road');
+ svg+=`<path d="${d}" stroke="url(#rdE)" stroke-width="30" fill="none" stroke-linecap="round"/><path d="${d}" stroke="url(#rdM)" stroke-width="22" fill="none" stroke-linecap="round"/><path d="${d}" stroke="url(#rdE)" stroke-width="3" fill="none" stroke-dasharray="2 12" stroke-linecap="round" opacity=".6"/>`;
+ svg=`<defs>${defs}</defs>`+svg;
  // difficulty: a skull for tall columns or duds, more for a tough one, a leaf for a breather,
 // and ? for a mystery level until it has been cleared
 const diffBadge=L=>{const{mys,rest,n}=diffOf(L);
