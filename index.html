@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Shape &amp; Shade</title>
-<meta name="claude:search" content="Shape &amp; Shade is an endless mobile sorting puzzle. Players tap columns to move chunky coloured shapes, stacking a piece only onto the same shape or the same colour, and a column glows green as a set once it holds five of one shape or five of one colour. Levels grow from 2 to 10 columns to finish, adding shapes and colours as they go. Chunky 3D tokens sit in glass tubes, with glossy candy-style buttons, in the family of ball-sort and water-sort puzzles.">
+<meta name="claude:search" content="Shape &amp; Shade is an endless mobile sorting puzzle. Players tap columns to move chunky coloured shapes, stacking a piece only onto the same shape or the same colour, and a column glows green as a set once it holds five of one shape or five of one colour. Levels grow from 2 to 10 columns to finish, adding shapes and colours as they go. Coins from every 10th level, adverts or the coin shop buy boosts: an extra column, a looser par, or two sets finished automatically. Chunky 3D tokens sit in glass tubes, with glossy candy-style buttons, in the family of ball-sort and water-sort puzzles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -118,6 +118,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .tool:disabled{filter:grayscale(.85);opacity:.55}
 .tool:disabled:active{transform:none}
 .tool .cnt{position:absolute;top:-10px;right:-6px;background:linear-gradient(#FF7A6E,#D9261C);color:#fff;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.25);border-radius:99px;font:700 13px Nunito,sans-serif;font-style:normal;text-shadow:0 1px 0 #8E140C;min-width:24px;height:24px;display:grid;place-items:center;padding:0 6px}
+#gBoostN{background:linear-gradient(#FFE07A,#E09A00);text-shadow:0 1px 0 #8A5A00}
 .toast{position:absolute;left:50%;top:6px;transform:translate(-50%,-8px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:18px;font-weight:800;font-size:15px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:92%;width:max-content;text-align:center;z-index:2}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -142,6 +143,46 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .ghost{--c:#2F95E8;--e:#185C9E;border-radius:18px;padding:12px;font:600 18px Fredoka,Nunito,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
 #wMenu,#sRestart{--c:#FF9419;--e:#B45A00}
 .ghost svg{width:20px;height:20px}
+/* coins, boosts, shop, advert */
+.coinpill{--c:#FFC23A;--e:#B97800;position:relative;isolation:isolate;display:flex;align-items:center;gap:6px;color:#fff;border:2px solid var(--e);border-radius:99px;padding:3px 4px 3px 4px;font:700 18px Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 var(--e);background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 50%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 4px 0 var(--e),0 7px 12px var(--shadow);transition:transform .08s,box-shadow .08s}
+.coinpill:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 1px 0 var(--e)}
+.coinpill .cn{width:26px;height:26px}.coinpill b{min-width:22px;text-align:left}
+.coinpill .pls{width:24px;height:24px;border-radius:50%;background:#4DBB2F;border:2px solid #2A7414;display:grid;place-items:center;font-size:18px;line-height:1;text-shadow:0 1px 0 #2A7414}
+.homebar{display:flex;justify-content:flex-end;margin-bottom:-6px}
+svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
+.bal{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font:700 20px Fredoka,Nunito,sans-serif}
+.bal span{display:flex;align-items:center;gap:6px}
+.bal .cn{width:26px;height:26px}
+.blist{display:grid;gap:10px;margin-top:16px;text-align:left}
+.brow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg);border-radius:18px;padding:10px 10px 10px 10px;box-shadow:inset 0 2px 4px rgba(0,0,0,.08)}
+.brow .bi{--c:#A05EE0;--e:#62309E;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;border:2px solid var(--e);background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 3px 0 var(--e)}
+.brow .bi svg{filter:drop-shadow(0 2px 0 var(--e))}
+.brow b{display:block;font:600 18px/1.15 Fredoka,Nunito,sans-serif}
+.brow small{display:block;color:var(--muted);font-size:13px;font-weight:700;line-height:1.3}
+.price{--c:#FFC23A;--e:#B97800;position:relative;isolation:isolate;min-width:78px;display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;border:2px solid var(--e);border-radius:14px;padding:8px 10px;font:700 17px Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 var(--e);background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 50%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 4px 0 var(--e);transition:transform .08s,box-shadow .08s;white-space:nowrap}
+.price:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 1px 0 var(--e)}
+.price.cash{--c:#4DBB2F;--e:#2A7414}
+.price.short{--c:#B9AEC9;--e:#857A98}
+.price:disabled{filter:grayscale(.8);opacity:.6;transform:none}
+.price .cn{width:18px;height:18px}
+.sheet .tiny{font-size:13px;margin-top:10px}
+.sheet .x{position:absolute;top:12px;right:12px}
+.sheet{position:relative}
+.ghost.ad{--c:#FF9419;--e:#B45A00}
+.reward{display:none;margin:12px auto 0;width:max-content;align-items:center;gap:8px;background:linear-gradient(#FFE7A6,#FFC23A);color:#6B4300;border:2px solid #B97800;border-radius:99px;padding:6px 14px 6px 8px;font:700 18px Fredoka,Nunito,sans-serif;box-shadow:0 3px 0 #B97800}
+.reward.on{display:flex;animation:pop .5s cubic-bezier(.2,1.7,.4,1)}
+.reward .cn{width:26px;height:26px}
+#adM{background:#0C0912;z-index:40;padding:0}
+#adM .adwrap{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 16px);color:#fff}
+.adbar{display:flex;align-items:center;gap:10px}
+.adtag{background:#FFC23A;color:#3A2600;font-weight:800;font-size:12px;letter-spacing:.06em;padding:3px 8px;border-radius:6px}
+.adleft{flex:1;font-weight:800;font-size:14px;opacity:.8}
+.adx{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff}
+.adx.arm{background:#E0281C}
+#adCv{flex:1;width:100%;min-height:0}
+.adprog{height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin:10px 0 14px}
+.adprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FFC23A,#4DBB2F)}
+#adClaim{display:none}#adClaim.on{display:flex}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
 @media (prefers-reduced-motion:reduce){.screen,.modal,.sheet,.toast,.pip{transition:none}.bigstars svg.pop{animation-duration:.01s}}
 @media (min-height:760px){.home-in{padding-bottom:34px}}
@@ -150,6 +191,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <defs>
+  <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12.8" r="10" fill="#B97800"/><circle cx="12" cy="11.4" r="10" fill="#FFC23A" stroke="#B97800" stroke-width="1.6"/><circle cx="12" cy="11.4" r="6.6" fill="#FFD866" stroke="#E09A00" stroke-width="1.4"/><path d="M12 7.6l1.2 2.5 2.7.3-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.3z" fill="#E09A00"/><path d="M6.4 8.4a6.4 6.4 0 0 1 4-3.2" stroke="#FFF6D6" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.4l2.95 6.05 6.65.85-4.9 4.6 1.25 6.6L12 17.3l-5.95 3.2 1.25-6.6-4.9-4.6 6.65-.85z" stroke-linejoin="round"/></symbol>
  </defs>
 </svg>
@@ -158,6 +200,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
  <div id="field"></div>
  <canvas id="homeCv"></canvas>
  <div class="home-in">
+  <div class="homebar"><button class="coinpill" id="hCoins" aria-label="Coins: open the coin shop"><svg class="cn"><use href="#coin"/></svg><b id="hCoinN">0</b><span class="pls">+</span></button></div>
   <div class="brand">
    <h1 class="logo">Shape <span class="amp">&amp;</span> Shade</h1>
    <p class="tag">Sort by shape. Or by colour. Or both.</p>
@@ -190,7 +233,8 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
   <div class="card"><canvas data-mini="4"></canvas><div><h3>The bank</h3><p>One spare spot under the board that takes any single piece. Tap the bank to park a lifted piece, and tap it again to pick it back up.</p></div></div>
   <div class="card"><canvas data-mini="5"></canvas><div><h3>Tall columns</h3><p>Some levels have a column that holds 6 or 7. It only counts as a set when every spot is filled, so you need the extras. The purple tag shows how full it is.</p></div></div>
   <div class="card"><canvas data-mini="6"></canvas><div><h3>Black duds</h3><p>Duds have no shape and no colour. Nothing stacks on them except another dud, and they never count toward a set. Park them in an empty column or the bank.</p></div></div>
-  <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets glowing at the same time, with every coloured piece in a set. Levels add shapes and colours as you climb, with the odd breather and the odd tough one along the way. Finish within par for three stars. Undo is free; one extra column per level is there if you get stuck, at the cost of a star.</p></div></div>
+  <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets glowing at the same time, with every coloured piece in a set. Levels add shapes and colours as you climb, with the odd breather and the odd tough one along the way. Finish within par for three stars. Undo is free.</p></div></div>
+  <div class="card wide"><div><h3>Coins and boosts</h3><p>Stuck? Tap Boosts to spend coins on an extra column, three more moves of par, or two sets finished for you. Boosts never cost you a star. Earn coins by clearing every 10th level, by watching an advert, or in the coin shop.</p></div></div>
  </div>
 </section>
 
@@ -216,7 +260,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
  <footer class="tools">
   <button class="tool" id="gUndo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
   <button class="tool" id="gRestart"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg>Restart</button>
-  <button class="tool" id="gBoost"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="3.5" width="9" height="17" rx="3.5"/><path d="M19 9v6M16 12h6"/></svg>Extra column<i class="cnt" id="gBoostN">1</i></button>
+  <button class="tool" id="gBoost"><svg class="i" viewBox="0 0 24 24"><path d="M13.5 2.8L5 13.6h6l-1 7.6 8.5-10.8h-6z"/></svg>Boosts<i class="cnt" id="gBoostN">0</i></button>
  </footer>
 </section>
 
@@ -225,6 +269,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
  <div class="bigstars" id="wStars"><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg></div>
  <div class="res"><span id="wMoves">0 moves</span><span id="wPar">par 0</span></div>
  <p id="wNote"></p>
+ <div class="reward" id="wReward"><svg class="cn"><use href="#coin"/></svg><span id="wRewardT">+100 coins</span></div>
  <div class="btns">
   <button class="primary" id="wNext">Next level</button>
   <div class="two"><button class="ghost" id="wReplay">Replay</button><button class="ghost" id="wMenu">Menu</button></div>
@@ -233,11 +278,35 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 
 <div class="modal" id="stuckM"><div class="sheet">
  <h2>No moves left</h2>
- <p>Every top piece is blocked and the bank is full. Step back, add a column, or start fresh.</p>
+ <p>Every top piece is blocked and the bank is full. Step back, use a boost, or start fresh.</p>
  <div class="btns">
   <button class="primary" id="sUndo">Undo last move</button>
-  <div class="two"><button class="ghost" id="sBoost">Extra column</button><button class="ghost" id="sRestart">Restart</button></div>
+  <div class="two"><button class="ghost" id="sBoost">Boosts</button><button class="ghost" id="sRestart">Restart</button></div>
  </div>
+</div></div>
+
+<div class="modal" id="boostM"><div class="sheet">
+ <button class="ibtn x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <h2>Boosts</h2>
+ <div class="bal"><span><svg class="cn"><use href="#coin"/></svg><b class="coinN">0</b></span><button class="price cash" id="bShop">Get coins</button></div>
+ <div class="blist" id="bList"></div>
+ <div class="btns"><button class="ghost ad" data-ad><span>Watch an advert · +<span class="adN">15</span></span></button></div>
+</div></div>
+
+<div class="modal" id="shopM"><div class="sheet">
+ <button class="ibtn x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <h2>Coin shop</h2>
+ <div class="bal"><span><svg class="cn"><use href="#coin"/></svg><b class="coinN">0</b></span></div>
+ <div class="blist" id="pList"></div>
+ <div class="btns"><button class="ghost ad" data-ad><span>Free: watch an advert · +<span class="adN">15</span></span></button></div>
+ <p class="tiny">Test wallet: <b id="walletN">$500.00</b>. This is pretend money for now; no real payments are taken.</p>
+</div></div>
+
+<div class="modal" id="adM"><div class="adwrap">
+ <div class="adbar"><span class="adtag">ADVERT</span><span class="adleft" id="adLeft">Reward in 15s</span><button class="adx" id="adX" aria-label="Close advert"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <canvas id="adCv"></canvas>
+ <div class="adprog"><i id="adBar"></i></div>
+ <button class="primary" id="adClaim" style="justify-content:center">Collect <svg class="cn" style="width:30px;height:30px"><use href="#coin"/></svg> <span class="adN">15</span></button>
 </div></div>
 
 <canvas id="fx"></canvas>
@@ -366,6 +435,7 @@ function generate(L){
    for(let j=0;j<cap;j++)col.push('s'in g?{s:g.s,c:fill(freeC,k.K,cnt.c),id:id++}:{s:fill(freeS,k.S,cnt.s),c:g.c,id:id++});
    cols.push(col);
   });
+  const sets=cols.map(c=>c.map(p=>p.id));// the level's own answer, for the auto-finish boost
   // early on, no decoys: no non-goal shape or colour with enough pieces to fake a set
   if(L<=8){const cs={},cc={};cols.flat().forEach(p=>{cs[p.s]=(cs[p.s]||0)+1;cc[p.c]=(cc[p.c]||0)+1});
    if(Object.keys(cs).some(v=>!gS.has(+v)&&cs[v]>=CAP)||Object.keys(cc).some(v=>!gC.has(+v)&&cc[v]>=CAP))continue}
@@ -398,18 +468,38 @@ function generate(L){
   const out=order.map(i=>cols[i]),oc=order.map(i=>caps[i]);
   const sol=shorten(out,oc,path.slice().reverse().map(([x,y])=>[inv[y],inv[x]]),k.N);
   const exact=k.N<=4?solve(out,oc,k.N,6000):-1;
-  return{cols:out,caps:oc,par:exact>0?Math.min(exact,sol.length):sol.length,k,sol};
+  return{cols:out,caps:oc,par:exact>0?Math.min(exact,sol.length):sol.length,k,sol,sets};
  }
  throw new Error('generate failed '+L);
 }
+// The auto-finish boost takes up to n of the level's own answer sets off the board, so what is
+// left still splits into sets. It skips sets already built, prefers ones that don't touch a
+// finished column, then the most buried ones, where the help counts most.
+function pickSets(cols,caps,bank,sets,n,ok){
+ const at=new Map();
+ cols.forEach((c,i)=>{const d=!!complete(c,caps[i]);c.forEach((p,j)=>at.set(p.id,{i,dep:c.length-1-j,done:d}))});
+ bank.forEach(p=>at.set(p.id,{i:-2,dep:0,done:false}));
+ const built=s=>{const a=at.get(s[0]);return a.done&&cols[a.i].length===s.length&&s.every(id=>at.get(id).i===a.i)};
+ const live=sets.filter(s=>s.every(id=>at.has(id))&&!built(s))
+  .map(s=>({s,ov:s.filter(id=>at.get(id).done).length,dep:s.reduce((t,id)=>t+at.get(id).dep,0)}))
+  .sort((a,b)=>a.ov-b.ov||b.dep-a.dep).map(o=>o.s);
+ // with a check, take the best-ranked pair it accepts (e.g. one the level's solution still works without)
+ if(ok&&n===2)for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++)if(ok([live[i],live[j]]))return[live[i],live[j]];
+ return live.slice(0,n);
+}
+// a known solution without the moves of pieces taken off the board
+function without(cols,mv,gone){const c=cols.map(x=>x.map(p=>p.id)),out=[];
+ for(const[a,b]of mv){const id=c[a].pop();c[b].push(id);if(!gone.has(id))out.push([a,b])}return out}
 /*END*/
-if(typeof document==='undefined'){globalThis.__SS={cfg,generate,complete,cleared,match,CAP,run,mess,replay,solve};}
+if(typeof document==='undefined'){globalThis.__SS={cfg,generate,complete,cleared,match,CAP,run,mess,replay,solve,pickSets,without};}
 else{
 const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SKEY='shapeshade.v1';
-let save={max:1,stars:{},set:{sound:true,vib:true,hints:true}};
-try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save={max:Math.max(1,s.max|0),stars:s.stars||{},set:{...save.set,...(s.set||{})}}}catch(e){}
+// coins buy boosts; wallet is test money in cents for the coin shop (no real payments yet); rew lists the 10th levels already paid out
+let save={max:1,stars:{},set:{sound:true,vib:true,hints:true},coins:0,wallet:50000,rew:[]};
+try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save={max:Math.max(1,s.max|0),stars:s.stars||{},set:{...save.set,...(s.set||{})},
+ coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,rew:Array.isArray(s.rew)?s.rew:[]}}catch(e){}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}}
 let DPR=Math.min(window.devicePixelRatio||1,2.5);
 
@@ -531,6 +621,7 @@ const sfx={
  bad:()=>{tone(160,.16,'square',.05,110);tone(150,.16,'sawtooth',.03,100,.02)},
  ui:()=>tone(880,.05,'sine',.06),
  done:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.14,0,i*.07)),
+ coin:()=>{tone(988,.08,'square',.05);tone(1319,.28,'square',.05,0,.08)},
  win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i>4?.45:.18,'triangle',.14,0,i*.09)),
 };
 function buzz(p){if(save.set.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
@@ -556,7 +647,7 @@ const clone=cols=>cols.map(c=>c.map(p=>({...p})));
 function startLevel(L){
  closeModals();
  const g=generate(L);
- G={L,init:clone(g.cols),cols:g.cols,caps0:g.caps.slice(),caps:g.caps.slice(),bank:[],par:g.par,k:g.k,hist:[],moves:0,sel:-1,boosted:false,won:false,done:[]};
+ G={L,init:clone(g.cols),cols:g.cols,caps0:g.caps.slice(),caps:g.caps.slice(),bank:[],par:g.par,k:g.k,hist:[],moves:0,sel:-1,boosted:false,won:false,done:[],sets:g.sets.map(x=>x.slice()),sol:g.sol,auto:0};
  anims=[];shakes={};doneAt={};refreshDone();
  show('game');layout();hud();
  const k=G.k,prev=cfg(L-1);let msg=`Finish ${k.N} sets`,long=false;
@@ -569,6 +660,7 @@ function startLevel(L){
   if(k.long)msg+=` · ${k.long>1?'Tall columns need':'Tall column needs'} ${k.lcap}`;
   if(k.duds)msg+=` · ${k.duds>1?k.duds+' duds':'1 dud'}`;
  }
+ if(L%10===0&&!save.rew.includes(L))msg+=` · Clear it for ${TENTH_COINS} coins`;
  setTimeout(()=>toast(msg,L===1||long?4600:2600),260);
 }
 function refreshDone(){G.done=G.cols.map((c,i)=>complete(c,G.caps[i]))}
@@ -643,10 +735,10 @@ function move(a,b){
   const d=G.done[b],col=G.cols[b];doneAt[b]=performance.now()+200;
   setTimeout(()=>{if(!G||G.cols[b]!==col||!G.done[b])return;sfx.done();buzz([20,30,20]);const r=cv.getBoundingClientRect(),c=LAY.cols[b];
    burst(r.left+c.cx,r.top+c.top+c.th/2,col.map(q=>CO[q.c][1]),26)},200);
-  if(G.done.filter(Boolean).length<G.k.N)toast(d.s?`${SHN[col[0].s]} set complete`:`${CO[col[0].c][0]} set complete`,1300);
+  if(G.done.filter(Boolean).length<need())toast(d.s?`${SHN[col[0].s]} set complete`:`${CO[col[0].c][0]} set complete`,1300);
  }
  hud();
- if(cleared(G.cols,G.caps,G.k.N,G.bank))win();
+ if(cleared(G.cols,G.caps,need(),G.bank))win();
  else if(!anyMove())setTimeout(()=>{if(G&&!G.won&&!anyMove()&&cur==='game')openStuck()},700);
 }
 function undo(){
@@ -654,15 +746,19 @@ function undo(){
  const[a,b]=G.hist.pop(),from=slot(b,stk(b).length-1),p=stk(b).pop();stk(a).push(p);G.moves=Math.max(0,G.moves-1);// undo is free: the move comes back off the count
  addAnim(p,from,slot(a,stk(a).length-1));G.sel=-1;refreshDone();sfx.drop();hud();
 }
-function restart(){if(!G)return;closeModals();Object.assign(G,{cols:clone(G.init),caps:G.caps0.slice(),bank:[],hist:[],moves:0,sel:-1,boosted:false,won:false});anims=[];shakes={};doneAt={};refreshDone();layout();hud();sfx.ui()}
-function boost(){if(!G||G.boosted||G.won)return;closeModals();G.cols.push([]);G.caps.push(CAP);G.boosted=true;G.sel=-1;refreshDone();layout();hud();sfx.ui();toast('Extra column added · two stars at most',1800)}
-function starsFor(){const s=G.moves<=G.par?3:G.moves<=Math.ceil(G.par*1.5)?2:1;return G.boosted?Math.min(2,s):s}
+// sets still to build on the board: the auto-finish boost takes some off
+const need=()=>G.k.N-G.auto;
+// restart keeps what was bought: the extra column, the looser par, and the sets already taken off
+function restart(){if(!G)return;closeModals();Object.assign(G,{cols:clone(G.init),caps:G.caps0.slice(),bank:[],hist:[],moves:0,sel:-1,won:false});anims=[];shakes={};doneAt={};refreshDone();layout();hud();sfx.ui()}
+function starsFor(){return G.moves<=G.par?3:G.moves<=Math.ceil(G.par*1.5)?2:1}
 function win(){
  G.won=true;G.sel=-1;const s=starsFor(),L=G.L,prev=save.stars[L]||0;
- save.stars[L]=Math.max(prev,s);save.max=Math.max(save.max,L+1);persist();hud();
+ let rew=0;if(L%10===0&&!save.rew.includes(L)){save.rew.push(L);save.coins+=TENTH_COINS;rew=TENTH_COINS}
+ save.stars[L]=Math.max(prev,s);save.max=Math.max(save.max,L+1);persist();hud();renderCoins();
  setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur!=='game'||!G||G.L!==L)return;
   $('wTitle').textContent=`Level ${L} complete`;$('wMoves').textContent=`${G.moves} moves`;$('wPar').textContent=`par ${G.par}`;
-  $('wNote').textContent=G.boosted&&s===2?'Extra column used, so two stars at most.':s===3?(prev===3?'Three stars again.':'Perfect. Three stars.'):`Finish in ${G.par} moves or fewer for three stars.`;
+  $('wReward').classList.remove('on');if(rew){$('wRewardT').textContent=`+${rew} coins for clearing level ${L}`;setTimeout(()=>{$('wReward').classList.add('on');sfx.coin()},1000)}
+  $('wNote').textContent=s===3?(prev===3?'Three stars again.':'Perfect. Three stars.'):`Finish in ${G.par} moves or fewer for three stars.`;
   const st=[...$('wStars').children];st.forEach(e=>e.classList.remove('pop','on'));
   $('winM').classList.add('on');
   st.forEach((e,i)=>setTimeout(()=>{e.classList.add('pop');if(i<s){e.classList.add('on');tone(660+i*220,.15,'triangle',.12)}},250+i*230));
@@ -670,15 +766,102 @@ function win(){
 }
 function hud(){
  $('gLv').textContent='Level '+G.L;$('gTier').textContent=tier(G.L)+(G.k.mood==='rest'?' · Breather':G.k.mood==='spike'?' · Tough one':'');$('gMoves').textContent=G.moves;$('gPar').textContent='par '+G.par;
- const d=Math.min(G.k.N,G.done.filter(Boolean).length);$('gGoal').textContent=`Sets ${d} / ${G.k.N}`;
+ const d=Math.min(G.k.N,G.done.filter(Boolean).length+G.auto);$('gGoal').textContent=`Sets ${d} / ${G.k.N}`;
  const pips=$('gPips');if(pips.children.length!==G.k.N)pips.innerHTML=Array.from({length:G.k.N},()=>'<span class="pip"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>').join('');
  [...pips.children].forEach((e,i)=>e.classList.toggle('on',i<d));
- $('gUndo').disabled=!G.hist.length||G.won;$('gBoost').disabled=G.boosted||G.won;$('gBoostN').textContent=G.boosted?'0':'1';
+ $('gUndo').disabled=!G.hist.length||G.won;$('gBoost').disabled=G.won;$('gBoostN').textContent=save.coins;
 }
 let toastT=0;
 function toast(m,ms){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms||1600)}
-function openStuck(){$('sUndo').disabled=!G.hist.length;$('sBoost').style.display=G.boosted?'none':'';$('stuckM').classList.add('on')}
-function closeModals(){document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'))}
+function openStuck(){$('sUndo').disabled=!G.hist.length;$('stuckM').classList.add('on')}
+// the advert stays up until it is finished or given up on, whatever else happens
+function closeModals(){document.querySelectorAll('.modal.on:not(#adM)').forEach(m=>m.classList.remove('on'))}
+
+/* ---------- coins, boosts, shop, advert ---------- */
+const AD_COINS=15,TENTH_COINS=100,AD_SECS=15;
+const coinSvg='<svg class="cn"><use href="#coin"/></svg>';
+const BOOSTS=[
+ {id:'col',name:'Extra column',cost:40,icon:'<rect x="5" y="3.5" width="9" height="17" rx="3.5"/><path d="M19 9v6M16 12h6"/>',
+  desc:()=>'An empty column for the rest of this level.',why:()=>G.boosted?'Used':''},
+ {id:'par',name:'Par +3',cost:75,icon:'<path d="M6 21V3.5"/><path d="M6 4.5h11.5l-2.8 4 2.8 4H6"/>',
+  desc:()=>`Par goes from ${G.par} to ${G.par+3}, so three stars come easier.`,why:()=>''},
+ {id:'auto',name:'Finish 2 sets',cost:150,icon:'<path d="M4.5 19.5l10-10"/><path d="M12.5 7.5l4 4"/><path d="M18 2.5v3M16.5 4h3M20.5 9v2.5M19.2 10.2h2.6M9.5 3v2.4M8.3 4.2h2.4"/>',
+  desc:()=>need()>1?'Two sets are built for you and lifted off the board.':'The last set is built for you.',why:()=>pickSets(G.cols,G.caps,G.bank,G.sets,2).length?'':'Done'},
+];
+const PACKS=[{n:200,c:99,name:'Handful of coins'},{n:1100,c:499,name:'Pouch of coins',tag:'10% extra'},{n:2400,c:999,name:'Chest of coins',tag:'20% extra'},{n:6500,c:1999,name:'Vault of coins',tag:'Best value'}];
+const money=c=>'$'+(c/100).toFixed(2);
+const isOn=id=>$(id).classList.contains('on');
+function renderCoins(){
+ $('hCoinN').textContent=save.coins;$('gBoostN').textContent=save.coins;$('walletN').textContent=money(save.wallet);
+ document.querySelectorAll('.coinN').forEach(e=>e.textContent=save.coins);document.querySelectorAll('.adN').forEach(e=>e.textContent=AD_COINS);
+ if(isOn('boostM'))renderBoosts();if(isOn('shopM'))renderShop();
+}
+function renderBoosts(){
+ $('bList').innerHTML=BOOSTS.map(b=>{const why=G.won?'Done':b.why(),short=save.coins<b.cost;
+  return`<div class="brow"><span class="bi"><svg class="i" viewBox="0 0 24 24">${b.icon}</svg></span><div><b>${b.name}</b><small>${b.desc()}</small></div>
+  <button class="price${short&&!why?' short':''}" data-b="${b.id}"${why?' disabled':''} aria-label="${b.name}: ${why||b.cost+' coins'}">${why||coinSvg+b.cost}</button></div>`}).join('');
+}
+function renderShop(){
+ $('pList').innerHTML=PACKS.map((k,i)=>`<div class="brow"><span class="bi" style="--c:#FFC23A;--e:#B97800">${coinSvg.replace('cn"','cn" style="width:32px;height:32px"')}</span>
+  <div><b>${k.n.toLocaleString()} coins</b><small>${k.name}${k.tag?' · '+k.tag:''}</small></div>
+  <button class="price cash" data-p="${i}"${save.wallet<k.c?' disabled':''} aria-label="Buy ${k.n} coins for ${money(k.c)}">${money(k.c)}</button></div>`).join('');
+}
+function openBoosts(){if(!G||G.won)return;G.sel=-1;sfx.ui();renderBoosts();$('boostM').classList.add('on')}
+function openShop(){sfx.ui();renderShop();renderCoins();$('shopM').classList.add('on')}
+function buyBoost(id){
+ const b=BOOSTS.find(x=>x.id===id);if(!G||G.won||!b||b.why())return;
+ if(save.coins<b.cost){openShop();return}
+ save.coins-=b.cost;persist();closeModals();G.sel=-1;
+ if(id==='col'){G.cols.push([]);G.caps.push(CAP);G.init.push([]);G.caps0.push(CAP);G.boosted=true;refreshDone();layout();hud();sfx.ui();toast('Extra column added',1600)}
+ else if(id==='par'){G.par+=3;hud();sfx.coin();toast(`Par is now ${G.par}`,1600)}
+ else autoFinish();
+ renderCoins();
+}
+// take two of the level's answer sets off the board. The pair is one the level's own solution
+// still works without, so a restart is always winnable; the live board only gets roomier.
+function autoFinish(){
+ const okf=pr=>{const gone=new Set(pr.flat());return replay(G.init.map(c=>c.filter(p=>!gone.has(p.id))),G.caps0,without(G.init,G.sol,gone),need()-pr.length)>=0};
+ const pick=pickSets(G.cols,G.caps,G.bank,G.sets,2,okf);if(!pick.length)return;
+ const gone=new Set(pick.flat()),at=new Map();
+ G.cols.forEach((c,i)=>c.forEach((p,j)=>at.set(p.id,slot(i,j))));G.bank.forEach(p=>at.set(p.id,slot(BK,0)));
+ const lost=[...G.cols.flat(),...G.bank].filter(p=>gone.has(p.id)),keep=p=>!gone.has(p.id);
+ G.sol=without(G.init,G.sol,gone);G.init=G.init.map(c=>c.filter(keep));
+ G.cols=G.cols.map(c=>c.filter(keep));G.bank=G.bank.filter(keep);
+ G.sets=G.sets.filter(x=>!pick.includes(x));G.auto+=pick.length;G.hist=[];G.sel=-1;
+ refreshDone();
+ // what was above a lifted piece drops down; the finished sets fly up to the set counter
+ G.cols.forEach((c,i)=>c.forEach((p,j)=>{const a=at.get(p.id),b=slot(i,j);if(a&&a.y!==b.y)addAnim(p,a,b)}));
+ const now=performance.now();
+ lost.forEach((p,k)=>{addAnim(p,at.get(p.id),{x:LAY.W/2,y:-LAY.ps});const a=anims[anims.length-1];a.t0=now+k*40;a.dur=RM?1:520;a.arc=LAY.ps*.6});
+ sfx.coin();buzz([20,30,20]);
+ setTimeout(()=>{if(!G)return;hud();sfx.done();const r=$('gPips').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,lost.map(q=>CO[q.c][1]),34)},RM?0:520+lost.length*40);
+ toast(pick.length>1?'Two sets finished for you':'A set finished for you',1600);
+ if(cleared(G.cols,G.caps,need(),G.bank))win();
+ else if(!anyMove())setTimeout(()=>{if(G&&!G.won&&!anyMove()&&cur==='game')openStuck()},900);
+}
+function buyPack(i){const k=PACKS[i];if(!k||save.wallet<k.c)return;save.wallet-=k.c;save.coins+=k.n;persist();sfx.coin();renderCoins();
+ const b=document.querySelector(`[data-p="${i}"]`);if(b){b.textContent='Added';b.disabled=true;setTimeout(renderShop,900)}}
+// the advert: a stand-in until a real ad network is plugged in. Coins only for watching to the end;
+// the timer only runs while the page is on screen.
+let ad=null;
+function openAd(){if(ad)return;ad={left:AD_SECS*1000,last:performance.now(),done:false,armed:false};
+ $('adClaim').classList.remove('on');$('adX').classList.remove('arm');$('adBar').style.width='0';$('adM').classList.add('on');sfx.ui()}
+function closeAd(paid){if(!ad)return;ad=null;$('adM').classList.remove('on');
+ if(paid){save.coins+=AD_COINS;persist();sfx.coin();renderCoins();if(cur==='game')toast(`+${AD_COINS} coins`,1400)}}
+function adTick(t){
+ const dt=Math.min(250,t-ad.last);ad.last=t;
+ if(!ad.done){ad.left-=dt;if(ad.left<=0){ad.left=0;ad.done=true;$('adClaim').classList.add('on');$('adX').classList.remove('arm');sfx.done()}}
+ $('adLeft').textContent=ad.done?'Reward ready':ad.armed?'Close again to leave with nothing':`Reward in ${Math.ceil(ad.left/1000)}s`;
+ $('adBar').style.width=(100*(1-ad.left/(AD_SECS*1000))).toFixed(1)+'%';
+ const c=$('adCv'),[w,h]=fit(c);if(!w||!h)return;const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);
+ const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3A1D5C');gr.addColorStop(1,'#12324A');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ for(let i=0;i<9;i++){const r=Math.min(w,h)*.06+i%3*8,x=w*(.1+.8*((i*.37+t*(.00004+i*.000006))%1)),y=h*.5+Math.sin(t/700+i*1.7)*h*.32;
+  g.save();g.translate(x,y);g.rotate(t/1600+i);g.globalAlpha=.85;shapePath(g,SH[i%8],r);g.fillStyle=CO[(i*3)%8][1];g.fill();g.restore()}
+ g.globalAlpha=1;g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
+ g.font=`700 ${Math.round(Math.min(40,w/9))}px Fredoka,Nunito,sans-serif`;g.fillText('Your advert here',w/2,h*.42);
+ g.font=`800 ${Math.round(Math.min(16,w/26))}px Nunito,system-ui,sans-serif`;g.fillStyle='rgba(255,255,255,.75)';
+ g.fillText('A stand-in until real adverts are set up.',w/2,h*.42+Math.min(40,w/9));
+}
 cv.addEventListener('pointerdown',e=>{
  if(!G||!LAY)return;e.preventDefault();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  const inR=h=>x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h;
@@ -756,7 +939,7 @@ const totalStars=()=>Object.values(save.stars).reduce((a,b)=>a+(+b||0),0);
 const starSvg=on=>`<svg class="${on?'on':''}"><use href="#star"/></svg>`;
 function renderHome(){
  const resume=G&&!G.won;$('playWord').textContent=resume?'Continue':'Play';$('playLvl').textContent='Level '+(resume?G.L:save.max);
- $('hStars').textContent=totalStars();const c=save.max-1;$('hCleared').textContent=`${c} level${c===1?'':'s'} cleared`;
+ renderCoins();$('hStars').textContent=totalStars();const c=save.max-1;$('hCleared').textContent=`${c} level${c===1?'':'s'} cleared`;
 }
 function renderLevels(){
  const top=save.max+12,groups=[];
@@ -783,14 +966,22 @@ $('lvList').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if
 document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{save.set[b.dataset.k]=!save.set[b.dataset.k];persist();renderSettings();sfx.ui();if(b.dataset.k==='vib'&&save.set.vib)buzz(20)});
 let armT=0;$('resetBtn').onclick=()=>{const b=$('resetBtn');
  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase all levels and stars';clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('arm');b.textContent='Reset progress'},3000);return}
- clearTimeout(armT);save={max:1,stars:{},set:save.set};persist();G=null;b.classList.remove('arm');b.textContent='Progress reset';setTimeout(()=>b.textContent='Reset progress',1500)};
+ clearTimeout(armT);save={...save,max:1,stars:{}};persist();/* coins and the test wallet are kept, like purchases */G=null;b.classList.remove('arm');b.textContent='Progress reset';setTimeout(()=>b.textContent='Reset progress',1500)};
 $('gHome').onclick=()=>{sfx.ui();closeModals();G&&(G.sel=-1);show('home')};
-$('gUndo').onclick=undo;$('gRestart').onclick=restart;$('gBoost').onclick=boost;
+$('gUndo').onclick=undo;$('gRestart').onclick=restart;$('gBoost').onclick=openBoosts;
+$('hCoins').onclick=openShop;$('bShop').onclick=openShop;
+$('bList').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b&&!b.disabled)buyBoost(b.dataset.b)});
+$('pList').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b&&!b.disabled)buyPack(+b.dataset.p)});
+document.querySelectorAll('[data-ad]').forEach(b=>b.onclick=openAd);
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{sfx.ui();b.closest('.modal').classList.remove('on')});
+['boostM','shopM'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id)$(id).classList.remove('on')}));
+$('adX').onclick=()=>{if(!ad)return;if(ad.done){closeAd(true);return}if(!ad.armed){ad.armed=true;$('adX').classList.add('arm');return}closeAd(false)};
+$('adClaim').onclick=()=>closeAd(true);
 $('wNext').onclick=()=>{sfx.ui();startLevel(G.L+1)};$('wReplay').onclick=()=>{sfx.ui();startLevel(G.L)};$('wMenu').onclick=()=>{sfx.ui();closeModals();show('home')};
-$('sUndo').onclick=undo;$('sBoost').onclick=boost;$('sRestart').onclick=restart;
+$('sUndo').onclick=undo;$('sBoost').onclick=openBoosts;$('sRestart').onclick=restart;
 $('stuckM').addEventListener('click',e=>{if(e.target.id==='stuckM')closeModals()});
 addEventListener('keydown',e=>{
- if(cur!=='game'||!G)return;
+ if(cur!=='game'||!G||ad)return;
  if(/^[0-9]$/.test(e.key)){const i=e.key==='0'?9:+e.key-1;if(i<G.cols.length)tap(i)}
  else if(e.key==='b')tap(BK);else if(e.key==='z'||e.key==='u')undo();else if(e.key==='r')restart();else if(e.key==='Escape'){G.sel=-1}
 });
@@ -798,7 +989,7 @@ addEventListener('resize',()=>{DPR=Math.min(window.devicePixelRatio||1,2.5);if(G
 const reTheme=()=>{if(cur==='how')drawHow()};
 new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',reTheme);
-function frame(t){if(cur==='game')drawBoard(t);else if(cur==='home')drawHero(t);drawFx(t);requestAnimationFrame(frame)}
+function frame(t){if(ad)adTick(t);else if(cur==='game')drawBoard(t);else if(cur==='home')drawHero(t);drawFx(t);requestAnimationFrame(frame)}
 renderHome();requestAnimationFrame(frame);
 }
 }
