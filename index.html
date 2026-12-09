@@ -745,7 +745,16 @@ function drawBoard(t){
   if(shakes[i]!==undefined){const e=(t-shakes[i])/340;if(e<1&&e>=0)ox=Math.sin(e*Math.PI*6)*(1-e)*ps*.2;else if(e>=1)delete shakes[i]}
   tube(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel,pulse});const hov=i===hovI;
   if(doneAt[i]!==undefined){const e=(t-doneAt[i])/700;if(e>=0&&e<1){g.save();g.globalAlpha=1-e;g.strokeStyle=P.ok;g.lineWidth=4;const s=e*ps*.6;rr(g,c.cx-tw/2-s,c.top-s,tw+s*2,th+s*2,tw*.4+s);g.stroke();g.restore()}else if(e>=1)delete doneAt[i]}
-  col.forEach((p,j)=>{if(moving.has(p.id)||(i===G.sel&&j===col.length-1))return;const s=slot(i,j);drawPiece(g,p,s.x+ox,s.y,ps*PIN)});
+  // a piece touching a piece it matches (above or below) glows and pulses, in a wave up the column;
+  // finished sets have their own green glow, and a lifted piece no longer touches anything
+  const n=i===G.sel?col.length-1:col.length,pal2=(x,y)=>!dud(x)&&match(x,y);
+  col.forEach((p,j)=>{if(moving.has(p.id)||j>=n)return;const s=slot(i,j);
+   const good=!G.done[i]&&((j>0&&pal2(p,col[j-1]))||(j<n-1&&pal2(p,col[j+1])));
+   if(!good){drawPiece(g,p,s.x+ox,s.y,ps*PIN);return}
+   const w=RM?.6:.5+.5*Math.sin(t/320-j*.9),x=s.x+ox,gl=g.createRadialGradient(x,s.y,ps*.05,x,s.y,ps*.5);
+   gl.addColorStop(0,CO[p.c][1]+'FF');gl.addColorStop(.5,CO[p.c][1]+'99');gl.addColorStop(1,CO[p.c][1]+'00');
+   g.save();g.beginPath();g.rect(x-ps*.45,s.y-ps*.43,ps*.9,ps*.86);g.clip();g.globalAlpha=.45+.55*w;g.fillStyle=gl;g.fillRect(x-ps*.5,s.y-ps*.5,ps,ps);g.restore();
+   drawPiece(g,p,x,s.y-(RM?0:w*ps*.035),ps*PIN*(RM?1.03:1+.08*w))});
   glass(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel,hov});
   if(G.done[i])badge(g,P,c.cx,c.top-ps*.5,ps,G.done[i],col);
   else if(c.cap>CAP&&G.sel!==i)capTag(g,P,c.cx+ox,c.top-ps*.5,ps,c.cap,col.length);
