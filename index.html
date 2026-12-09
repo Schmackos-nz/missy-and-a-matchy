@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Missy and a Matchy</title>
-<meta name="claude:search" content="Missy and a Matchy is an endless mobile sorting puzzle. Players tap columns to move chunky coloured shapes, stacking a piece only onto the same shape or the same colour, and a column glows green as a set once it holds five of one shape or five of one colour. Levels grow from 2 to 10 columns to finish, adding shapes and colours as they go. A world map winds through themed lands (meadow, beach, desert, snowy peaks, volcano, candy land, starry sky) that also restyle the pillars. Players can report bugs and ideas from inside the game. Coins from every 10th level, adverts or the coin shop buy boosts: a one-piece bank, a looser goal, more moves under the move limit, or two sets finished automatically. Chunky 3D tokens sit in glass tubes, with glossy candy-style buttons, in the family of ball-sort and water-sort puzzles.">
+<meta name="claude:search" content="Missy and a Matchy is an endless mobile sorting puzzle. Players tap columns to move chunky coloured shapes, stacking a piece only onto the same shape or the same colour, and a column glows green as a set once it holds five of one shape or five of one colour. Levels grow from 2 to 10 columns to finish, adding shapes and colours as they go. A world map winds through themed lands (meadow, beach, desert, snowy peaks, volcano, candy land, starry sky) that also restyle the pillars. Players can report bugs and ideas from inside the game. Coins from every 10th level, adverts or the coin shop buy boosts: a one-piece bank, easier stars, more moves under the move limit, or two sets finished automatically. Chunky 3D tokens sit in glass tubes, with glossy candy-style buttons, in the family of ball-sort and water-sort puzzles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -113,6 +113,11 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .moves b{display:block;font:600 21px Fredoka,Nunito,sans-serif}
 .moves span{font-size:13px;font-weight:800;color:var(--muted)}
 .moves.low b{color:var(--accent)}
+.tiers{display:grid;grid-template-columns:auto auto;column-gap:6px;row-gap:0;margin:1px 0 3px;font-size:11.5px;font-weight:900;line-height:1.3;text-align:left}
+.tiers i{font-style:normal;color:var(--gold);letter-spacing:-1px;white-space:nowrap}
+.tiers i.sp{background:linear-gradient(90deg,#FFB800,#FF5FC8,#8F6BFF,#2FBCFF);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:0}
+.tiers b{font:800 11.5px Nunito,sans-serif!important;display:inline!important;text-align:right;color:var(--ink,inherit)}
+.tiers .gone{opacity:.32;text-decoration:line-through}
 .goals{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px 0;font-weight:800;font-size:14px;color:var(--muted);flex-wrap:wrap}
 .pips{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
 .pip{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;transition:background .25s,border-color .25s,transform .25s}
@@ -338,8 +343,8 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <div class="card"><canvas data-mini="4"></canvas><div><h3>The bank</h3><p>A boost: one spare spot under the board that takes any single piece. Tap the bank to park a lifted piece, and tap it again to pick it back up.</p></div></div>
   <div class="card"><canvas data-mini="5"></canvas><div><h3>Tall columns</h3><p>Some levels have a column that holds 6 or 7. It only counts as a set when every spot is filled, so you need the extras. The purple tag shows how full it is.</p></div></div>
   <div class="card"><canvas data-mini="6"></canvas><div><h3>Black duds</h3><p>Duds have no shape and no colour. A dud can be dropped on anything, but nothing except another dud stacks on top of one, and they never count toward a set. Park them where they won't block you.</p></div></div>
-  <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets glowing at the same time, with every coloured piece in a set. Levels add shapes and colours as you climb, with the odd breather and the odd tough one along the way. Finish near the goal for three stars, or in exactly the fewest moves for three super stars. Each level also has a move limit, from 1.5 to 2.5 times the goal depending on how hard it is. Undo is free and gives the move back.</p></div></div>
-  <div class="card wide"><div><h3>Coins and boosts</h3><p>Stuck? Tap Boosts to spend coins on a bank that holds one piece, goal +3, breathing room (a much higher goal and many more moves), or two sets finished for you. Boosts never cost you a star. Earn coins by clearing every 10th level, by watching an advert, or in the coin shop.</p></div></div>
+  <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets glowing at the same time, with every coloured piece in a set. Levels add shapes and colours as you climb, with the odd breather and the odd tough one along the way. The star targets under your move count show how many moves earn SUPER!, three stars and two. Each level also has a move limit, from 1.5 to 2.5 times the fewest moves depending on how hard it is. Undo is free and gives the move back.</p></div></div>
+  <div class="card wide"><div><h3>Coins and boosts</h3><p>Stuck? Tap Boosts to spend coins on a bank that holds one piece, easier stars, breathing room (easier stars and many more moves), or two sets finished for you. Boosts never cost you a star. Earn coins by clearing every 10th level, by watching an advert, or in the coin shop.</p></div></div>
  </div>
 </section>
 
@@ -359,7 +364,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <button class="ibtn" id="gHome" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></button>
   <button class="ibtn" id="gFb" aria-label="Report a bug or idea"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg></button>
   <div class="hud-mid"><div class="lv" id="gLv">Level 1</div><div class="tier" id="gTier">Warm-up</div></div>
-  <div class="moves"><b id="gMoves">0</b><span id="gPar">goal 0</span></div>
+  <div class="moves"><b id="gMoves">0</b><div class="tiers" id="gPar"></div></div>
  </header>
  <div class="goals"><span id="gGoal">Sets 0 / 2</span><div class="pips" id="gPips"></div></div>
  <div class="boardwrap"><canvas id="board"></canvas><div class="toast" id="toast"></div><div class="coach" id="coach" aria-live="polite"></div></div>
@@ -373,7 +378,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 <div class="modal" id="winM"><div class="sheet">
  <h2 id="wTitle">Level complete</h2>
  <div class="bigstars" id="wStars"><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg></div>
- <div class="res"><span id="wMoves">0 moves</span><span id="wPar">goal 0</span></div>
+ <div class="res"><span id="wMoves">0 moves</span><span id="wPar">fewest 0</span></div>
  <p id="wNote"></p>
  <div class="reward" id="wReward"><svg class="cn"><use href="#coin"/></svg><span id="wRewardT">+100 coins</span></div>
  <div class="btns">
@@ -447,7 +452,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 <div class="modal" id="tutM"><div class="sheet">
  <h2>You've got it!</h2>
  <p>Every level asks for a number of sets, shown by the circles at the top.</p>
- <p>Finish near the <b>goal</b> for three stars, or in exactly the fewest moves for three <b>super stars</b>. The counter at the top right shows your moves and the <b>move limit</b>: run out and the level is lost, but Undo is free and gives moves back.</p>
+ <p>Under your move count is what each rating needs: <b>SUPER!</b> for the fewest possible moves, then three stars, then two. The counter shows your moves and the <b>move limit</b>: run out and the level is lost, but Undo is free and gives moves back.</p>
  <p>Stuck? <b>Boosts</b> spend coins on a bank, more moves, or sets finished for you.</p>
  <div class="btns"><button class="primary" id="tGo" style="justify-content:center">Play level 1</button></div>
 </div></div>
@@ -850,7 +855,7 @@ const INTROS=[
  {id:'spike',tag:'Heads up',title:'A tough one',when:k=>k.mood==='spike',
   text:()=>'Now and then a level is shuffled deeper than usual. You get a roomier move limit to match, and Boosts are there if you need them.'},
  {id:'coins',tag:'New',title:'Coins',coin:true,when:(k,L)=>L%10===0,
-  text:()=>`Clear every 10th level for ${TENTH_COINS} coins. You can also earn coins by watching an advert. Spend them on Boosts: a bank, a looser goal, more moves, or two sets finished for you.`},
+  text:()=>`Clear every 10th level for ${TENTH_COINS} coins. You can also earn coins by watching an advert. Spend them on Boosts: a bank, easier stars, more moves, or two sets finished for you.`},
 ];
 let introDone=null;
 function openIntro(x,k,then){
@@ -997,8 +1002,15 @@ function restart(){if(!G)return;if(G.tut){startTutorial();return}closeModals();O
 // Three stars for finishing near the goal, with a little give; super stars for the fewest moves
 // the level was built with (par0, before any boost), which is a perfect solve.
 const threeAt=p=>p+Math.max(2,Math.ceil(p*.25));
-function starsFor(){return G.moves<=threeAt(G.par)?3:G.moves<=Math.ceil(G.par*1.75)?2:1}
+function starsFor(){return G.moves<=threeAt(G.par)?3:G.moves<=twoAt(G.par)?2:1}
 const superFor=()=>G.moves<=G.par0;
+const twoAt=p=>Math.ceil(p*1.75);
+// what each star rating needs, shown under the move count; a target already passed fades out
+function renderTiers(){
+ const t=[['<i class="sp">SUPER!</i>',G.par0],['<i>★★★</i>',threeAt(G.par)],['<i>★★</i>',Math.min(G.limit,twoAt(G.par))]];
+ if(twoAt(G.par)<G.limit)t.push(['<i>★</i>',G.limit]);
+ $('gPar').innerHTML=t.map(([l,n])=>{const g=G.moves>n?' class="gone"':'';return`<span${g}>${l}</span><b${g}>${n}</b>`}).join('');
+}
 function win(){
  if(G.tut){G.won=true;G.sel=-1;save.tut=true;persist();coach();hud();const g0=G;
   setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur==='game'&&G===g0)$('tutM').classList.add('on')},650);return}
@@ -1007,7 +1019,7 @@ function win(){
  let rew=0;if(L%10===0&&!save.rew.includes(L)){save.rew.push(L);save.coins+=TENTH_COINS;rew=TENTH_COINS}
  save.stars[L]=Math.max(prev,s);save.max=Math.max(save.max,L+1);persist();hud();renderCoins();
  setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur!=='game'||G!==g0||!G.won)return;
-  $('wTitle').textContent=`Level ${L} complete`;$('wMoves').textContent=`${G.moves} moves`;$('wPar').textContent=`goal ${G.par}`;
+  $('wTitle').textContent=`Level ${L} complete`;$('wMoves').textContent=`${G.moves} moves`;$('wPar').textContent=`fewest ${G.par0}`;
   $('wReward').classList.remove('on');if(rew){$('wRewardT').textContent=`+${rew} coins for clearing level ${L}`;setTimeout(()=>{$('wReward').classList.add('on');sfx.coin()},1000)}
   $('wNote').textContent=sup?(hadSup?'Fewest moves again. Super stars!':'Fewest possible moves! Three super stars.'):s===3?(prev===3?'Three stars again.':'Three stars!')+` Finish in ${G.par0} moves for super stars.`:`Finish in ${threeAt(G.par)} moves or fewer for three stars.`;
   $('wStars').classList.toggle('sup',sup);
@@ -1017,7 +1029,7 @@ function win(){
  },650);
 }
 function hud(){
- $('gLv').textContent=G.tut?'Tutorial':'Level '+G.L;$('gTier').textContent=G.tut?'Learn the ropes':terrainOf(G.L).name+' · '+tier(G.L)+(G.k.mood==='rest'?' · Breather':G.k.mood==='spike'?' · Tough one':'');$('gMoves').textContent=G.moves+'/'+G.limit;$('gPar').textContent='goal '+G.par;$('gMoves').parentNode.classList.toggle('low',G.limit-G.moves<=3);
+ $('gLv').textContent=G.tut?'Tutorial':'Level '+G.L;$('gTier').textContent=G.tut?'Learn the ropes':terrainOf(G.L).name+' · '+tier(G.L)+(G.k.mood==='rest'?' · Breather':G.k.mood==='spike'?' · Tough one':'');$('gMoves').textContent=G.moves+'/'+G.limit;renderTiers();$('gMoves').parentNode.classList.toggle('low',G.limit-G.moves<=3);
  const d=Math.min(G.k.N,G.done.filter(Boolean).length+G.auto);$('gGoal').textContent=`Sets ${d} / ${G.k.N}`;
  const pips=$('gPips');if(pips.children.length!==G.k.N)pips.innerHTML=Array.from({length:G.k.N},()=>'<span class="pip"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>').join('');
  [...pips.children].forEach((e,i)=>e.classList.toggle('on',i<d));
@@ -1041,6 +1053,7 @@ const AD_COINS=15,TENTH_COINS=100,AD_SECS=15;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.8',d:'2026-12-09',items:['No more "goal": the move counter lists what each rating needs, SUPER! then ★★★ then ★★, and fades the ones you have passed','The Goal +3 boost is now Easier stars']},
  {v:'1.7',d:'2026-12-09',items:['Drag the map up and down to look at other lands, with a button to jump back to your level','The Tutorial button no longer covers the Meadow sign','A changelog, right here']},
  {v:'1.6',d:'2026-12-09',items:['Par is now called the goal','Three stars are easier: finish within the goal plus a quarter','Super stars for finishing in the fewest possible moves','Every level you had already cleared went up one star']},
  {v:'1.5',d:'2026-12-09',items:['A world map in place of the level list, with Missy hopping between levels','Seven lands: Meadow, Beach, Desert, Snowy Peaks, Volcano, Candy Land and Starry Sky','Each land gives the pillars its own look']},
@@ -1079,10 +1092,10 @@ const coinSvg='<svg class="cn"><use href="#coin"/></svg>';
 const BOOSTS=[
  {id:'bank',name:'Bank',cost:50,icon:'<rect x="3.5" y="8" width="17" height="10" rx="5"/><path d="M8 13h8"/>',
   desc:()=>'A spare spot under the board that holds any one piece, for the rest of this level.',why:()=>G.hasBank?'Owned':''},
- {id:'par',name:'Goal +3',cost:75,icon:'<path d="M6 21V3.5"/><path d="M6 4.5h11.5l-2.8 4 2.8 4H6"/>',
-  desc:()=>`The goal goes from ${G.par} to ${G.par+3}, so three stars come easier.`,why:()=>''},
+ {id:'par',name:'Easier stars',cost:75,icon:'<path d="M6 21V3.5"/><path d="M6 4.5h11.5l-2.8 4 2.8 4H6"/>',
+  desc:()=>`★★★ goes from ${threeAt(G.par)} to ${threeAt(G.par+3)} moves, and ★★ gets easier too. SUPER! stays at ${G.par0}.`,why:()=>''},
  {id:'room',name:'Breathing room',cost:120,icon:'<path d="M3 12h6M15 12h6"/><path d="M6 9l-3 3 3 3M18 9l3 3-3 3"/><path d="M12 5v14"/>',
-  desc:()=>{const r=room();return`The goal goes from ${G.par} to ${G.par+r.par} and you get ${r.moves} more moves (${G.limit} to ${G.limit+r.moves}).`},why:()=>''},
+  desc:()=>{const r=room();return`★★★ goes from ${threeAt(G.par)} to ${threeAt(G.par+r.par)} moves, and you get ${r.moves} more moves (${G.limit} to ${G.limit+r.moves}).`},why:()=>''},
  {id:'auto',name:'Finish 2 sets',cost:150,icon:'<path d="M4.5 19.5l10-10"/><path d="M12.5 7.5l4 4"/><path d="M18 2.5v3M16.5 4h3M20.5 9v2.5M19.2 10.2h2.6M9.5 3v2.4M8.3 4.2h2.4"/>',
   desc:()=>need()>1?'Two sets are built for you and lifted off the board.':'The last set is built for you.',why:()=>pickSets(G.cols,G.caps,G.bank,G.sets,2).length?'':'Done'},
 ];
@@ -1113,8 +1126,8 @@ function buyBoost(id){
  if(save.coins<b.cost){openShop();return}
  save.coins-=b.cost;persist();closeModals();G.sel=-1;
  if(id==='bank'){G.hasBank=true;layout();hud();sfx.ui();toast('Bank added: tap it to park a lifted piece',2000)}
- else if(id==='par'){G.par+=3;hud();sfx.coin();toast(`The goal is now ${G.par}`,1600)}
- else if(id==='room'){const r=room();G.par+=r.par;G.limit+=r.moves;hud();sfx.coin();toast(`Goal ${G.par} · ${G.limit-G.moves} moves left`,1800)}
+ else if(id==='par'){G.par+=3;hud();sfx.coin();toast(`★★★ now at ${threeAt(G.par)} moves`,1600)}
+ else if(id==='room'){const r=room();G.par+=r.par;G.limit+=r.moves;hud();sfx.coin();toast(`★★★ at ${threeAt(G.par)} · ${G.limit-G.moves} moves left`,1800)}
  else autoFinish();
  renderCoins();
 }
