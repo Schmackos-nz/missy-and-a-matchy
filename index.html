@@ -128,6 +128,13 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .tool:disabled:active{transform:none}
 .tool .cnt{position:absolute;top:-10px;right:-6px;background:linear-gradient(#FF7A6E,#D9261C);color:#fff;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.25);border-radius:99px;font:700 13px Nunito,sans-serif;font-style:normal;text-shadow:0 1px 0 #8E140C;min-width:24px;height:24px;display:grid;place-items:center;padding:0 6px}
 #gBoostN{background:linear-gradient(#FFE07A,#E09A00);text-shadow:0 1px 0 #8A5A00}
+.coach{position:absolute;left:50%;top:6px;transform:translateX(-50%);background:var(--card);color:var(--ink);border:3px solid var(--rim);border-radius:18px;padding:10px 16px;font-weight:800;font-size:16px;line-height:1.3;max-width:92%;width:max-content;text-align:center;box-shadow:0 4px 0 var(--rim),0 10px 20px var(--shadow);display:none;z-index:3}
+.coach.on{display:block;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+.coach b{color:var(--accent)}
+.newtag{display:inline-block;background:linear-gradient(#FFE07A,#FFC23A);color:#6B4300;border:2px solid #B97800;border-radius:99px;padding:2px 12px;font:800 13px Nunito,sans-serif;letter-spacing:.08em;margin-bottom:8px;box-shadow:0 2px 0 #B97800}
+.icv{width:200px;height:156px;display:block;margin:12px auto 0}
+#iCoin{display:none;width:84px;height:84px;margin:12px auto 0}
+.tutbtn{--c:#4DBB2F;--e:#2A7414}
 .toast{position:absolute;left:50%;top:6px;transform:translate(-50%,-8px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:18px;font-weight:800;font-size:15px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:92%;width:max-content;text-align:center;z-index:2}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
@@ -245,6 +252,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 <section id="how" class="screen">
  <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>How to play</h2></div>
  <div class="scroll-y">
+  <button class="ghost tutbtn" id="howTut" style="width:100%;margin:4px 0 14px">Play the tutorial</button>
   <div class="card"><canvas data-mini="0"></canvas><div><h3>Same shape</h3><p>Tap a column to lift its top piece, then tap where it goes. It can land on the same shape, whatever the colour.</p></div></div>
   <div class="card"><canvas data-mini="1"></canvas><div><h3>Or same colour</h3><p>It can also land on the same colour, whatever the shape.</p></div></div>
   <div class="card"><canvas data-mini="2"></canvas><div><h3>No match, no move</h3><p>Empty columns take anything. Otherwise the two pieces must share a shape or a colour.</p></div></div>
@@ -275,7 +283,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <div class="moves"><b id="gMoves">0</b><span id="gPar">par 0</span></div>
  </header>
  <div class="goals"><span id="gGoal">Sets 0 / 2</span><div class="pips" id="gPips"></div></div>
- <div class="boardwrap"><canvas id="board"></canvas><div class="toast" id="toast"></div></div>
+ <div class="boardwrap"><canvas id="board"></canvas><div class="toast" id="toast"></div><div class="coach" id="coach" aria-live="polite"></div></div>
  <footer class="tools">
   <button class="tool" id="gUndo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
   <button class="tool" id="gRestart"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg>Restart</button>
@@ -326,6 +334,22 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <canvas id="adCv"></canvas>
  <div class="adprog"><i id="adBar"></i></div>
  <button class="primary" id="adClaim" style="justify-content:center">Collect <svg class="cn" style="width:30px;height:30px"><use href="#coin"/></svg> <span class="adN">15</span></button>
+</div></div>
+
+<div class="modal" id="introM"><div class="sheet">
+ <span class="newtag" id="iTag">NEW</span>
+ <h2 id="iTitle"></h2>
+ <canvas id="iCv" class="icv"></canvas><svg id="iCoin"><use href="#coin"/></svg>
+ <p id="iText"></p>
+ <div class="btns"><button class="primary" id="iOk" style="justify-content:center">Got it</button></div>
+</div></div>
+
+<div class="modal" id="tutM"><div class="sheet">
+ <h2>You've got it!</h2>
+ <p>Every level asks for a number of sets, shown by the circles at the top.</p>
+ <p>Finish within <b>par</b> for three stars. The counter at the top right shows your moves and the <b>move limit</b>: run out and the level is lost, but Undo is free and gives moves back.</p>
+ <p>Stuck? <b>Boosts</b> spend coins on a bank, more moves, or sets finished for you.</p>
+ <div class="btns"><button class="primary" id="tGo" style="justify-content:center">Play level 1</button></div>
 </div></div>
 
 <canvas id="fx"></canvas>
@@ -521,9 +545,9 @@ const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SKEY='shapeshade.v1';
 // coins buy boosts; wallet is test money in cents for the coin shop (no real payments yet); rew lists the 10th levels already paid out
-let save={max:1,stars:{},set:{sound:true,vib:true,hints:true},coins:0,wallet:50000,rew:[]};
+let save={max:1,stars:{},set:{sound:true,vib:true,hints:true},coins:0,wallet:50000,rew:[],tut:false,seen:[]};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save={max:Math.max(1,s.max|0),stars:s.stars||{},set:{...save.set,...(s.set||{})},
- coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,rew:Array.isArray(s.rew)?s.rew:[]}}catch(e){}
+ coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[]}}catch(e){}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}}
 let DPR=Math.min(window.devicePixelRatio||1,2.5);
 
@@ -694,18 +718,69 @@ function startLevel(L){
  G={L,init:clone(g.cols),cols:g.cols,caps0:g.caps.slice(),caps:g.caps.slice(),bank:[],par:g.par,k:g.k,hist:[],moves:0,sel:-1,won:false,done:[],sets:g.sets.map(x=>x.slice()),sol:g.sol,auto:0,limit:g.limit,par0:g.par,limit0:g.limit,hasBank:false};
  anims=[];shakes={};doneAt={};refreshDone();
  show('game');layout();hud();
- const k=G.k,prev=cfg(L-1);let msg=`Finish ${k.N} sets in ${G.limit} moves`,long=false;
- if(L===1)msg='Tap a column to lift its top piece, then tap where it goes.';
- else if(L===7){msg=`New: a tall column. It only counts as a set when all ${k.lcap} spots are filled.`;long=true}
- else if(L===11){msg='New: black duds. They have no shape or colour, so they fit nothing. Park them in an empty column.';long=true}
- else{
+ $('coach').classList.remove('on');
+ const k=G.k,prev=cfg(L-1);let msg=`Finish ${k.N} sets in ${G.limit} moves`;
+ {
   if(k.mood==='rest')msg+=' · A breather';else if(k.mood==='spike')msg+=' · A tough one';
   if(k.S>prev.S)msg+=` · New shape: ${SHN[k.S-1]}`;else if(k.K>prev.K)msg+=` · New colour: ${CO[k.K-1][0]}`;
   if(k.long)msg+=` · ${k.long>1?'Tall columns need':'Tall column needs'} ${k.lcap}`;
   if(k.duds)msg+=` · ${k.duds>1?k.duds+' duds':'1 dud'}`;
  }
  if(L%10===0&&!save.rew.includes(L))msg+=` · Clear it for ${TENTH_COINS} coins`;
- setTimeout(()=>toast(msg,L===1||long?4600:2600),260);
+ // the first time something new turns up, explain it on that level before play starts
+ const intro=INTROS.find(x=>!save.seen.includes(x.id)&&x.when(k,L));
+ if(intro){save.seen.push(intro.id);persist();openIntro(intro,k,()=>toast(msg,2600))}
+ else setTimeout(()=>toast(msg,2600),260);
+}
+const INTROS=[
+ {id:'tall',tag:'New',title:'Tall columns',mini:5,when:k=>k.long>0,
+  text:k=>`This level has ${k.long>1?'columns that hold':'a column that holds'} ${k.lcap}. A tall column only counts as a set when every spot is filled, so you need ${k.lcap} matching pieces for it. The purple tag above shows how full it is.`},
+ {id:'dud',tag:'New',title:'Black duds',mini:6,when:k=>k.duds>0,
+  text:()=>'Duds have no shape and no colour. Nothing stacks on a dud except another dud, and they never count toward a set. Dig them out and park them in an empty column: levels with duds get an extra empty column to help.'},
+ {id:'rest',tag:'Heads up',title:'A breather',when:k=>k.mood==='rest',
+  text:()=>'Not every level is harder than the last. This one has fewer sets and a gentler shuffle, so catch your breath.'},
+ {id:'spike',tag:'Heads up',title:'A tough one',when:k=>k.mood==='spike',
+  text:()=>'Now and then a level is shuffled deeper than usual. You get a roomier move limit to match, and Boosts are there if you need them.'},
+ {id:'coins',tag:'New',title:'Coins',coin:true,when:(k,L)=>L%10===0,
+  text:()=>`Clear every 10th level for ${TENTH_COINS} coins. You can also earn coins by watching an advert. Spend them on Boosts: a bank, a looser par, more moves, or two sets finished for you.`},
+];
+let introDone=null;
+function openIntro(x,k,then){
+ $('iTag').textContent=x.tag;$('iTitle').textContent=x.title;$('iText').textContent=x.text(k);
+ $('iCv').style.display=x.mini!==undefined?'block':'none';$('iCoin').style.display=x.coin?'block':'none';
+ introDone=then;$('introM').classList.add('on');
+ if(x.mini!==undefined)requestAnimationFrame(()=>drawMini($('iCv'),MINI[x.mini]));
+}
+function closeIntro(){$('introM').classList.remove('on');sfx.ui();const f=introDone;introDone=null;if(f)setTimeout(f,200)}
+
+/* ---------- tutorial ---------- */
+// A hand-built board: three columns, a set of reds and a set of stars, finished in five moves.
+// Each step names the column to lift from and the column to drop on, with what to say.
+const TUT_COLS=[[[0,0],[1,0],[2,0],[4,5]],[[4,2],[4,3],[4,6],[6,0]],[[3,0],[4,1]]];
+const TUT=[
+ [0,2,'Tap the column with the <b>blue star</b> to lift it.','Stars go on stars, whatever the colour. Drop it on the <b>orange star</b>.'],
+ [1,0,'Now lift the <b>red heart</b>.','Red goes on red, whatever the shape. Drop it on the <b>red triangle</b>.'],
+ [2,1,'Lift the <b>blue star</b> again.','Put it on the other stars.'],
+ [2,1,'Now the <b>orange star</b>.','Five of one shape in a column make a <b>set</b>. Drop it in!'],
+ [2,0,'That column glows green: a set! Last one, lift the <b>red diamond</b>.','Five of one colour make a set too. Finish it!'],
+];
+function startTutorial(){
+ closeModals();let id=0;const cols=TUT_COLS.map(c=>c.map(([s,c2])=>({s,c:c2,id:id++})));
+ G={L:0,tut:true,step:0,init:clone(cols),cols,caps0:[CAP,CAP,CAP],caps:[CAP,CAP,CAP],bank:[],par:5,k:{N:2,mood:''},hist:[],moves:0,sel:-1,won:false,done:[],sets:[],sol:[],auto:0,limit:10,par0:5,limit0:10,hasBank:false};
+ anims=[];shakes={};doneAt={};refreshDone();$('toast').classList.remove('on');
+ show('game');layout();hud();coach();
+}
+const tutWant=()=>{const st=TUT[G.step];return st?(G.sel===-1?st[0]:st[1]):-1};
+function coach(){const e=$('coach');if(!G||!G.tut||G.won){e.classList.remove('on');return}
+ const st=TUT[G.step];if(!st)return;e.innerHTML=G.sel===-1?st[2]:st[3];e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+// a pulsing ring round the column to tap, and a bouncing arrow over it
+function coachDraw(g,P,t){const i=tutWant();if(i<0||!LAY.cols[i])return;const c=LAY.cols[i],ps=LAY.ps,w=LAY.tw,k=RM?.5:.5+.5*Math.sin(t/200);
+ g.save();g.strokeStyle='#FFC23A';g.lineWidth=4+2*k;g.globalAlpha=.55+.45*k;rr(g,c.cx-w/2-8,c.top-w*.2-6,w+16,c.th+w*.4+12,w*.2);g.stroke();g.restore();
+ const ay=c.top-ps*(G.sel===i?1.9:1.25)-(RM?0:k*ps*.18),aw=ps*.34;
+ g.beginPath();g.moveTo(c.cx-aw,ay-aw*.9);g.lineTo(c.cx+aw,ay-aw*.9);g.lineTo(c.cx,ay+aw*.6);g.closePath();
+ g.fillStyle='#FFC23A';g.fill();g.lineWidth=3;g.strokeStyle='#B97800';g.lineJoin='round';g.stroke();
+ g.fillRect(c.cx-aw*.35,ay-aw*1.9,aw*.7,aw*1.05);g.strokeRect(c.cx-aw*.35,ay-aw*1.9,aw*.7,aw*1.05);
+ g.beginPath();g.moveTo(c.cx-aw+2,ay-aw*.9);g.lineTo(c.cx+aw-2,ay-aw*.9);g.lineTo(c.cx,ay+aw*.6-3);g.closePath();g.fill();
 }
 function refreshDone(){G.done=G.cols.map((c,i)=>complete(c,G.caps[i]))}
 // BK is the bank, a bought boost: a one-piece stack that takes anything. -1 means nothing.
@@ -765,6 +840,7 @@ function drawBoard(t){
   g.font='800 15px Nunito,system-ui,sans-serif';g.fillStyle=P.muted;g.textBaseline='middle';g.textAlign='right';g.fillText('Bank',B.x-B.w/2-12+ox,B.y);
   g.textAlign='left';g.fillText(G.bank.length?'1 / 1':'empty',B.x+B.w/2+12+ox,B.y);
   const p=G.bank[0];if(p&&G.sel!==BK&&!moving.has(p.id))drawPiece(g,p,B.x+ox,B.y,B.bps)}
+ if(G.tut&&!G.won)coachDraw(g,P,t);
  if(G.sel!==-1){const col=stk(G.sel),p=col[col.length-1],l=liftP(G.sel),b=RM?0:Math.sin(t/210)*ps*.06;
   const sy=G.sel===BK?LAY.bank.y+LAY.bank.h*.3:LAY.cols[G.sel].top-ps*.02;
   g.fillStyle=P.shadow;g.beginPath();g.ellipse(l.x,sy,ps*.36,ps*.08,0,0,Math.PI*2);g.fill();
@@ -774,7 +850,9 @@ function drawBoard(t){
 }
 function tap(i){
  if(!G||G.won)return;
- if(i===-1){if(G.sel!==-1){G.sel=-1;sfx.drop()}return}
+ if(i===-1){if(G.sel!==-1){G.sel=-1;sfx.drop();coach()}return}
+ // the tutorial only takes the tap it asks for
+ if(G.tut){const want=tutWant();if(i!==want){shake(i);return}if(G.sel===-1){G.sel=i;sfx.pick();buzz(8);coach();return}move(G.sel,i);G.step++;coach();return}
  if(G.moves>=G.limit){G.sel=-1;openStuck(true);return}
  if(G.sel===-1){if(!stk(i).length){shake(i);return}G.sel=i;sfx.pick();buzz(8);return}
  if(G.sel===i){G.sel=-1;sfx.drop();return}
@@ -806,9 +884,11 @@ function undo(){
 // sets still to build on the board: the auto-finish boost takes some off
 const need=()=>G.k.N-G.auto;
 // restart keeps what was bought: the bank, the looser par and limit, and the sets already taken off
-function restart(){if(!G)return;closeModals();Object.assign(G,{cols:clone(G.init),caps:G.caps0.slice(),bank:[],hist:[],moves:0,sel:-1,won:false});anims=[];shakes={};doneAt={};refreshDone();layout();hud();sfx.ui()}
+function restart(){if(!G)return;if(G.tut){startTutorial();return}closeModals();Object.assign(G,{cols:clone(G.init),caps:G.caps0.slice(),bank:[],hist:[],moves:0,sel:-1,won:false});anims=[];shakes={};doneAt={};refreshDone();layout();hud();sfx.ui()}
 function starsFor(){return G.moves<=G.par?3:G.moves<=Math.ceil(G.par*1.5)?2:1}
 function win(){
+ if(G.tut){G.won=true;G.sel=-1;save.tut=true;persist();coach();hud();const g0=G;
+  setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur==='game'&&G===g0)$('tutM').classList.add('on')},650);return}
  G.won=true;G.sel=-1;const s=starsFor(),L=G.L,prev=save.stars[L]||0,g0=G;
  let rew=0;if(L%10===0&&!save.rew.includes(L)){save.rew.push(L);save.coins+=TENTH_COINS;rew=TENTH_COINS}
  save.stars[L]=Math.max(prev,s);save.max=Math.max(save.max,L+1);persist();hud();renderCoins();
@@ -822,14 +902,14 @@ function win(){
  },650);
 }
 function hud(){
- $('gLv').textContent='Level '+G.L;$('gTier').textContent=tier(G.L)+(G.k.mood==='rest'?' · Breather':G.k.mood==='spike'?' · Tough one':'');$('gMoves').textContent=G.moves+'/'+G.limit;$('gPar').textContent='par '+G.par;$('gMoves').parentNode.classList.toggle('low',G.limit-G.moves<=3);
+ $('gLv').textContent=G.tut?'Tutorial':'Level '+G.L;$('gTier').textContent=G.tut?'Learn the ropes':tier(G.L)+(G.k.mood==='rest'?' · Breather':G.k.mood==='spike'?' · Tough one':'');$('gMoves').textContent=G.moves+'/'+G.limit;$('gPar').textContent='par '+G.par;$('gMoves').parentNode.classList.toggle('low',G.limit-G.moves<=3);
  const d=Math.min(G.k.N,G.done.filter(Boolean).length+G.auto);$('gGoal').textContent=`Sets ${d} / ${G.k.N}`;
  const pips=$('gPips');if(pips.children.length!==G.k.N)pips.innerHTML=Array.from({length:G.k.N},()=>'<span class="pip"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>').join('');
  [...pips.children].forEach((e,i)=>e.classList.toggle('on',i<d));
- $('gUndo').disabled=!G.hist.length||G.won;$('gBoost').disabled=G.won;$('gBoostN').textContent=save.coins;
+ $('gUndo').disabled=!G.hist.length||G.won||!!G.tut;$('gBoost').disabled=G.won||!!G.tut;$('gBoostN').textContent=save.coins;
 }
 let toastT=0;
-function toast(m,ms){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms||1600)}
+function toast(m,ms){if(G&&G.tut)return;const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms||1600)}
 function openStuck(out){$('sUndo').disabled=!G.hist.length;
  $('sTitle').textContent=out?'Out of moves':'No moves left';
  $('sText').textContent=out?`That's all ${G.limit} moves for this level. Undo gives moves back, so step back and try another way, use a boost, or start fresh.`:`Every top piece is blocked${G.hasBank?' and the bank is full':''}. Step back, use a boost, or start fresh.`;
@@ -1009,7 +1089,7 @@ function drawHow(){document.querySelectorAll('[data-mini]').forEach(c=>drawMini(
 const totalStars=()=>Object.values(save.stars).reduce((a,b)=>a+(+b||0),0);
 const starSvg=on=>`<svg class="${on?'on':''}"><use href="#star"/></svg>`;
 function renderHome(){
- const resume=G&&!G.won;$('playWord').textContent=resume?'Continue':'Play';$('playLvl').textContent='Level '+(resume?G.L:save.max);
+ const resume=G&&!G.won;$('playWord').textContent=resume?'Continue':'Play';$('playLvl').textContent=resume&&G.tut?'Tutorial':!resume&&!save.tut?'Tutorial':'Level '+(resume?G.L:save.max);
  renderCoins();$('hStars').textContent=totalStars();const c=save.max-1;$('hCleared').textContent=`${c} level${c===1?'':'s'} cleared`;
 }
 function renderLevels(){
@@ -1028,7 +1108,10 @@ function show(n){
  if(n==='home')renderHome();if(n==='levels')renderLevels();if(n==='settings')renderSettings();if(n==='how')requestAnimationFrame(drawHow);
  if(n==='game')requestAnimationFrame(layout);
 }
-$('playBtn').onclick=()=>{sfx.ui();if(G&&!G.won){show('game');hud()}else startLevel(save.max)};
+$('playBtn').onclick=()=>{sfx.ui();if(G&&!G.won){show('game');hud();coach()}else if(!save.tut)startTutorial();else startLevel(save.max)};
+$('howTut').onclick=()=>{sfx.ui();startTutorial()};
+$('tGo').onclick=()=>{sfx.ui();startLevel(Math.max(1,save.max===1?1:save.max))};
+$('iOk').onclick=closeIntro;
 $('levelsBtn').onclick=()=>{sfx.ui();show('levels')};
 $('howBtn').onclick=()=>{sfx.ui();show('how')};
 $('setBtn').onclick=()=>{sfx.ui();show('settings')};
