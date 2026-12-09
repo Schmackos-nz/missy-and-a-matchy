@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Missy and a Matchy</title>
-<meta name="claude:search" content="Missy and a Matchy is an endless mobile sorting puzzle. Players tap columns to move chunky coloured shapes, stacking a piece only onto the same shape or the same colour, and a column glows green as a set once it holds five of one shape or five of one colour. Levels grow from 2 to 10 columns to finish, adding shapes and colours as they go. A world map winds through themed lands (meadow, beach, desert, snowy peaks, volcano, candy land, starry sky) that also restyle the pillars. Players can report bugs and ideas from inside the game. Coins from every 10th level, adverts or the coin shop buy boosts: a one-piece bank, easier stars, more moves under the move limit, or two sets finished automatically. Chunky 3D tokens sit in glass tubes, with glossy candy-style buttons, in the family of ball-sort and water-sort puzzles.">
+<meta name="claude:search" content="Missy and a Matchy is an endless mobile sorting puzzle. Players tap columns to move chunky coloured shapes, stacking a piece only onto the same shape or the same colour, and a column glows green as a set once it holds five of one shape or five of one colour. Levels grow from 2 to 10 columns to finish, adding shapes and colours as they go. A world map to level 100 winds through ten themed lands (meadow, beach, jungle, desert, autumn woods, snowy peaks, crystal caves, volcano, candy land, starry sky) that also restyle the pillars. Players can report bugs and ideas from inside the game. Coins from every 10th level, adverts or the coin shop buy boosts: a one-piece bank, easier stars, more moves under the move limit, or two sets finished automatically. Chunky 3D tokens sit in glass tubes, with glossy candy-style buttons, in the family of ball-sort and water-sort puzzles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -238,6 +238,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 @media (prefers-reduced-motion:reduce){.bigstars.sup svg.on{animation:pop .01s forwards}}
 /* world map */
 .mapscroll{padding:0!important;max-width:none!important;user-select:none!important}
+.mapscroll{scrollbar-width:none;-ms-overflow-style:none}.mapscroll::-webkit-scrollbar{display:none}/* no scroll bar: drag, wheel or the jump button move the map */
 .map{position:relative;width:100%;max-width:640px;margin:0 auto;overflow:hidden}
 .map>svg{position:absolute;left:0;top:0}
 :root[data-theme=dark] .map>svg{filter:brightness(.8) saturate(.95)}
@@ -1143,6 +1144,7 @@ const AD_COINS=15,TENTH_COINS=100,AD_SECS=15;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.13',d:'2026-12-09',items:['The map now runs all the way to level 100','Ten lands of 10 levels each, with three new ones: Jungle, Autumn Woods and Crystal Caves','Each new land has its own scenery and pillar stone']},
  {v:'1.12',d:'2026-12-09',items:['From level 25: picky pillars that only take three colours, or three shapes, shown on a sign','Levels with picky pillars fade their spares: pieces still stack there, but sets only count in the bright pillars','The land name is gone from under the level number']},
  {v:'1.11',d:'2026-12-09',items:['Under the level number: a 1 to 5 star difficulty rating, with skulls for tough ones, a leaf for breathers and ? for mysteries']},
  {v:'1.10',d:'2026-12-09',items:['The map shows how hard each level is: skulls for twists and tough ones, a leaf for a breather','Mystery levels marked ? on the map: easy, normal or tough, you find out when you play']},
@@ -1405,18 +1407,24 @@ function renderHome(){
  renderCoins();renderVer();$('hStars').textContent=totalStars()+(totalSup()?` · ✦ ${totalSup()} super`:'');const c=save.max-1;$('hCleared').textContent=`${c} level${c===1?'':'s'} cleared`;
 }
 /* ---------- world map ---------- */
-// Levels sit on a winding road through lands of 15 levels each. Each land has its own ground,
-// scenery and pillar stone, and the lands repeat as the levels go on.
-const REGION=15;
+// Levels sit on a winding road through ten lands of 10 levels each (1-100), each with its own
+// ground, scenery and pillar stone; past 100 the lands come round again as "II", "III" and so on.
+const REGION=10,MAP_MIN=100;
 const TERRAINS=[
  {name:'Meadow',ground:'#8DCB6A',ground2:'#7BBB59',sky:'#BFE6FF',road:'#F4E4B6',roadE:'#C7AE73',deco:['tree','tree','bush','flower','flower','rock'],
   pillar:{g0:'#CDBF9E',g1:'#F7EFD8',g2:'#E9DEC2',g3:'#B3A37D',rim:'#FFF9E8',lip:'#EADFC3',rimD:'#A0905F',edge:'#8F7F58',winE:'#7D6C45',sill:'rgba(255,255,240,.75)',o0:'#24321A',o1:'#4E6A30',hov:'#5DB86A'}},
  {name:'Beach',ground:'#F2DB9E',ground2:'#E8CD86',sky:'#9FDBFF',road:'#FFFFFF',roadE:'#D9C08A',deco:['palm','palm','shell','wave','rock','shell'],sea:true,
   pillar:{g0:'#C3D4E1',g1:'#FFFFFF',g2:'#EDF4F9',g3:'#A8BDCD',rim:'#FFFFFF',lip:'#DCEAF3',rimD:'#2E7FB8',edge:'#6F9BBA',winE:'#2E7FB8',sill:'rgba(255,255,255,.95)',o0:'#0C324D',o1:'#2A6E96',hov:'#2E9BD8'}},
+ {name:'Jungle',ground:'#3F8F3A',ground2:'#347A31',sky:'#9FE0A0',road:'#C9A66B',roadE:'#7A5A2E',deco:['jtree','jtree','fern','fern','bloom','rock'],
+  pillar:{g0:'#5E7F4F',g1:'#A9C79A',g2:'#86A877',g3:'#46643A',rim:'#C2DDB2',lip:'#97B888',rimD:'#2F4A26',edge:'#36522C',winE:'#2A4321',sill:'rgba(200,240,180,.7)',o0:'#0E1F0A',o1:'#2E4A20',hov:'#7BD66A'}},
  {name:'Desert',ground:'#EDB872',ground2:'#E0A55C',sky:'#FFE2A8',road:'#FFE9C4',roadE:'#B97C3E',deco:['cactus','cactus','dune','rock','dune','skull'],
   pillar:{g0:'#C9793F',g1:'#F3B676',g2:'#E29C59',g3:'#A35B2A',rim:'#F9C891',lip:'#E3A464',rimD:'#83441D',edge:'#83441D',winE:'#6A3312',sill:'rgba(255,224,176,.85)',o0:'#341605',o1:'#6B3716',hov:'#FFB14A'}},
+ {name:'Autumn Woods',ground:'#D9893B',ground2:'#C77630',sky:'#FFD9A8',road:'#F5E1C0',roadE:'#9C5B22',deco:['atree','atree','leaves','mushroom','pumpkin','leaves'],
+  pillar:{g0:'#8A5530',g1:'#D69A68',g2:'#B97C4C',g3:'#6B3E1F',rim:'#E8B587',lip:'#C98A57',rimD:'#4E2C14',edge:'#5A3318',winE:'#4A270F',sill:'rgba(255,214,170,.7)',o0:'#2A1206',o1:'#5C2E12',hov:'#FF9A3C'}},
  {name:'Snowy Peaks',ground:'#E9F3FA',ground2:'#D5E7F3',sky:'#CFE9FF',road:'#B8D4E8',roadE:'#8FB2CC',deco:['pine','pine','snowman','flake','pine','rock'],
   pillar:{g0:'#98C1DC',g1:'#EAF7FF',g2:'#CAE6F7',g3:'#7AA6C6',rim:'#FFFFFF',lip:'#D6EDFA',rimD:'#668FB0',edge:'#668FB0',winE:'#4A7393',sill:'rgba(255,255,255,.95)',o0:'#0E2236',o1:'#2B4E6E',hov:'#7CC8FF'}},
+ {name:'Crystal Caves',ground:'#2F3D5C',ground2:'#27334F',sky:'#7FD8E8',road:'#5E7AA8',roadE:'#1E2A44',deco:['crystal','crystal','gem','rock','crystal','gem'],
+  pillar:{g0:'#3E6D8C',g1:'#9CE3F2',g2:'#6FBFD6',g3:'#2B4F6B',rim:'#C9F4FF',lip:'#8AD4E8',rimD:'#1B3550',edge:'#1F3B57',winE:'#B48CFF',sill:'rgba(200,240,255,.8)',o0:'#081428',o1:'#22345E',hov:'#9CF0FF'}},
  {name:'Volcano',ground:'#4A3A3A',ground2:'#3A2C2D',sky:'#FF8A4C',road:'#6B5452',roadE:'#2A1F20',deco:['cone','lava','rock','rock','lava','cone'],
   pillar:{g0:'#2A2226',g1:'#504247',g2:'#3B3035',g3:'#191316',rim:'#5E4E54',lip:'#40343A',rimD:'#110C0E',edge:'#110C0E',winE:'#FF6A1A',sill:'rgba(255,120,40,.65)',o0:'#180502',o1:'#5C1A06',hov:'#FF7A2E'}},
  {name:'Candy Land',ground:'#FFC9DE',ground2:'#FFB3D0',sky:'#FFE3F0',road:'#FFFFFF',roadE:'#E58AB0',deco:['lolly','cane','gum','lolly','gum','cane'],
@@ -1437,6 +1445,15 @@ const DECO={
  palm:()=>`<path d="M0 18 Q-4 2 4 -16" stroke="#8A5A2B" stroke-width="5" fill="none" stroke-linecap="round"/>${[-150,-100,-40,10,60].map(a=>`<ellipse rx="15" ry="5" cx="${(4+Math.cos(a*Math.PI/180)*13).toFixed(1)}" cy="${(-16+Math.sin(a*Math.PI/180)*9).toFixed(1)}" transform="rotate(${a} ${(4+Math.cos(a*Math.PI/180)*13).toFixed(1)} ${(-16+Math.sin(a*Math.PI/180)*9).toFixed(1)})" fill="#3FA34D"/>`).join('')}<circle cx="3" cy="-13" r="3" fill="#6B3E16"/>`,
  shell:()=>`<path d="M-8 5 Q0 -12 8 5 Z" fill="#FFB3A6" stroke="#E07F70" stroke-width="1.5"/><path d="M0 5V-5M-4 5L-2 -3M4 5L2 -3" stroke="#E07F70" stroke-width="1.2"/>`,
  wave:()=>`<path d="M-14 0 q3.5 -5 7 0 t7 0 t7 0 t7 0" stroke="rgba(255,255,255,.8)" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+ jtree:()=>`<rect x="-3.5" y="-2" width="7" height="20" rx="2" fill="#5A3A1C"/><circle r="15" cy="-12" fill="#1F6B2A"/><circle r="9" cx="-9" cy="-6" fill="#2A8A35"/><circle r="8" cx="9" cy="-8" fill="#2A8A35"/><path d="M-12 -4 q-2 10 1 18M8 -4 q3 9 0 16" stroke="#3FA34D" stroke-width="2" fill="none"/>`,
+ fern:()=>`${[-50,-25,0,25,50].map(a=>`<path d="M0 8 Q${(Math.sin(a*Math.PI/180)*10).toFixed(1)} -4 ${(Math.sin(a*Math.PI/180)*18).toFixed(1)} -14" stroke="#2E8B3A" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')}`,
+ bloom:()=>`<circle r="3.5" fill="#FFE27A"/>${[0,1,2,3,4].map(i=>`<ellipse rx="3.4" ry="6" cx="${(Math.cos(i*1.256)*6).toFixed(1)}" cy="${(Math.sin(i*1.256)*6).toFixed(1)}" transform="rotate(${(i*72+90).toFixed(0)} ${(Math.cos(i*1.256)*6).toFixed(1)} ${(Math.sin(i*1.256)*6).toFixed(1)})" fill="#FF4E6B"/>`).join('')}`,
+ atree:()=>`<rect x="-3" y="0" width="6" height="16" rx="2" fill="#6B3E1F"/><circle r="14" cy="-7" fill="#E8592B"/><circle r="8" cx="-6" cy="-12" fill="#FFA23A"/><circle r="6" cx="7" cy="-4" fill="#C9401F"/>`,
+ leaves:()=>`<ellipse rx="4" ry="2" cx="-6" cy="2" fill="#E8592B" transform="rotate(30 -6 2)"/><ellipse rx="4" ry="2" cx="4" cy="-2" fill="#FFA23A" transform="rotate(-20 4 -2)"/><ellipse rx="4" ry="2" cx="2" cy="6" fill="#C9401F"/>`,
+ mushroom:()=>`<rect x="-3" y="-2" width="6" height="10" rx="2" fill="#FFF1DC"/><path d="M-11 -1 Q0 -16 11 -1 Z" fill="#D7263D"/><circle cx="-4" cy="-6" r="1.8" fill="#fff"/><circle cx="4" cy="-5" r="1.5" fill="#fff"/>`,
+ pumpkin:()=>`<ellipse rx="11" ry="8" fill="#FF8A1E"/><ellipse rx="5" ry="8" fill="#F27A10"/><rect x="-1.5" y="-12" width="3" height="5" rx="1" fill="#4F7A2A"/>`,
+ crystal:()=>`<path d="M-8 10 L-10 -6 L-5 -16 L-1 -6 Z" fill="#9CF0FF" opacity=".9"/><path d="M-2 10 L0 -20 L6 -8 L5 10 Z" fill="#B48CFF" opacity=".9"/><path d="M4 10 L9 -4 L13 4 L10 10 Z" fill="#6FD6F0" opacity=".9"/><path d="M0 -20 L2 -6 L0 10" stroke="rgba(255,255,255,.6)" stroke-width="1.2" fill="none"/>`,
+ gem:()=>`<path d="M-6 -2 L-3 -6 H3 L6 -2 L0 6 Z" fill="#FF8AD8"/><path d="M-6 -2 H6 M-3 -6 L0 6 L3 -6" stroke="rgba(255,255,255,.55)" stroke-width="1" fill="none"/>`,
  cactus:()=>`<rect x="-5" y="-22" width="10" height="34" rx="5" fill="#3E9B4F"/><path d="M-5 -4 H-12 V-14" stroke="#3E9B4F" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 0 H11 V-10" stroke="#3E9B4F" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
  dune:()=>`<path d="M-30 8 Q-8 -12 30 8 Z" fill="rgba(255,240,200,.45)"/>`,
  skull:()=>`<circle r="6" cy="-2" fill="#FFF6E2"/><rect x="-3.5" y="2" width="7" height="4" rx="1" fill="#FFF6E2"/><circle cx="-2.2" cy="-2" r="1.5" fill="#6A3312"/><circle cx="2.2" cy="-2" r="1.5" fill="#6A3312"/>`,
@@ -1453,7 +1470,7 @@ const DECO={
  planet:()=>`<circle r="10" fill="#FF9DC7"/><ellipse rx="18" ry="5" fill="none" stroke="#FFE27A" stroke-width="2.5" transform="rotate(-18)"/>`,
 };
 function mapGeo(){
- const el=$('lvList'),W=Math.min(640,el.clientWidth||360),top=Math.max(REGION*(regionOf(save.max)+2),save.max+8);
+ const el=$('lvList'),W=Math.min(640,el.clientWidth||360),top=Math.max(MAP_MIN,REGION*(regionOf(save.max)+2),save.max+8);
  const H=MBOT+MTOP+(top-1)*MSTEP+(regionOf(top)+1)*MBAN;
  const y=L=>H-MBOT-(L-1)*MSTEP-regionOf(L)*MBAN-MBAN*.2;
  const x=L=>W/2+Math.min(W*.3,150)*Math.sin((L-1)*.72);
