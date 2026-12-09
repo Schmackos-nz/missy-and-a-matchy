@@ -71,7 +71,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .amp{display:inline-grid;place-items:center;height:1.5em;padding:0 .55em;border-radius:99px;background:#fff;color:var(--field);font-size:.42em;line-height:1;vertical-align:.4em;margin:0 .05em;text-shadow:none;box-shadow:0 3px 0 rgba(90,10,10,.22)}
 .tag{margin:8px 0 0;font-weight:800;font-size:17px;color:var(--muted)}
 #heroSlot{flex:1;min-height:200px;position:relative}
-#heroCap{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:6px;background:var(--card);border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px;white-space:nowrap;box-shadow:0 3px 0 var(--line)}
+#heroCap{position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:6px;background:var(--card);border-radius:99px;padding:6px 14px;font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.12),0 4px 12px -6px rgba(0,0,0,.3)}
 .actions{display:grid;gap:12px}
 .primary{--c:#4DBB2F;--e:#2A7414;border-radius:24px;padding:12px 16px;display:flex;align-items:center;gap:14px;font-family:Fredoka,Nunito,sans-serif;font-size:28px;font-weight:600}
 .primary .pl{width:48px;height:48px;border-radius:50%;background:linear-gradient(#fff,#E8F3E2);color:var(--c);display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.1),0 2px 0 var(--e)}
@@ -120,6 +120,9 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .sw[aria-checked=true]{background:linear-gradient(#3A9A22,#5FD13F);border-color:#2A7414}.sw[aria-checked=true]::after{left:25px}
 .danger{--c:#FF5A4E;--e:#B02E24;width:100%;margin-top:14px;padding:13px;border-radius:18px;font:600 18px Fredoka,Nunito,sans-serif}
 .danger.arm{--c:#E0281C;--e:#8E140C}
+.sethd{font:700 14px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:20px 6px 8px}
+.pcname{position:fixed;z-index:60;left:0;top:0;display:flex;align-items:center;gap:8px;padding:8px 13px;border-radius:12px;background:rgba(20,15,30,.94);color:#fff;font:800 16px Nunito,system-ui,sans-serif;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.pcname.on{opacity:1}.pcname i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;flex:none}.pcname small{display:block;font-size:13px;font-weight:700;opacity:.8}
 .note{color:var(--muted);font-size:14px;font-weight:700;text-align:center;margin-top:18px}
 
 /* game */
@@ -162,7 +165,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .pip.on{background:radial-gradient(circle at 35% 30%,#9CF0A8,#22B86A 60%,#178A4E);border-color:#136E3E;box-shadow:0 2px 0 #136E3E;transform:scale(1.12)}
 .pip.on svg{opacity:1}
 .boardwrap{flex:1;position:relative;width:100%;max-width:760px;margin:0 auto}
-#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#board{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:6px 14px 14px;width:100%;max-width:560px;margin:0 auto}
 .tool{border-radius:18px;padding:8px 4px 7px;display:grid;justify-items:center;gap:1px;font:600 15px/1.2 Fredoka,Nunito,sans-serif}
 #gUndo{--c:#2F95E8;--e:#185C9E}#gRestart{--c:#FF9419;--e:#B45A00}#gBoost{--c:#A05EE0;--e:#62309E}
@@ -365,8 +368,13 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .skcard b{font:700 17px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
 .skcard small{flex:1;color:var(--muted);font-size:12px;font-weight:700;line-height:1.3;margin-bottom:4px}
 .skcard .price{width:100%}
+.sndpv{width:100%;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:14px;background:linear-gradient(160deg,color-mix(in srgb,#A05EE0 22%,transparent),color-mix(in srgb,#2F95E8 14%,transparent));color:var(--ink)}
+.sndpv>svg{width:58px;height:58px;stroke-width:1.6}
+.sndpv span{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;background:var(--card);font:600 14px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.sndpv span svg{width:14px;height:14px;fill:currentColor}
+.sndpv:active{transform:scale(.97)}
 #skins .top h2{flex:1}
-.sktabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px;background:rgba(127,127,127,.2);border-radius:11px;padding:2px;margin:0 14px 12px;max-width:520px;align-self:center;width:calc(100% - 28px)}
+.sktabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;background:rgba(127,127,127,.2);border-radius:11px;padding:2px;margin:0 14px 12px;max-width:520px;align-self:center;width:calc(100% - 28px)}
 .sktabs button{padding:8px;border-radius:9px;font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--ink);transition:background .2s}
 .sktabs button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
@@ -435,6 +443,19 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 .tool .cnt{background:#FF3B30;box-shadow:0 1px 3px rgba(0,0,0,.25);text-shadow:none;font-family:inherit}
 .coinpill .pls{background:#34C759;border:0;text-shadow:none}
 .lt{--c:var(--card)}.lt.cur{text-shadow:none}
+/* Gloss: the shapes stay flat (no thick 3D edge), but every coloured button is lit like the candy
+   pieces: lighter at the top, a soft glassy highlight over the top half, a bright rim along the
+   top edge and a faint shade along the bottom. */
+.primary,.tile,.tool,.ibtn,.ghost,.danger,.price,.coinpill,.mjump{--gl:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.13);
+ background:linear-gradient(180deg,color-mix(in srgb,var(--c) 70%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 88%,#000));
+ box-shadow:var(--gl),0 1px 2px rgba(0,0,0,.14),0 6px 16px -6px color-mix(in srgb,var(--c) 70%,transparent)}
+.primary::before,.tile::before,.tool::before,.ibtn::before,.ghost::before,.danger::before,.price::before,.coinpill::before,.mjump::before{display:block;content:'';position:absolute;z-index:-1;left:3px;right:3px;top:2px;height:47%;
+ border-radius:inherit;border-bottom-left-radius:40% 8px;border-bottom-right-radius:40% 8px;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.08));pointer-events:none}
+.primary:active,.tile:active,.tool:active,.ibtn:active,.ghost:active,.danger:active,.price:active,.coinpill:active{box-shadow:var(--gl),0 1px 2px rgba(0,0,0,.12)}
+@media (hover:hover){
+ .primary:not(:disabled):hover,.tile:hover,.tool:not(:disabled):hover,.ibtn:hover,.ghost:not(:disabled):hover,.danger:hover,.price:not(:disabled):hover,.coinpill:hover{box-shadow:var(--gl),0 1px 2px rgba(0,0,0,.12),0 8px 20px -6px color-mix(in srgb,var(--c) 75%,transparent)}
+ .primary:not(:disabled):hover:active,.tile:hover:active,.tool:not(:disabled):hover:active,.ibtn:hover:active,.ghost:not(:disabled):hover:active,.danger:hover:active,.price:not(:disabled):hover:active,.coinpill:hover:active{box-shadow:var(--gl),0 1px 2px rgba(0,0,0,.12)}
+}
 .moves{background:var(--card);border:0;border-radius:12px;padding:4px 10px;box-shadow:0 1px 2px rgba(0,0,0,.12),0 4px 12px -6px rgba(0,0,0,.25)}
 .moves b{font:700 20px/1.1 -apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .moves span{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;font-weight:600;font-size:12px}
@@ -485,7 +506,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 
 <section id="skins" class="screen">
  <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Skins</h2><button class="coinpill" id="skCoins" aria-label="Coins: open the coin shop"><svg class="cn"><use href="#coin"/></svg><b class="coinN">0</b><span class="pls">+</span></button></div>
- <div class="sktabs" role="tablist"><button role="tab" data-tab="jar" class="on">Jars</button><button role="tab" data-tab="shape">Shapes</button><button role="tab" data-tab="map">Map</button></div>
+ <div class="sktabs" role="tablist"><button role="tab" data-tab="jar" class="on">Jars</button><button role="tab" data-tab="shape">Shapes</button><button role="tab" data-tab="map">Map</button><button role="tab" data-tab="sound">Sounds</button></div>
  <div class="scroll-y"><div class="skgrid" id="skGrid"></div></div>
 </section>
 <section id="friends" class="screen">
@@ -509,6 +530,10 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <div class="set"><div><b>Vibration</b><small>A little buzz on each move</small></div><button class="sw" role="switch" data-k="vib" aria-label="Vibration"></button></div>
   <div class="set"><div><b>Show where it fits</b><small>Outline the jars a lifted piece can go to</small></div><button class="sw" role="switch" data-k="hints" aria-label="Show where it fits"></button></div>
   <div class="set"><div><b>Slot windows</b><small>A little window for every slot, on any jar skin</small></div><button class="sw" role="switch" data-k="slots" aria-label="Slot windows"></button></div>
+  <h3 class="sethd">Colour help</h3>
+  <div class="set"><div><b>Colour-blind colours</b><small>A palette that stays clear with red-green or blue-yellow colour blindness</small></div><button class="sw" role="switch" data-k="cb" aria-label="Colour-blind colours"></button></div>
+  <div class="set"><div><b>Colour letters</b><small>Each piece shows its colour's letter in the corner</small></div><button class="sw" role="switch" data-k="cbm" aria-label="Colour letters"></button></div>
+  <div class="set"><div><b>Hold to name</b><small>Press and hold a piece to see its colour and shape</small></div><button class="sw" role="switch" data-k="hold" aria-label="Hold to name"></button></div>
   <button class="danger" id="resetBtn">Reset progress</button>
   <p class="note">Levels never run out. Every level is built from its number, so level 40 is the same puzzle for everyone.</p>
   </div>
@@ -528,6 +553,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 </section>
 
 <section id="game" class="screen">
+ <div class="pcname" id="pcName" role="status" aria-live="polite"></div>
  <header class="hud">
   <button class="ibtn" id="gHome" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5v8.5a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></button>
   <button class="ibtn" id="gFb" aria-label="Report a bug or idea"><svg class="i" viewBox="0 0 24 24"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/></svg></button>
@@ -880,13 +906,19 @@ function without(cols,mv,gone){const c=cols.map(x=>x.map(p=>p.id)),out=[];
 if(typeof document==='undefined'){globalThis.__SS={accepts,faded,stacks,wildJar,taboo,cfg,generate,complete,cleared,match,CAP,run,mess,replay,solve,pickSets,without};}
 else{
 const $=id=>document.getElementById(id);
+// Colour-blind palette: Okabe and Ito's eight colours, chosen to stay apart for red-green and
+// blue-yellow colour blindness. Their reddish purple stands in for pink, white for purple (their black
+// would vanish in the dark jars), and the red is a touch deeper than their vermillion so it can't pass for orange.
+const CO_STD=CO.map(c=>c.slice()),CO_CB=[['Red','#C8361A'],['Orange','#E69F00'],['Yellow','#F0E442'],['Green','#009E73'],['Sky','#56B4E9'],['Blue','#0072B2'],['Pink','#CC79A7'],['White','#F4F4F2']];
+function applyPalette(){(save.set.cb?CO_CB:CO_STD).forEach((v,i)=>{CO[i][0]=v[0];CO[i][1]=v[1]});spr.clear()}
+const cbMark=c=>{const n=CO[c][0];return n==='Pink'?'Pk':n==='Purple'?'Pu':n[0]};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SKEY='shapeshade.v1';
 // coins buy boosts; wallet is test money in cents for the coin shop (no real payments yet); rew lists the 10th levels already paid out
-let save={max:1,stars:{},sup:[],best:{},set:{sound:true,vib:true,hints:true},coins:0,wallet:50000,rew:[],tut:false,seen:[],skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic'],mskin:'classic',mskins:['classic']};
+let save={max:1,stars:{},sup:[],best:{},set:{sound:true,vib:true,hints:true},coins:0,wallet:50000,rew:[],tut:false,seen:[],skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic'],mskin:'classic',mskins:['classic'],snd:'classic',snds:['classic']};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save={max:Math.max(1,s.max|0),stars:s.stars||{},set:{...save.set,...(s.set||{})},
  coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,mapAt:s.mapAt|0,mapMax:s.mapMax|0,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[],sup:Array.isArray(s.sup)?s.sup:[],best:s.best&&typeof s.best==='object'?s.best:{},
- starsV:s.starsV|0,verSeen:typeof s.verSeen==='string'?s.verSeen:'',pid:typeof s.pid==='string'?s.pid:'',fcode:typeof s.fcode==='string'?s.fcode:'',pname:typeof s.pname==='string'?s.pname:'',friends:Array.isArray(s.friends)?s.friends:[],skin:typeof s.skin==='string'?s.skin:'jar',skins:Array.isArray(s.skins)?s.skins:['jar'],pskin:typeof s.pskin==='string'?s.pskin:'classic',pskins:Array.isArray(s.pskins)?s.pskins:['classic'],mskin:typeof s.mskin==='string'?s.mskin:'classic',mskins:Array.isArray(s.mskins)?s.mskins:['classic']};
+ starsV:s.starsV|0,verSeen:typeof s.verSeen==='string'?s.verSeen:'',pid:typeof s.pid==='string'?s.pid:'',fcode:typeof s.fcode==='string'?s.fcode:'',pname:typeof s.pname==='string'?s.pname:'',friends:Array.isArray(s.friends)?s.friends:[],skin:typeof s.skin==='string'?s.skin:'jar',skins:Array.isArray(s.skins)?s.skins:['jar'],pskin:typeof s.pskin==='string'?s.pskin:'classic',pskins:Array.isArray(s.pskins)?s.pskins:['classic'],mskin:typeof s.mskin==='string'?s.mskin:'classic',mskins:Array.isArray(s.mskins)?s.mskins:['classic'],snd:typeof s.snd==='string'?s.snd:'classic',snds:Array.isArray(s.snds)?s.snds:['classic']};
  // stars got easier (issue #3); old saves never kept move counts, so every cleared level goes up one star, once
  if(save.starsV<2){for(const k in save.stars)save.stars[k]=Math.min(3,(+save.stars[k]||0)+1);save.starsV=2}}catch(e){}
 if(!save.starsV)save.starsV=2;
@@ -999,7 +1031,11 @@ function sprite(s,c,size){
  sk.draw(g,s,c,r,px,col,P,d,lw);
  spr.set(key,cv);return cv;
 }
-function drawPiece(g,p,x,y,size){const cv=sprite(p.s,p.c,size),w=cv.width/DPR;g.drawImage(cv,x-w/2,y-w/2,w,w);if(p.nt>=0)noTouch(g,p.nt,x,y,size)}
+function drawPiece(g,p,x,y,size){const cv=sprite(p.s,p.c,size),w=cv.width/DPR;g.drawImage(cv,x-w/2,y-w/2,w,w);if(p.nt>=0)noTouch(g,p.nt,x,y,size);if(save.set.cbm&&p.s>=0)colourMark(g,p.c,x,y,size)}
+// colour marks (a setting): the colour's letter on a dark badge in the piece's lower right corner
+function colourMark(g,c,x,y,size){const t=cbMark(c),r=Math.max(6,size*.2),bx=x+size*.31,by=y+size*.31;
+ g.beginPath();g.arc(bx,by,r,0,Math.PI*2);g.fillStyle='rgba(22,16,32,.9)';g.fill();g.lineWidth=Math.max(1,size*.035);g.strokeStyle='#fff';g.stroke();
+ g.fillStyle='#fff';g.font=`800 ${Math.round(r*(t.length>1?1:1.25))}px Nunito,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,bx,by+r*.06)}
 // a no-touch piece wears the shape it shuns, crossed out in red
 function noTouch(g,v,x,y,size){const r=size*.27;
  g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle='rgba(30,22,40,.82)';g.fill();g.lineWidth=Math.max(1.5,size*.05);g.strokeStyle='#fff';g.stroke();
@@ -1229,15 +1265,16 @@ const ease=k=>k<.5?2*k*k:1-((2-2*k)**2)/2;
 /* ---------- audio + haptics ---------- */
 let AC=null;
 function unlockAudio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{})}
+const sndOn=()=>(save.set.sound||sndForce)&&!!AC;
 function tone(f,d,type,v,f2,delay){
- if(!save.set.sound||!AC)return;
+ if(!sndOn())return;
  const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();
  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.03);
 }
 const pent=d=>{const P=[0,2,4,7,9];return 2**((12*Math.floor(d/5)+P[d%5])/12)};
-const sfx={
+const SND_CLASSIC={
  pick:()=>tone(520,.1,'sine',.16,820),
  place:()=>{tone(300,.13,'triangle',.2,200);tone(900,.05,'sine',.05)},
  drop:()=>tone(420,.08,'sine',.08,300),
@@ -1250,7 +1287,82 @@ const sfx={
  colour:(d)=>{const f=392*pent(d);tone(f,.5,'sine',.11);tone(f*2.76,.3,'sine',.035,0,.005);tone(f*5.4,.14,'sine',.018,0,.01)},
  coin:()=>{tone(988,.08,'square',.05);tone(1319,.28,'square',.05,0,.08)},
  win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i>4?.45:.18,'triangle',.14,0,i*.09)),
+ undo:()=>{tone(420,.08,'sine',.08,300);tone(300,.1,'sine',.06,220,.06)},
+ boost:()=>[660,880,1175,1568].forEach((f,i)=>tone(f,.14,'triangle',.1,0,i*.05)),
 };
+
+// Sound packs (bought in Skins). Every game moment has its own sound in each pack: lifting a piece,
+// setting it back, a shape match, a colour match, a plain landing, a refused move, a finished set,
+// a won level, coins, undo, boosts and menu taps. Anything a pack leaves out falls back to Classic.
+const noise=(d,v,f,delay,q)=>{if(!sndOn())return;const t=AC.currentTime+(delay||0),n=Math.ceil(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);
+ for(let k=0;k<n;k++)a[k]=Math.random()*2-1;const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=b;bp.type='bandpass';bp.frequency.value=f||1200;bp.Q.value=q||1.2;
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);src.connect(bp).connect(g).connect(AC.destination);src.start(t);src.stop(t+d+.02)};
+const mar=(f,dl,v)=>{tone(f,.5,'sine',v,0,dl);tone(f*3.98,.09,'sine',v*.28,0,dl);tone(f*9.9,.025,'triangle',v*.08,0,dl)};
+const blk=(f,dl,v=.22)=>{tone(f,.06,'triangle',v,f*.82,dl);noise(.025,v*.25,f*2.2,dl,3)};
+const bell=(f,dl,v,len=1.2)=>{tone(f,len,'sine',v,0,dl);tone(f*2.76,len*.5,'sine',v*.3,0,dl);tone(f*5.4,len*.22,'sine',v*.12,0,dl)};
+const sqk=(f,d,dl,v=.11)=>{tone(f,d*.5,'sine',v,f*1.6,dl);tone(f*1.6,d*.5,'sine',v,f*1.15,(dl||0)+d*.5)};
+const honk=(f,dl)=>{tone(f,.2,'sawtooth',.06,f*.88,dl);tone(f*1.01,.2,'square',.035,f*.88,dl)};
+const SOUNDS=[
+ {id:'classic',name:'Classic',cost:0,blurb:'Knocks for shapes, bells for colours',fx:SND_CLASSIC},
+ {id:'bubble',name:'Bubble pop',cost:80,blurb:'Bloops, pops and fizz',fx:{
+  pick:()=>tone(260,.09,'sine',.18,720),drop:()=>tone(700,.08,'sine',.1,300),place:()=>tone(520,.12,'sine',.18,170),
+  shape:d=>{const f=220*pent(d);tone(f,.09,'sine',.22,f*2.6);tone(f*1.5,.05,'sine',.06,f*3,.05)},
+  colour:d=>{const f=330*pent(d);[.7,1,1.3].forEach((m,i)=>tone(f*m,.09,'sine',.15,f*m*2.4,i*.07))},
+  bad:()=>{tone(180,.24,'sine',.16,85);tone(196,.2,'sine',.06,95,.03)},ui:()=>tone(500,.05,'sine',.1,1100),
+  done:()=>{for(let i=0;i<6;i++){const f=300+i*130;tone(f,.08,'sine',.15,f*2.5,i*.06)}noise(.4,.05,4000,.1,.8)},
+  coin:()=>{tone(900,.06,'sine',.12,1800);tone(1200,.1,'sine',.1,2400,.06)},
+  win:()=>{for(let i=0;i<11;i++){const f=262*pent(i);tone(f,.1,'sine',.15,f*2.4,i*.07)}noise(.8,.05,5000,.3,.7)},
+  undo:()=>tone(900,.14,'sine',.1,240),boost:()=>{noise(.5,.08,3500,0,.6);for(let i=0;i<4;i++)tone(400+i*200,.07,'sine',.12,(400+i*200)*2.5,.1+i*.06)}}},
+ {id:'retro',name:'8-bit arcade',cost:100,blurb:'Chunky square-wave bleeps',fx:{
+  pick:()=>{tone(440,.05,'square',.06);tone(660,.05,'square',.06,0,.05)},drop:()=>{tone(660,.05,'square',.06);tone(440,.06,'square',.06,0,.05)},
+  place:()=>tone(220,.08,'square',.07,180),
+  shape:d=>{const f=262*pent(d);tone(f,.08,'square',.07);tone(f*2,.06,'square',.045,0,.06)},
+  colour:d=>{const f=262*pent(d);[1,1.25,1.5,2].forEach((m,i)=>tone(f*m*2,.045,'square',.05,0,i*.035))},
+  bad:()=>{tone(110,.22,'square',.08,80);noise(.12,.06,600,0,.8)},ui:()=>tone(1046,.03,'square',.04),
+  done:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.07,'square',.06,0,i*.05)),
+  coin:()=>{tone(988,.07,'square',.07);tone(1319,.3,'square',.07,0,.07)},
+  win:()=>[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i===6?.5:.11,'square',.07,0,i*.11)),
+  undo:()=>tone(880,.14,'square',.05,220),boost:()=>tone(200,.35,'square',.06,1600)}},
+ {id:'marimba',name:'Wood & marimba',cost:120,blurb:'Wood blocks and warm mallet notes',fx:{
+  pick:()=>blk(900),drop:()=>blk(700,0,.16),place:()=>blk(480),
+  shape:d=>{blk(330*pent(d),0,.26);mar(165*pent(d),0,.06)},colour:d=>mar(262*pent(d),0,.24),
+  bad:()=>{blk(190);blk(170,.07)},ui:()=>blk(1250,0,.1),
+  done:()=>[0,2,4,5].forEach((k,i)=>mar(392*pent(k),i*.08,.2)),
+  coin:()=>{mar(1047,0,.16);mar(1568,.08,.16)},
+  win:()=>[0,2,4,5,7,9,10].forEach((k,i)=>mar(262*pent(k),i*.1,.22)),
+  undo:()=>{blk(600);blk(800,.06)},boost:()=>[0,1,2,3,4].forEach((k,i)=>mar(523*pent(k),i*.05,.15))}},
+ {id:'chimes',name:'Wind chimes',cost:150,blurb:'Ringing bells with a long shimmer',fx:{
+  pick:()=>bell(1568,0,.06,.4),drop:()=>bell(1175,0,.05,.4),place:()=>bell(784,0,.08,.6),
+  shape:d=>bell(523*pent(d),0,.1,.9),colour:d=>{const f=784*pent(d);bell(f,0,.08,1.4);bell(f*1.5,.04,.035,1)},
+  bad:()=>{tone(220,.3,'triangle',.08,200);tone(233,.3,'triangle',.06,0,.02)},ui:()=>bell(2093,0,.03,.25),
+  done:()=>[0,2,4,7,9].forEach((k,i)=>bell(784*pent(k),i*.09,.07,1.3)),
+  coin:()=>{bell(1760,0,.07,.6);bell(2637,.08,.06,.8)},
+  win:()=>[0,2,4,5,7,9,10,12].forEach((k,i)=>bell(523*pent(k),i*.11,.08,1.8)),
+  undo:()=>{bell(1175,0,.05,.4);bell(880,.07,.05,.5)},boost:()=>[7,9,10,12,14].forEach((k,i)=>bell(523*pent(k),i*.04,.05,.8))}},
+ {id:'space',name:'Space',cost:180,blurb:'Lasers, warps and starlight',fx:{
+  pick:()=>tone(400,.15,'sine',.12,1200),drop:()=>tone(1200,.15,'sine',.1,400),place:()=>tone(150,.18,'triangle',.18,60),
+  shape:d=>{const f=180*pent(d);tone(f*4,.12,'sawtooth',.045,f);tone(f,.2,'sine',.12)},
+  colour:d=>{const f=360*pent(d);tone(f,.45,'sine',.1,f*1.02);tone(f*1.5,.4,'sine',.05,f*1.49,.05)},
+  bad:()=>tone(90,.3,'sawtooth',.06,50),ui:()=>tone(1500,.04,'sine',.05,2200),
+  done:()=>{tone(200,.5,'sine',.12,1600);tone(400,.5,'triangle',.05,3200,.05)},
+  coin:()=>{tone(1400,.08,'sine',.08,2000);tone(2100,.25,'sine',.06,2800,.07)},
+  win:()=>{tone(150,.9,'sine',.12,1200);[0,2,4,7,9,12].forEach((k,i)=>tone(523*pent(k),.3,'sine',.08,0,.3+i*.09))},
+  undo:()=>tone(900,.25,'sine',.08,200),boost:()=>{tone(100,.6,'sawtooth',.045,2000);tone(200,.6,'sine',.1,4000)}}},
+ {id:'squeak',name:'Squeaky toys',cost:200,blurb:'Squeaks and honks, very silly',fx:{
+  pick:()=>sqk(800,.12),drop:()=>sqk(900,.1,0,.08),place:()=>honk(220),
+  shape:d=>honk(160*pent(d)),colour:d=>sqk(600*pent(d),.16),
+  bad:()=>{honk(110);honk(98,.16)},ui:()=>sqk(1200,.06,0,.05),
+  done:()=>[0,2,4].forEach((k,i)=>sqk(700*pent(k),.12,i*.1)),
+  coin:()=>{sqk(1500,.08);sqk(2000,.1,.08)},
+  win:()=>{[0,2,4,7].forEach((k,i)=>honk(196*pent(k),i*.16));[0,4,7].forEach((k,i)=>sqk(900*pent(k),.12,.7+i*.1))},
+  undo:()=>{tone(1300,.2,'sine',.1,600)},boost:()=>tone(300,.5,'sine',.12,1800)}},
+];
+let sndPeek=null,sndForce=false;
+const curSnd=()=>SOUNDS.find(k=>k.id===(sndPeek||save.snd))||SOUNDS[0];
+const sfx=new Proxy({},{get:(_,k)=>(...a)=>{const f=curSnd().fx[k]||SND_CLASSIC[k];if(f)f(...a)}});
+// a short listen in the store: lift, shape match, colour match, finished set
+function hearPack(id){unlockAudio();const go=(fn,ms)=>setTimeout(()=>{sndPeek=id;sndForce=true;try{fn()}finally{sndPeek=null;sndForce=false}},ms);
+ go(()=>sfx.pick(),0);go(()=>sfx.shape(2),320);go(()=>sfx.colour(4),680);go(()=>sfx.done(),1100)}
 function buzz(p){if(save.set.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 document.addEventListener('pointerdown',unlockAudio,true);
 
@@ -1479,7 +1591,7 @@ function move(a,b){
 function undo(){
  if(!G||G.won||G.showing||!G.hist.length)return;closeModals();
  const[a,b]=G.hist.pop(),from=slot(b,stk(b).length-1),p=stk(b).pop();stk(a).push(p);G.moves=Math.max(0,G.moves-1);// undo is free: the move comes back off the count
- addAnim(p,from,slot(a,stk(a).length-1));G.sel=-1;refreshDone();sfx.drop();hud();
+ addAnim(p,from,slot(a,stk(a).length-1));G.sel=-1;refreshDone();sfx.undo();hud();
 }
 // sets still to build on the board: the auto-finish boost takes some off
 const need=()=>G.k.N-G.auto;
@@ -1551,6 +1663,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.23',d:'2026-12-10',items:['Sound packs in Skins: Bubble pop, 8-bit arcade, Wood & marimba, Wind chimes, Space and Squeaky toys, each with a Listen button','Every pack has its own sounds for lifting, shape and colour matches, refused moves, finished sets, wins, coins, undo and boosts','Colour help in Settings: colour-blind colours, colour letters on every piece, and press and hold a piece to see its colour and shape','Glossy buttons to match the candy pieces, and a flat caption under the front-page demo']},
  {v:'1.22',d:'2026-12-10',items:['Cleaner glass: no shine streaks on the Glass jar, Test tube, Potion bottle, Ice and Royal gold skins','New setting, Slot windows: a little window for every slot, on any jar skin','The Stone pillar skin is a plain carved column now (turn on Slot windows for the classic look)','The Pixel shape skin is redrawn as crisp pixel art so every shape is easy to tell apart','The Candy stick jar skin is retired: if you had it, you are back on the glass jar and your 150 coins are refunded']},
  {v:'1.21',d:'2026-12-10',items:['How to play moved into Settings, as its own tab','Your star total sits at the top of the home screen, and the levels-cleared line is gone','The front-page demo plays every 20 seconds and fills a whole jar','The game is now called Missy a Matchy','A cleaner front screen: no red header, and faint shapes drift across the whole screen','The logo letters stand on their own, without the glass jar behind them']},
  {v:'1.20',d:'2026-12-10',items:['Every letter of the logo is its own pill bottle with a coloured cap','The game is now called Dude Match My Jar','The logo jar is filled with a jumble of pieces, in your shape skin']},
@@ -1643,11 +1756,11 @@ function buyBoost(id){
  const b=BOOSTS.find(x=>x.id===id);if(!G||G.won||!b||boostWhy(b))return;
  if(save.coins<b.cost){openShop();return}
  save.coins-=b.cost;persist();closeModals();G.sel=-1;(G.used=G.used||[]).push(id);
- if(id==='bank'){G.hasBank=true;layout();hud();sfx.ui();toast('Bank added: tap it to park a lifted piece',2000)}
- else if(id==='par'){G.par+=3;hud();sfx.coin();toast(`★★★ now at ${threeAt(G.par)} moves`,1600)}
- else if(id==='room'){const r=room();G.par+=r.par;G.limit+=r.moves;hud();sfx.coin();toast(`★★★ at ${threeAt(G.par)} · ${G.limit-G.moves} moves left`,1800)}
+ if(id==='bank'){G.hasBank=true;layout();hud();sfx.boost();toast('Bank added: tap it to park a lifted piece',2000)}
+ else if(id==='par'){G.par+=3;hud();sfx.boost();toast(`★★★ now at ${threeAt(G.par)} moves`,1600)}
+ else if(id==='room'){const r=room();G.par+=r.par;G.limit+=r.moves;hud();sfx.boost();toast(`★★★ at ${threeAt(G.par)} · ${G.limit-G.moves} moves left`,1800)}
  else if(id==='show'){if(!showSolution()){save.coins+=b.cost;G.used=G.used.filter(x=>x!==id);persist();toast('No solution found from here. Your coins are back.',2200)}}
- else if(id==='pluck'){G.pluck=true;sfx.ui();toast('Tap the piece you want to lift out',2400)}
+ else if(id==='pluck'){G.pluck=true;sfx.boost();toast('Tap the piece you want to lift out',2400)}
  else autoFinish();
  renderCoins();
 }
@@ -1739,13 +1852,31 @@ cv.addEventListener('pointermove',e=>{if(!G||!LAY||e.pointerType!=='mouse')retur
  const inR=h=>x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h;hovI=-1;LAY.cols.forEach((c,i)=>{if(inR(c.hit))hovI=i});
  cv.style.cursor=hovI!==-1||inR(LAY.bank.hit)?'pointer':''});
 cv.addEventListener('pointerleave',()=>{hovI=-1;cv.style.cursor=''});
+// With Hold to name on, a tap waits for the finger to lift (so a hold never moves anything),
+// and holding still on a piece for under half a second names its colour and shape.
+let holdP=null,holdT=0,nameT=0;
+function pieceAt(i,y){if(i===BK)return G.bank[0]?{p:G.bank[0],...slot(BK,0)}:null;const col=i>=0?G.cols[i]:null;if(!col||!col.length)return null;
+ let j=-1,bd=LAY.gap*.75;col.forEach((_,k)=>{const d=Math.abs(slot(i,k).y-y);if(d<bd){bd=d;j=k}});return j<0?null:{p:col[j],...slot(i,j)}}
+function nameText(p){if(p.s<0)return['#3B3646','A dud','It matches nothing'];
+ return[CO[p.c][1],`${CO[p.c][0]} ${SHN[p.s].toLowerCase()}`,p.nt>=0?`Can never touch a ${SHN[p.nt].toLowerCase()}`:'']}
+function showName(q){const[c,t,sub]=nameText(q.p),el=$('pcName'),r=cv.getBoundingClientRect();
+ el.innerHTML=`<i style="background:${c}"></i><div>${t}${sub?`<small>${sub}</small>`:''}</div>`;
+ const x=r.left+q.x,y=r.top+q.y-LAY.ps*.75,w=el.offsetWidth,h=el.offsetHeight;
+ el.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,x-w/2)))+'px';el.style.top=Math.round(Math.max(8,y-h))+'px';el.classList.add('on');clearTimeout(nameT)}
+function hideName(ms){clearTimeout(nameT);nameT=setTimeout(()=>$('pcName').classList.remove('on'),ms||0)}
 cv.addEventListener('pointerdown',e=>{
  if(!G||!LAY)return;e.preventDefault();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  const inR=h=>x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h;
  let hit=-1;LAY.cols.forEach((c,i)=>{if(inR(c.hit))hit=i});if(inR(LAY.bank.hit))hit=BK;
  if(G.pluck&&!G.won&&!G.showing){pluckAt(hit,y);return}
- tap(hit);
+ if(!save.set.hold||G.showing){tap(hit);return}
+ clearTimeout(holdT);holdP={hit,y,cx:e.clientX,cy:e.clientY,held:false,id:e.pointerId};
+ holdT=setTimeout(()=>{if(!holdP||!G)return;const q=pieceAt(holdP.hit,holdP.y);if(q){holdP.held=true;showName(q);buzz(10)}},450);
 });
+cv.addEventListener('pointermove',e=>{if(holdP&&!holdP.held&&Math.hypot(e.clientX-holdP.cx,e.clientY-holdP.cy)>14)clearTimeout(holdT)});
+addEventListener('pointerup',e=>{if(!holdP||e.pointerId!==holdP.id)return;clearTimeout(holdT);const h=holdP;holdP=null;if(h.held)hideName(900);else if(G&&cur==='game')tap(h.hit)});
+addEventListener('pointercancel',()=>{clearTimeout(holdT);if(holdP&&holdP.held)hideName(300);holdP=null});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* ---------- home hero ---------- */
 const hcv=$('homeCv'),hctx=hcv.getContext('2d');
@@ -2038,13 +2169,17 @@ function walkTo(L,then){
 }
 /* ---------- skins store ---------- */
 let skTab='jar';
-const skList=()=>skTab==='jar'?{list:SKINS,own:save.skins,cur:save.skin}:skTab==='map'?{list:MAP_SKINS,own:save.mskins,cur:save.mskin}:{list:SHAPE_SKINS,own:save.pskins,cur:save.pskin};
+const skList=()=>skTab==='jar'?{list:SKINS,own:save.skins,cur:save.skin}:skTab==='sound'?{list:SOUNDS,own:save.snds,cur:save.snd}:skTab==='map'?{list:MAP_SKINS,own:save.mskins,cur:save.mskin}:{list:SHAPE_SKINS,own:save.pskins,cur:save.pskin};
 function renderSkins(){const{list,own:owned,cur:using}=skList();
  $('skGrid').innerHTML=list.map(k=>{const own=owned.includes(k.id)||!k.cost,on=using===k.id;
-  return`<div class="skcard${on?' on':''}">${skTab==='map'?miniMap(k):`<canvas data-pv="${k.id}"></canvas>`}<b>${k.name}</b><small>${k.blurb}</small>
+  return`<div class="skcard${on?' on':''}">${skTab==='map'?miniMap(k):skTab==='sound'?sndCard(k):`<canvas data-pv="${k.id}"></canvas>`}<b>${k.name}</b><small>${k.blurb}</small>
   <button class="price${own?' cash':save.coins<k.cost?' short':''}" data-sk="${k.id}"${on?' disabled':''} aria-label="${k.name}: ${on?'in use':own?'use it':k.cost+' coins'}">${on?'In use':own?'Use':coinSvg+k.cost}</button></div>`}).join('');
  drawSkinPreviews();
 }
+const SND_ICON={classic:'M5 9h4l5-4v14l-5-4H5z M17 9a4 4 0 0 1 0 6',bubble:'M8 15a3 3 0 1 0 .01 0 M15 8a4 4 0 1 0 .01 0 M16.5 17a1.5 1.5 0 1 0 .01 0',retro:'M4 8h16v9H4z M8 11v3 M6.5 12.5h3 M15 11.5h.01 M17 13.5h.01',
+ marimba:'M4 7h3v11H4z M9 9h3v9H9z M14 11h3v7h-3z M18 4l-4 5',chimes:'M5 4h14 M8 4v8 M12 4v12 M16 4v6 M8 14h.01 M12 18h.01 M16 12h.01',space:'M12 3c3 3 4 7 3 12H9C8 10 9 6 12 3z M9 15l-2 3h3 M15 15l2 3h-3 M12 9h.01',
+ squeak:'M7 13c0-4 3-7 6-7s5 2 5 5-3 6-7 6c-2 0-4-1-4-4z M9 17l-2 3 M13 10h.01'};
+const sndCard=k=>`<button class="sndpv" data-hear="${k.id}" aria-label="Listen to ${k.name}"><svg class="i" viewBox="0 0 24 24"><path d="${SND_ICON[k.id]}"/></svg><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Listen</span></button>`;
 const PV=[{s:0,c:0},{s:0,c:3},{s:2,c:1},{s:4,c:2}];
 // a little patch of meadow in the map skin's style, for the store
 function miniMap(k){const T=TERRAINS[0],rd='M28 170 C40 105 125 118 108 66 S66 -4 92 -20';
@@ -2071,7 +2206,7 @@ function drawSkinPreviews(){
 function skinLoop(){if(cur!=='skins')return;drawSkinPreviews();requestAnimationFrame(skinLoop)}
 function pickSkin(id){const{list,own}=skList(),k=list.find(x=>x.id===id);if(!k)return;
  if(!own.includes(id)&&k.cost){if(save.coins<k.cost){openShop();return}save.coins-=k.cost;own.push(id);sfx.coin();toast(`${k.name} unlocked!`,1500)}else sfx.ui();
- if(skTab==='jar')save.skin=id;else if(skTab==='map')save.mskin=id;else save.pskin=id;persist();renderCoins();renderSkins()}
+ if(skTab==='jar')save.skin=id;else if(skTab==='map')save.mskin=id;else if(skTab==='sound'){save.snd=id;if(save.set.sound)setTimeout(()=>sfx.done(),120)}else save.pskin=id;persist();renderCoins();renderSkins()}
 /* ---------- friends ---------- */
 // Your device keeps a secret id (pid) and gets a public friend code from the server. Friends see each
 // other's level and stars; yours are sent whenever you finish a level, once you've opened Friends.
@@ -2135,7 +2270,7 @@ $('levelsBtn').onclick=()=>{sfx.ui();show('levels')};
 $('friendsBtn').onclick=()=>{sfx.ui();openFriends()};
 $('hSkins').onclick=()=>{sfx.ui();show('skins')};
 $('skCoins').onclick=openShop;
-document.querySelectorAll('.sktabs button').forEach(b=>b.onclick=()=>{skTab=b.dataset.tab;sfx.ui();document.querySelectorAll('.sktabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});renderSkins();$('skins').querySelector('.scroll-y').scrollTop=0});
+document.querySelectorAll('#skins .sktabs button').forEach(b=>b.onclick=()=>{skTab=b.dataset.tab;sfx.ui();document.querySelectorAll('#skins .sktabs button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',x===b)});renderSkins();$('skins').querySelector('.scroll-y').scrollTop=0});
 $('skGrid').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(b&&!b.disabled)pickSkin(b.dataset.sk)});
 $('frRefresh').onclick=()=>{sfx.ui();loadFriends()};
 $('frAdd').addEventListener('submit',e=>{e.preventDefault();addFriend($('frIn').value)});
@@ -2160,7 +2295,7 @@ $('mJump').onclick=()=>{sfx.ui();if(MAP)mapScrollTo(MAP.y(save.max))};
  el.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault();dragged=false}},true);
  el.addEventListener('dragstart',e=>e.preventDefault());}
 $('lvList').addEventListener('click',e=>{if(walking)return;if(e.target.closest('#mStart')){sfx.ui();startTutorial();return}const b=e.target.closest('[data-l]');if(b){sfx.ui();const L=+b.dataset.l;walkTo(L,()=>startLevel(L))}});
-document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{save.set[b.dataset.k]=!save.set[b.dataset.k];persist();renderSettings();sfx.ui();if(b.dataset.k==='vib'&&save.set.vib)buzz(20);if(b.dataset.k==='slots'&&setTab==='how')drawHow()});
+document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{save.set[b.dataset.k]=!save.set[b.dataset.k];persist();renderSettings();sfx.ui();if(b.dataset.k==='vib'&&save.set.vib)buzz(20);if(b.dataset.k==='cb')applyPalette();if((b.dataset.k==='slots'||b.dataset.k==='cb'||b.dataset.k==='cbm')&&setTab==='how')drawHow()});
 let armT=0;$('resetBtn').onclick=()=>{const b=$('resetBtn');
  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase all levels and stars';clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('arm');b.textContent='Reset progress'},3000);return}
  clearTimeout(armT);save={...save,max:1,stars:{},sup:[],best:{}};persist();/* coins and the test wallet are kept, like purchases */G=null;b.classList.remove('arm');b.textContent='Progress reset';setTimeout(()=>b.textContent='Reset progress',1500)};
@@ -2187,7 +2322,7 @@ const reTheme=()=>{if(cur==='settings'&&setTab==='how')drawHow()};
 new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',reTheme);
 function frame(t){if(ad)adTick(t);else if(cur==='game')drawBoard(t);else if(cur==='home')drawHero(t);drawFx(t);requestAnimationFrame(frame)}
-renderHome();requestAnimationFrame(frame);if(pendingAdd)setTimeout(openFriends,300);
+applyPalette();renderHome();requestAnimationFrame(frame);if(pendingAdd)setTimeout(openFriends,300);
 }
 }
 </script>
