@@ -11,13 +11,30 @@ jobs:
     runs-on: ubuntu-latest
     env:
       HAS_CF: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+      HAS_BOT: ${{ secrets.DISCORD_BOT_TOKEN != '' && secrets.DISCORD_CHANNEL_ID != '' }}
     steps:
       - if: env.HAS_CF != 'true'
         run: echo "::notice::CLOUDFLARE_API_TOKEN is not set yet, so the worker was not deployed."
       - uses: actions/checkout@v4
         if: env.HAS_CF == 'true'
       - uses: cloudflare/wrangler-action@v3
-        if: env.HAS_CF == 'true'
+        if: env.HAS_CF == 'true' && env.HAS_BOT == 'true'
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: worker
+          secrets: |
+            DISCORD_WEBHOOK_URL
+            GH_ISSUES_TOKEN
+            DISCORD_BOT_TOKEN
+            DISCORD_CHANNEL_ID
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          GH_ISSUES_TOKEN: ${{ secrets.GH_ISSUES_TOKEN }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: ${{ secrets.DISCORD_CHANNEL_ID }}
+      # until the bot's secrets are set, deploy the form relay on its own
+      - uses: cloudflare/wrangler-action@v3
+        if: env.HAS_CF == 'true' && env.HAS_BOT != 'true'
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           workingDirectory: worker

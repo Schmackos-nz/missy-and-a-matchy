@@ -8,3 +8,6 @@ compatibility_date = "2025-06-01"
 [vars]
 GH_REPO = "Schmackos-nz/missy-and-a-matchy"
 ALLOWED_ORIGINS = "https://schmackos-nz.github.io"
+
+[triggers]
+crons = ["* * * * *"] # the Discord bot checks the feedback channel every minute
