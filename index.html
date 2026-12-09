@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Shape &amp; Shade</title>
-<meta name="claude:search" content="Shape &amp; Shade is an endless mobile sorting puzzle. Players tap columns to move chunky coloured shapes, stacking a piece only onto the same shape or the same colour, and a column glows green as a set once it holds five of one shape or five of one colour. Levels grow from 2 to 10 columns to finish, adding shapes and colours as they go. Coins from every 10th level, adverts or the coin shop buy boosts: an extra column, a looser par, more moves under the move limit, or two sets finished automatically. Chunky 3D tokens sit in glass tubes, with glossy candy-style buttons, in the family of ball-sort and water-sort puzzles.">
+<meta name="claude:search" content="Shape &amp; Shade is an endless mobile sorting puzzle. Players tap columns to move chunky coloured shapes, stacking a piece only onto the same shape or the same colour, and a column glows green as a set once it holds five of one shape or five of one colour. Levels grow from 2 to 10 columns to finish, adding shapes and colours as they go. Coins from every 10th level, adverts or the coin shop buy boosts: a one-piece bank, a looser par, more moves under the move limit, or two sets finished automatically. Chunky 3D tokens sit in glass tubes, with glossy candy-style buttons, in the family of ball-sort and water-sort puzzles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -144,6 +144,16 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .ghost{--c:#2F95E8;--e:#185C9E;border-radius:18px;padding:12px;font:600 18px Fredoka,Nunito,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
 #wMenu,#sRestart{--c:#FF9419;--e:#B45A00}
 .ghost svg{width:20px;height:20px}
+/* hover, for mouse and trackpad only: buttons rise and brighten; pressing still pushes them down */
+@media (hover:hover){
+ .primary:not(:disabled):hover,.tile:hover,.tool:not(:disabled):hover,.ibtn:hover,.lt:not(.lock):hover,.ghost:not(:disabled):hover,.danger:hover{filter:brightness(1.08) saturate(1.06);transform:translateY(-2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.14),0 7px 0 var(--e),0 13px 18px var(--shadow)}
+ .primary:not(:disabled):hover:active,.tile:hover:active,.tool:not(:disabled):hover:active,.ibtn:hover:active,.lt:not(.lock):hover:active,.ghost:not(:disabled):hover:active,.danger:hover:active{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.14),0 1px 0 var(--e),0 3px 6px var(--shadow)}
+ .price:not(:disabled):hover,.coinpill:hover{filter:brightness(1.08) saturate(1.06);transform:translateY(-2px);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 6px 0 var(--e),0 10px 14px var(--shadow)}
+ .price:not(:disabled):hover:active,.coinpill:hover:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 1px 0 var(--e)}
+ .sw:hover{filter:brightness(1.07)}
+ .adx:hover{background:rgba(255,255,255,.26)}
+ .brow:has(.price:not(:disabled):hover){box-shadow:inset 0 2px 4px rgba(0,0,0,.08),0 0 0 2px var(--line)}
+}
 /* coins, boosts, shop, advert */
 .coinpill{--c:#FFC23A;--e:#B97800;position:relative;isolation:isolate;display:flex;align-items:center;gap:6px;color:#fff;border:2px solid var(--e);border-radius:99px;padding:3px 4px 3px 4px;font:700 18px Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 var(--e);background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 50%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 4px 0 var(--e),0 7px 12px var(--shadow);transition:transform .08s,box-shadow .08s}
 .coinpill:active{transform:translateY(3px);box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 1px 0 var(--e)}
@@ -235,7 +245,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <div class="card"><canvas data-mini="5"></canvas><div><h3>Tall columns</h3><p>Some levels have a column that holds 6 or 7. It only counts as a set when every spot is filled, so you need the extras. The purple tag shows how full it is.</p></div></div>
   <div class="card"><canvas data-mini="6"></canvas><div><h3>Black duds</h3><p>Duds have no shape and no colour. Nothing stacks on them except another dud, and they never count toward a set. Park them in an empty column.</p></div></div>
   <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets glowing at the same time, with every coloured piece in a set. Levels add shapes and colours as you climb, with the odd breather and the odd tough one along the way. Finish within par for three stars. Each level also has a move limit, from 1.5 to 2.5 times par depending on how hard it is. Undo is free and gives the move back.</p></div></div>
-  <div class="card wide"><div><h3>Coins and boosts</h3><p>Stuck? Tap Boosts to spend coins on an extra column, a bank that holds one piece, par +3, breathing room (a much higher par and many more moves), or two sets finished for you. Boosts never cost you a star. Earn coins by clearing every 10th level, by watching an advert, or in the coin shop.</p></div></div>
+  <div class="card wide"><div><h3>Coins and boosts</h3><p>Stuck? Tap Boosts to spend coins on a bank that holds one piece, par +3, breathing room (a much higher par and many more moves), or two sets finished for you. Boosts never cost you a star. Earn coins by clearing every 10th level, by watching an advert, or in the coin shop.</p></div></div>
  </div>
 </section>
 
@@ -551,38 +561,53 @@ function sprite(s,c,size){
 function drawPiece(g,p,x,y,size){const cv=sprite(p.s,p.c,size),w=cv.width/DPR;g.drawImage(cv,x-w/2,y-w/2,w,w)}
 function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
 function pal(){return isDark()
- ?{t0:'#3A3153',t1:'#2A2340',edge:'#4D4368',lip:'#453B61',shadow:'rgba(0,0,0,.4)',hint:'#FF7A6E',ok:'#3DDC84',okD:'#1E9E5A',glow:'rgba(61,220,132,.75)',d0:'#24402F',d1:'#1B3125',ink:'#FFF1E2',tag:'#8E5BD6',tagD:'#5B3399',bank:'#2E2744',bankD:'#1B1628',well:'#211B31',g0:'#221B33',g1:'#433A5E',g2:'#2C2541',g3:'#1A1528',hi:'rgba(255,255,255,.2)',rim:'#5A4E7C',rimD:'#2E2645',muted:'#B6AACB'}
- :{t0:'#FFFFFF',t1:'#F6E9D9',edge:'#E6D2BB',lip:'#FFFFFF',shadow:'rgba(110,60,20,.15)',hint:'#FF5A4E',ok:'#22B86A',okD:'#178A4E',glow:'rgba(34,184,106,.6)',d0:'#F0FBF4',d1:'#D3F2DF',ink:'#2A2140',tag:'#A05EE0',tagD:'#62309E',bank:'#FBEEDD',bankD:'#DDC4A4',well:'#EBD8C0',g0:'#E6D3BC',g1:'#FFFFFF',g2:'#FAF0E3',g3:'#D8C1A5',hi:'rgba(255,255,255,.75)',rim:'#FFFFFF',rimD:'#D9C2A5',muted:'#76698C'}}
+ ?{t0:'#3A3153',t1:'#2A2340',edge:'#4D4368',lip:'#453B61',shadow:'rgba(0,0,0,.4)',hint:'#FF7A6E',ok:'#3DDC84',okD:'#1E9E5A',glow:'rgba(61,220,132,.75)',d0:'#24402F',d1:'#1B3125',ink:'#FFF1E2',tag:'#8E5BD6',tagD:'#5B3399',bank:'#2E2744',bankD:'#1B1628',well:'#211B31',g0:'#221B33',g1:'#433A5E',g2:'#2C2541',g3:'#1A1528',hi:'rgba(255,255,255,.2)',rim:'#5A4E7C',rimD:'#2E2645',muted:'#B6AACB',o0:'#0B0812',o1:'#241C36',winE:'#120D1C',sill:'rgba(160,140,210,.35)',hov:'#9C8AD8'}
+ :{t0:'#FFFFFF',t1:'#F6E9D9',edge:'#E6D2BB',lip:'#FFFFFF',shadow:'rgba(110,60,20,.15)',hint:'#FF5A4E',ok:'#22B86A',okD:'#178A4E',glow:'rgba(34,184,106,.6)',d0:'#F0FBF4',d1:'#D3F2DF',ink:'#2A2140',tag:'#A05EE0',tagD:'#62309E',bank:'#FBEEDD',bankD:'#DDC4A4',well:'#EBD8C0',g0:'#E6D3BC',g1:'#FFFFFF',g2:'#FAF0E3',g3:'#D8C1A5',hi:'rgba(255,255,255,.75)',rim:'#FFFFFF',rimD:'#D9C2A5',muted:'#76698C',o0:'#4E3B2E',o1:'#8F7660',winE:'#B39878',sill:'rgba(255,255,255,.9)',hov:'#C9905E'}}
 function rr(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-// a glass cylinder: tube() paints the shadow and the inside wall, glass() goes over the pieces
+// A stone pillar with a little window at every slot. tube() paints the pillar and the dark
+// recesses behind the pieces; glass() goes over them: window lips, base, capital and outline.
+// Every caller sizes a column the same way (width 1.22 piece, pitch 1.04 piece), so the
+// windows can be found from the pillar's own size.
+const PIN=.8;// a piece shows a little smaller than its slot, so it sits inside its window
+function windows(top,w,h){const ps=w/1.22,gap=ps*1.04,cap=Math.round((h-ps*.32)/gap),ow=ps*.9,oh=ps*.86,out=[];
+ for(let j=0;j<cap;j++)out.push({x:-ow/2,y:top+h-ps*.16-gap*(j+.5)-oh/2,w:ow,h:oh,r:ow*.24});return{ps,out}}
 function tube(g,P,x,top,w,h,o){
- g.fillStyle=P.shadow;g.beginPath();g.ellipse(x,top+h+w*.04,w*.72,w*.16,0,0,Math.PI*2);g.fill();
+ const{out}=windows(top,w,h);
+ g.fillStyle=P.shadow;g.beginPath();g.ellipse(x,top+h+w*.14,w*.82,w*.15,0,0,Math.PI*2);g.fill();
  const gr=g.createLinearGradient(x-w/2,0,x+w/2,0);
  if(o.done){gr.addColorStop(0,P.d1);gr.addColorStop(.3,P.d0);gr.addColorStop(1,P.d1)}
- else{gr.addColorStop(0,P.g0);gr.addColorStop(.28,P.g1);gr.addColorStop(.62,P.g2);gr.addColorStop(1,P.g3)}
- rr(g,x-w/2,top,w,h,w*.36);g.fillStyle=gr;
- if(o.done){g.save();g.shadowColor=P.glow;g.shadowBlur=w*(.35+.25*(o.pulse||0));g.fill();g.fill();g.restore()}else g.fill();
- // the floor of the tube, seen from a little above
- g.save();rr(g,x-w/2,top,w,h,w*.36);g.clip();g.fillStyle='rgba(0,0,0,.07)';g.beginPath();g.ellipse(x,top+h-w*.1,w*.42,w*.12,0,0,Math.PI*2);g.fill();g.restore();
+ else{gr.addColorStop(0,P.g0);gr.addColorStop(.3,P.g1);gr.addColorStop(.66,P.g2);gr.addColorStop(1,P.g3)}
+ rr(g,x-w/2,top,w,h,w*.08);g.fillStyle=gr;
+ if(o.done){g.save();g.shadowColor=P.glow;g.shadowBlur=w*(.35+.25*(o.pulse||0));g.fill();g.restore()}
+ g.fill();
+ // two shallow flutes down the face, broken by the windows
+ g.save();rr(g,x-w/2,top,w,h,w*.08);g.clip();g.fillStyle='rgba(0,0,0,.05)';g.fillRect(x-w*.47,top,w*.05,h);g.fillRect(x+w*.42,top,w*.05,h);g.restore();
+ for(const s of out){const hg=g.createLinearGradient(0,s.y,0,s.y+s.h);hg.addColorStop(0,P.o0);hg.addColorStop(1,P.o1);
+  rr(g,x+s.x,s.y,s.w,s.h,s.r);g.fillStyle=hg;g.fill()}
 }
 function glass(g,P,x,top,w,h,o){
- g.save();rr(g,x-w/2,top,w,h,w*.36);g.clip();
- const sh=g.createLinearGradient(x-w/2,0,x+w/2,0);sh.addColorStop(0,'rgba(0,0,0,.16)');sh.addColorStop(.16,'rgba(0,0,0,0)');sh.addColorStop(.8,'rgba(0,0,0,0)');sh.addColorStop(1,'rgba(0,0,0,.2)');
- g.fillStyle=sh;g.fillRect(x-w/2,top,w,h);
- const hl=g.createLinearGradient(0,top,0,top+h);hl.addColorStop(0,P.hi);hl.addColorStop(1,'rgba(255,255,255,0)');
- g.fillStyle=hl;rr(g,x-w*.37,top+w*.22,w*.12,h-w*.55,w*.06);g.fill();
- g.globalAlpha=.6;rr(g,x+w*.27,top+w*.3,w*.05,h*.5,w*.03);g.fill();g.globalAlpha=1;
- g.restore();
- rr(g,x-w/2,top,w,h,w*.36);
+ const{ps,out}=windows(top,w,h),lw=Math.max(1.2,ps*.045);
+ for(const s of out){const wx=x+s.x;
+  // the pillar's wall casts a shadow onto the piece from the top of the window
+  g.save();rr(g,wx,s.y,s.w,s.h,s.r);g.clip();
+  const sg=g.createLinearGradient(0,s.y,0,s.y+s.h*.32);sg.addColorStop(0,'rgba(0,0,0,.5)');sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.fillRect(wx,s.y,s.w,s.h*.32);
+  const lg=g.createLinearGradient(wx,0,wx+s.w*.22,0);lg.addColorStop(0,'rgba(0,0,0,.28)');lg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=lg;g.fillRect(wx,s.y,s.w*.22,s.h);
+  g.restore();
+  rr(g,wx,s.y,s.w,s.h,s.r);g.lineWidth=lw;g.strokeStyle=o.done?P.okD:P.winE;g.stroke();
+  // a lit sill under each window
+  g.beginPath();g.moveTo(wx+s.r,s.y+s.h+lw*1.1);g.lineTo(wx+s.w-s.r,s.y+s.h+lw*1.1);g.lineWidth=lw;g.strokeStyle=P.sill;g.lineCap='round';g.stroke();g.lineCap='butt';
+ }
+ rr(g,x-w/2,top,w,h,w*.08);
  if(o.hint){g.setLineDash([5,4]);g.lineWidth=2.5;g.strokeStyle=P.hint}
- else{g.lineWidth=o.done?3:o.sel?2.6:2;g.strokeStyle=o.done?P.ok:o.sel?P.hint:P.edge}
+ else{g.lineWidth=o.done?3:o.sel||o.hov?2.6:2;g.strokeStyle=o.done?P.ok:o.sel?P.hint:o.hov?P.hov:P.edge}
  g.stroke();g.setLineDash([]);
- // rim: a thick ring with its own side, top face and the dark mouth of the tube
- const rw=w*1.14,rh=w*.22,ry=top-w*.09,rd=w*.07;
- rr(g,x-rw/2,ry+rd,rw,rh,rh/2);g.fillStyle=o.done?P.okD:P.rimD;g.fill();
- const rg=g.createLinearGradient(0,ry,0,ry+rh);rg.addColorStop(0,o.done?shade(P.ok,.35):P.rim);rg.addColorStop(1,o.done?P.ok:P.lip);
- rr(g,x-rw/2,ry,rw,rh,rh/2);g.fillStyle=rg;g.fill();g.lineWidth=1.5;g.strokeStyle=o.done?P.okD:P.edge;g.stroke();
- g.fillStyle=o.done?'rgba(0,60,25,.35)':'rgba(40,20,60,.18)';g.beginPath();g.ellipse(x,ry+rh*.52,w*.4,rh*.2,0,0,Math.PI*2);g.fill();
+ // base and capital: wider slabs with a front face and a darker underside
+ const slab=(y,sw,sh)=>{const d=sh*.32;
+  rr(g,x-sw/2,y+d,sw,sh,sh*.3);g.fillStyle=o.done?P.okD:P.rimD;g.fill();
+  const sg=g.createLinearGradient(0,y,0,y+sh);sg.addColorStop(0,o.done?shade(P.ok,.35):P.rim);sg.addColorStop(1,o.done?P.ok:P.lip);
+  rr(g,x-sw/2,y,sw,sh,sh*.3);g.fillStyle=sg;g.fill();g.lineWidth=1.5;g.strokeStyle=o.done?P.okD:P.edge;g.stroke()};
+ slab(top+h-w*.1,w*1.16,w*.2);
+ slab(top-w*.14,w*1.2,w*.2);
 }
 function dish(g,P,x,y,w,h,o){
  const d=Math.max(4,h*.1);
@@ -620,6 +645,7 @@ function tone(f,d,type,v,f2,delay){
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.03);
 }
+const pent=d=>{const P=[0,2,4,7,9];return 2**((12*Math.floor(d/5)+P[d%5])/12)};
 const sfx={
  pick:()=>tone(520,.1,'sine',.16,820),
  place:()=>{tone(300,.13,'triangle',.2,200);tone(900,.05,'sine',.05)},
@@ -627,6 +653,10 @@ const sfx={
  bad:()=>{tone(160,.16,'square',.05,110);tone(150,.16,'sawtooth',.03,100,.02)},
  ui:()=>tone(880,.05,'sine',.06),
  done:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.14,0,i*.07)),
+ // landing sounds: a wooden knock for a shape match, a bell for a colour match, both for both.
+ // The note comes from the shape or colour, on a pentatonic scale, and climbs as the column fills.
+ shape:(d)=>{const f=196*pent(d);tone(f,.16,'triangle',.22,f*.62);tone(f*2.01,.05,'square',.035);tone(f*3.2,.03,'sine',.05)},
+ colour:(d)=>{const f=392*pent(d);tone(f,.5,'sine',.11);tone(f*2.76,.3,'sine',.035,0,.005);tone(f*5.4,.14,'sine',.018,0,.01)},
  coin:()=>{tone(988,.08,'square',.05);tone(1319,.28,'square',.05,0,.08)},
  win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i>4?.45:.18,'triangle',.14,0,i*.09)),
 };
@@ -653,7 +683,7 @@ const clone=cols=>cols.map(c=>c.map(p=>({...p})));
 function startLevel(L){
  closeModals();
  const g=generate(L);
- G={L,init:clone(g.cols),cols:g.cols,caps0:g.caps.slice(),caps:g.caps.slice(),bank:[],par:g.par,k:g.k,hist:[],moves:0,sel:-1,boosted:false,won:false,done:[],sets:g.sets.map(x=>x.slice()),sol:g.sol,auto:0,limit:g.limit,par0:g.par,limit0:g.limit,hasBank:false};
+ G={L,init:clone(g.cols),cols:g.cols,caps0:g.caps.slice(),caps:g.caps.slice(),bank:[],par:g.par,k:g.k,hist:[],moves:0,sel:-1,won:false,done:[],sets:g.sets.map(x=>x.slice()),sol:g.sol,auto:0,limit:g.limit,par0:g.par,limit0:g.limit,hasBank:false};
  anims=[];shakes={};doneAt={};refreshDone();
  show('game');layout();hud();
  const k=G.k,prev=cfg(L-1);let msg=`Finish ${k.N} sets in ${G.limit} moves`,long=false;
@@ -686,7 +716,7 @@ function layout(){
  const bh=G.hasBank?Math.round(Math.min(92,Math.max(64,H*.14))):8,Hc=H-bh;
  const C=G.cols.length,rows=C<=6?1:2,per=Math.ceil(C/rows),cw=W/per,ch=Hc/rows;
  const MC=Math.max(...G.caps);
- const ps=Math.max(14,Math.min(cw*.72,ch*.94/(MC*1.04+1.55),64)),gap=ps*1.04,tw=ps*1.22,th=MC*gap+ps*.32,lift=ps*1.15;
+ const ps=Math.max(14,Math.min(cw*.68,ch*.94/(MC*1.04+1.55),64)),gap=ps*1.04,tw=ps*1.22,th=MC*gap+ps*.32,lift=ps*1.15;
  const cols=[];
  for(let i=0;i<C;i++){const row=Math.floor(i/per),idx=i%per,inRow=row<rows-1?per:C-per*(rows-1);
   const cth=G.caps[i]*gap+ps*.32,cx=W/2+(idx-(inRow-1)/2)*cw,top=row*ch+(ch-th-lift)/2+lift+th-cth;
@@ -705,10 +735,10 @@ function drawBoard(t){
  G.cols.forEach((col,i)=>{
   const c=LAY.cols[i],th=c.th;let ox=0;
   if(shakes[i]!==undefined){const e=(t-shakes[i])/340;if(e<1&&e>=0)ox=Math.sin(e*Math.PI*6)*(1-e)*ps*.2;else if(e>=1)delete shakes[i]}
-  tube(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel,pulse});
+  tube(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel,pulse});const hov=i===hovI;
   if(doneAt[i]!==undefined){const e=(t-doneAt[i])/700;if(e>=0&&e<1){g.save();g.globalAlpha=1-e;g.strokeStyle=P.ok;g.lineWidth=4;const s=e*ps*.6;rr(g,c.cx-tw/2-s,c.top-s,tw+s*2,th+s*2,tw*.4+s);g.stroke();g.restore()}else if(e>=1)delete doneAt[i]}
-  col.forEach((p,j)=>{if(moving.has(p.id)||(i===G.sel&&j===col.length-1))return;const s=slot(i,j);drawPiece(g,p,s.x+ox,s.y,ps)});
-  glass(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel});
+  col.forEach((p,j)=>{if(moving.has(p.id)||(i===G.sel&&j===col.length-1))return;const s=slot(i,j);drawPiece(g,p,s.x+ox,s.y,ps*PIN)});
+  glass(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel,hov});
   if(G.done[i])badge(g,P,c.cx,c.top-ps*.5,ps,G.done[i],col);
   else if(c.cap>CAP&&G.sel!==i)capTag(g,P,c.cx+ox,c.top-ps*.5,ps,c.cap,col.length);
  });
@@ -721,9 +751,9 @@ function drawBoard(t){
  if(G.sel!==-1){const col=stk(G.sel),p=col[col.length-1],l=liftP(G.sel),b=RM?0:Math.sin(t/210)*ps*.06;
   const sy=G.sel===BK?LAY.bank.y+LAY.bank.h*.3:LAY.cols[G.sel].top-ps*.02;
   g.fillStyle=P.shadow;g.beginPath();g.ellipse(l.x,sy,ps*.36,ps*.08,0,0,Math.PI*2);g.fill();
-  drawPiece(g,p,l.x,l.y+b,G.sel===BK?LAY.bank.bps*1.08:ps*1.08)}
+  drawPiece(g,p,l.x,l.y+b,G.sel===BK?LAY.bank.bps*1.08:ps*PIN*1.15)}
  anims=anims.filter(a=>{const e=Math.max(0,Math.min(1,(t-a.t0)/a.dur)),k=ease(e);
-  drawPiece(g,a.p,a.x0+(a.x1-a.x0)*k,a.y0+(a.y1-a.y0)*k-a.arc*Math.sin(Math.PI*k),ps);return e<1});
+  drawPiece(g,a.p,a.x0+(a.x1-a.x0)*k,a.y0+(a.y1-a.y0)*k-a.arc*Math.sin(Math.PI*k),ps*PIN*(1+.15*Math.sin(Math.PI*k)));return e<1});
 }
 function tap(i){
  if(!G||G.won)return;
@@ -736,8 +766,10 @@ function tap(i){
 }
 function shake(i){shakes[i]=performance.now();sfx.bad();buzz([16,40,16])}
 function move(a,b){
- const from=liftP(a),p=stk(a).pop();stk(b).push(p);addAnim(p,from,slot(b,stk(b).length-1));
- G.sel=-1;G.moves++;G.hist.push([a,b]);refreshDone();sfx.place();buzz(10);
+ const from=liftP(a),p=stk(a).pop(),q=stk(b)[stk(b).length-1];stk(b).push(p);addAnim(p,from,slot(b,stk(b).length-1));
+ G.sel=-1;G.moves++;G.hist.push([a,b]);refreshDone();buzz(10);
+ const h=stk(b).length-1,ss=q&&q.s===p.s&&!dud(p),sc=q&&q.c===p.c&&!dud(p);
+ if(ss)sfx.shape(p.s+h);if(sc)sfx.colour(p.c+h);if(!ss&&!sc)sfx.place();
  if(b>=0&&G.done[b]){
   const d=G.done[b],col=G.cols[b];doneAt[b]=performance.now()+200;
   setTimeout(()=>{if(!G||G.cols[b]!==col||!G.done[b])return;sfx.done();buzz([20,30,20]);const r=cv.getBoundingClientRect(),c=LAY.cols[b];
@@ -756,7 +788,7 @@ function undo(){
 }
 // sets still to build on the board: the auto-finish boost takes some off
 const need=()=>G.k.N-G.auto;
-// restart keeps what was bought: the extra column, the looser par, and the sets already taken off
+// restart keeps what was bought: the bank, the looser par and limit, and the sets already taken off
 function restart(){if(!G)return;closeModals();Object.assign(G,{cols:clone(G.init),caps:G.caps0.slice(),bank:[],hist:[],moves:0,sel:-1,won:false});anims=[];shakes={};doneAt={};refreshDone();layout();hud();sfx.ui()}
 function starsFor(){return G.moves<=G.par?3:G.moves<=Math.ceil(G.par*1.5)?2:1}
 function win(){
@@ -792,8 +824,6 @@ function closeModals(){document.querySelectorAll('.modal.on:not(#adM)').forEach(
 const AD_COINS=15,TENTH_COINS=100,AD_SECS=15;
 const coinSvg='<svg class="cn"><use href="#coin"/></svg>';
 const BOOSTS=[
- {id:'col',name:'Extra column',cost:40,icon:'<rect x="5" y="3.5" width="9" height="17" rx="3.5"/><path d="M19 9v6M16 12h6"/>',
-  desc:()=>'An empty column for the rest of this level.',why:()=>G.boosted?'Used':''},
  {id:'bank',name:'Bank',cost:50,icon:'<rect x="3.5" y="8" width="17" height="10" rx="5"/><path d="M8 13h8"/>',
   desc:()=>'A spare spot under the board that holds any one piece, for the rest of this level.',why:()=>G.hasBank?'Owned':''},
  {id:'par',name:'Par +3',cost:75,icon:'<path d="M6 21V3.5"/><path d="M6 4.5h11.5l-2.8 4 2.8 4H6"/>',
@@ -829,8 +859,7 @@ function buyBoost(id){
  const b=BOOSTS.find(x=>x.id===id);if(!G||G.won||!b||b.why())return;
  if(save.coins<b.cost){openShop();return}
  save.coins-=b.cost;persist();closeModals();G.sel=-1;
- if(id==='col'){G.cols.push([]);G.caps.push(CAP);G.init.push([]);G.caps0.push(CAP);G.boosted=true;refreshDone();layout();hud();sfx.ui();toast('Extra column added',1600)}
- else if(id==='bank'){G.hasBank=true;layout();hud();sfx.ui();toast('Bank added: tap it to park a lifted piece',2000)}
+ if(id==='bank'){G.hasBank=true;layout();hud();sfx.ui();toast('Bank added: tap it to park a lifted piece',2000)}
  else if(id==='par'){G.par+=3;hud();sfx.coin();toast(`Par is now ${G.par}`,1600)}
  else if(id==='room'){const r=room();G.par+=r.par;G.limit+=r.moves;hud();sfx.coin();toast(`Par ${G.par} · ${G.limit-G.moves} moves left`,1800)}
  else autoFinish();
@@ -881,6 +910,12 @@ function adTick(t){
  g.font=`800 ${Math.round(Math.min(16,w/26))}px Nunito,system-ui,sans-serif`;g.fillStyle='rgba(255,255,255,.75)';
  g.fillText('A stand-in until real adverts are set up.',w/2,h*.42+Math.min(40,w/9));
 }
+// mouse hover: outline the pillar under the pointer
+let hovI=-1;
+cv.addEventListener('pointermove',e=>{if(!G||!LAY||e.pointerType!=='mouse')return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ const inR=h=>x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h;hovI=-1;LAY.cols.forEach((c,i)=>{if(inR(c.hit))hovI=i});
+ cv.style.cursor=hovI!==-1||inR(LAY.bank.hit)?'pointer':''});
+cv.addEventListener('pointerleave',()=>{hovI=-1;cv.style.cursor=''});
 cv.addEventListener('pointerdown',e=>{
  if(!G||!LAY)return;e.preventDefault();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  const inR=h=>x>=h.x&&x<h.x+h.w&&y>=h.y&&y<h.y+h.h;
@@ -908,14 +943,14 @@ function drawHero(t){
  if(step!==heroStep){heroStep=step;$('heroCap').textContent=HM[step][2]}
  const st=heroState(step),[a,b]=HM[step],p=st[a][st[a].length-1];
  const sl=(i,j)=>({x:xs[i],y:top+th-ps*.16-gap*(j+.5)}),lf=i=>({x:xs[i],y:top-ps*.62});
- st.forEach((col,i)=>{tube(g,P,xs[i],top,tw,th,{});col.forEach((q,j)=>{if(i===a&&j===col.length-1)return;const s=sl(i,j);drawPiece(g,q,s.x,s.y,ps)});glass(g,P,xs[i],top,tw,th,{})});
+ st.forEach((col,i)=>{tube(g,P,xs[i],top,tw,th,{});col.forEach((q,j)=>{if(i===a&&j===col.length-1)return;const s=sl(i,j);drawPiece(g,q,s.x,s.y,ps*PIN)});glass(g,P,xs[i],top,tw,th,{})});
  const s0=sl(a,st[a].length-1),l0=lf(a),l1=lf(b),s1=sl(b,st[b].length);let pos;
  if(e<.2){const k=ease(e/.2);pos={x:s0.x,y:s0.y+(l0.y-s0.y)*k}}
  else if(e<.38)pos=l0;
  else if(e<.62){const k=ease((e-.38)/.24);pos={x:l0.x+(l1.x-l0.x)*k,y:l0.y-ps*.7*Math.sin(Math.PI*k)}}
  else if(e<.76){const k=ease((e-.62)/.14);pos={x:s1.x,y:l1.y+(s1.y-l1.y)*k}}
  else pos=s1;
- drawPiece(g,p,pos.x,pos.y,ps*(e>.15&&e<.7?1.07:1));
+ drawPiece(g,p,pos.x,pos.y,ps*PIN*(e>.15&&e<.7?1.15:1));
 }
 
 /* ---------- how-to minis ---------- */
@@ -934,15 +969,15 @@ function drawMini(c,o){
  const ps=Math.min(w/(n*1.9),(h-6)/(o.cap*1.04+1.75)),gap=ps*1.04,tw=ps*1.22,th=o.cap*gap+ps*.32,top=h-th-ps*.3;
  const xs=o.tubes.map((_,i)=>(i+.5)*w/n),sl=(i,j)=>({x:xs[i],y:top+th-ps*.16-gap*(j+.5)});
  if(o.bank){const x0=w*.28,dx=w*.74,dy=h*.68,dh2=ps*1.25,dw2=dh2*1.4;
-  tube(g,P,x0,top,tw,th,{});o.tubes[0].forEach((q,j)=>drawPiece(g,q,x0,top+th-ps*.16-gap*(j+.5),ps));glass(g,P,x0,top,tw,th,{});
+  tube(g,P,x0,top,tw,th,{});o.tubes[0].forEach((q,j)=>drawPiece(g,q,x0,top+th-ps*.16-gap*(j+.5),ps*PIN));glass(g,P,x0,top,tw,th,{});
   dish(g,P,dx,dy,dw2,dh2,{sel:true});drawPiece(g,o.bank,dx,dy,ps);
   g.strokeStyle=isDark()?'#4CC3D2':'#137C8B';g.lineWidth=2.5;g.setLineDash([4,4]);g.lineCap='round';g.beginPath();g.moveTo(x0+ps*.3,top-ps*.3);g.quadraticCurveTo(dx,top-ps*.6,dx,dy-dh2*.75);g.stroke();g.setLineDash([]);g.lineCap='butt';
   g.font='800 13px Nunito,system-ui,sans-serif';g.fillStyle=P.muted;g.textAlign='center';g.textBaseline='top';g.fillText('Bank',dx,dy+dh2/2+6);return}
- o.tubes.forEach((col,i)=>{tube(g,P,xs[i],top,tw,th,{done:o.done});col.forEach((q,j)=>{if(o.move&&i===o.move[0]&&j===col.length-1)return;const s=sl(i,j);drawPiece(g,q,s.x,s.y,ps)});glass(g,P,xs[i],top,tw,th,{done:o.done});
+ o.tubes.forEach((col,i)=>{tube(g,P,xs[i],top,tw,th,{done:o.done});col.forEach((q,j)=>{if(o.move&&i===o.move[0]&&j===col.length-1)return;const s=sl(i,j);drawPiece(g,q,s.x,s.y,ps*PIN)});glass(g,P,xs[i],top,tw,th,{done:o.done});
   if(o.done)badge(g,P,xs[i],top-ps*.55,ps,complete(col),col)});
  if(!o.move)return;
  const[a,b]=o.move,col=o.tubes[a],p=col[col.length-1],lx=xs[a],ly=top-ps*.68;
- drawPiece(g,p,lx,ly,ps);
+ drawPiece(g,p,lx,ly,ps*PIN*1.15);
  const ex=xs[b]-ps*.15,ey=top-ps*.25;
  g.strokeStyle=o.ok?(isDark()?'#4CC3D2':'#137C8B'):P.hint;g.lineWidth=2.5;g.setLineDash([4,4]);g.lineCap='round';
  g.beginPath();g.moveTo(lx+ps*.6,ly-ps*.1);g.quadraticCurveTo((lx+ex)/2+ps*.2,ly-ps*1.1,ex,ey);g.stroke();g.setLineDash([]);
