@@ -1903,7 +1903,7 @@ const boostWhy=b=>G.won?'Done':(G.used||[]).includes(b.id)?'Used':b.why();
 // after the first peek on a level, more peeks cost a third
 const bcost=b=>b.id==='show'&&G.peekPaid?Math.round(b.cost/3):b.cost;
 function renderBoosts(){
- $('bList').innerHTML=BOOSTS.map(b=>{const why=boostWhy(b),c=bcost(b),short=save.coins<c;
+ $('bList').innerHTML=BOOSTS.slice().sort((x,y)=>bcost(x)-bcost(y)).map(b=>{const why=boostWhy(b),c=bcost(b),short=save.coins<c;
   return`<div class="bcard${why?' used':''}"><span class="bi"><svg class="i" viewBox="0 0 24 24">${b.icon}</svg></span><b>${b.name}</b><small>${b.desc()}</small>
   <button class="price${short&&!why?' short':''}" data-b="${b.id}"${why?' disabled':''} aria-label="${b.name}: ${why||(c?c+' coins':'free')}">${why||(c?coinSvg+c:'Free')}</button></div>`}).join('');
 }
