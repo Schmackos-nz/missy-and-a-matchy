@@ -2452,6 +2452,11 @@ function shareCode(){
  else navigator.clipboard.writeText(text+' '+url).then(()=>frMsg('Invite link copied','good'),()=>frMsg(url));
 }
 // an invite link (?add=CODE) opens Friends and adds them
+// Developer skip: ?w=<code> jumps to a level. Codes are an FNV-1a hash of a salted level number,
+// so they can't be guessed by typing a level in. Every earlier level gets 2 or 3 stars.
+const devHash=t=>{let h=0x811c9dc5;for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)};
+let devSkip=0;{const m=/[?&]w=([a-z0-9]{4,8})/.exec(location.search);if(m){for(let L=2;L<=2000;L++)if(devHash('mm~warp~'+L)===m[1]){devSkip=L;break}history.replaceState(null,'',location.pathname)}}
+if(devSkip){for(let L=1;L<devSkip;L++)save.stars[L]=Math.max(save.stars[L]||0,2+(Math.random()<.5?1:0));save.max=Math.max(save.max,devSkip);save.tut=true;persist()}
 let pendingAdd='';{const m=/[?&]add=([A-Za-z0-9-]{6,7})/.exec(location.search);if(m){pendingAdd=m[1];history.replaceState(null,'',location.pathname)}}
 function renderSettings(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',String(!!save.set[b.dataset.k])));
  document.querySelectorAll('[data-v]').forEach(r=>{const v=Math.round(vol(r.dataset.v)*100);r.value=v;r.style.setProperty('--p',v+'%');r.parentNode.querySelector('output').textContent=v?v+'%':'Off'})}
@@ -2532,7 +2537,7 @@ const reTheme=()=>{if(cur==='settings'&&setTab==='how')drawHow()};
 new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',reTheme);
 function frame(t){if(ad)adTick(t);else if(cur==='game')drawBoard(t);else if(cur==='home')drawHero(t);drawFx(t);requestAnimationFrame(frame)}
-applyPalette();applyUi();renderHome();requestAnimationFrame(frame);if(pendingAdd)setTimeout(openFriends,300);
+applyPalette();applyUi();renderHome();requestAnimationFrame(frame);if(devSkip)setTimeout(()=>startLevel(devSkip),200);if(pendingAdd)setTimeout(openFriends,300);
 }
 }
 </script>
