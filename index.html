@@ -114,6 +114,12 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .card h3{margin:0 0 2px;font-size:21px;line-height:1.1}
 .card p{margin:0;color:var(--muted);font-size:15px;font-weight:700}
 .set{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:10px;box-shadow:0 3px 0 var(--line)}
+.set.vol{display:block;padding:12px 16px 14px}.set.vol label{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.set.vol output{color:var(--muted);font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.set input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none;margin:0;cursor:pointer;--p:50%}
+.set input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,#34C759 var(--p),rgba(127,127,127,.3) var(--p))}
+.set input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:linear-gradient(90deg,#34C759 var(--p),rgba(127,127,127,.3) var(--p))}
+.set input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35),0 0 0 .5px rgba(0,0,0,.1)}
+.set input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .set div{flex:1}.set b{display:block;font-size:17px}.set small{color:var(--muted);font-size:14px;font-weight:700}
 .sw{width:58px;height:34px;border-radius:99px;background:var(--line);border:2px solid var(--rim);box-shadow:inset 0 3px 5px rgba(0,0,0,.25);position:relative;transition:background .2s;flex:none}
 .sw::after{content:'';position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;background:linear-gradient(#fff,#DCDCDC);box-shadow:0 2px 3px rgba(0,0,0,.35),inset 0 -2px 0 rgba(0,0,0,.08);transition:left .2s}
@@ -536,6 +542,9 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <div class="scroll-y" id="stScroll">
   <div class="stpane" data-pane="set">
   <div class="set"><div><b>Sound</b><small>Pops, chimes and fanfares</small></div><button class="sw" role="switch" data-k="sound" aria-label="Sound"></button></div>
+  <div class="set vol"><label for="vMaster"><b>Master volume</b><output id="oMaster"></output></label><input type="range" id="vMaster" min="0" max="100" step="1" data-v="vol"></div>
+  <div class="set vol"><label for="vFx"><b>Effects volume</b><output id="oFx"></output></label><input type="range" id="vFx" min="0" max="100" step="1" data-v="fxv"></div>
+  <div class="set vol"><label for="vMus"><b>Music volume</b><output id="oMus"></output></label><input type="range" id="vMus" min="0" max="100" step="1" data-v="mus"></div>
   <div class="set"><div><b>Vibration</b><small>A little buzz on each move</small></div><button class="sw" role="switch" data-k="vib" aria-label="Vibration"></button></div>
   <div class="set"><div><b>Show where it fits</b><small>Outline the jars a lifted piece can go to</small></div><button class="sw" role="switch" data-k="hints" aria-label="Show where it fits"></button></div>
   <div class="set"><div><b>Slot windows</b><small>A little window for every slot, on any jar skin</small></div><button class="sw" role="switch" data-k="slots" aria-label="Slot windows"></button></div>
@@ -925,7 +934,7 @@ const cbMark=c=>{const n=CO[c][0];return n==='Pink'?'Pk':n==='Purple'?'Pu':n[0]}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SKEY='shapeshade.v1';
 // coins buy boosts; wallet is test money in cents for the coin shop (no real payments yet); rew lists the 10th levels already paid out
-let save={max:1,stars:{},sup:[],best:{},set:{sound:true,vib:true,hints:true},coins:0,wallet:50000,rew:[],tut:false,seen:[],skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic'],mskin:'classic',mskins:['classic'],snd:'classic',snds:['classic'],ui:'gloss',uis:['gloss']};
+let save={max:1,stars:{},sup:[],best:{},set:{sound:true,vib:true,hints:true,vol:90,fxv:100,mus:50},coins:0,wallet:50000,rew:[],tut:false,seen:[],skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic'],mskin:'classic',mskins:['classic'],snd:'classic',snds:['classic'],ui:'gloss',uis:['gloss']};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save={max:Math.max(1,s.max|0),stars:s.stars||{},set:{...save.set,...(s.set||{})},
  coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,mapAt:s.mapAt|0,mapMax:s.mapMax|0,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[],sup:Array.isArray(s.sup)?s.sup:[],best:s.best&&typeof s.best==='object'?s.best:{},
  starsV:s.starsV|0,verSeen:typeof s.verSeen==='string'?s.verSeen:'',pid:typeof s.pid==='string'?s.pid:'',fcode:typeof s.fcode==='string'?s.fcode:'',pname:typeof s.pname==='string'?s.pname:'',friends:Array.isArray(s.friends)?s.friends:[],skin:typeof s.skin==='string'?s.skin:'jar',skins:Array.isArray(s.skins)?s.skins:['jar'],pskin:typeof s.pskin==='string'?s.pskin:'classic',pskins:Array.isArray(s.pskins)?s.pskins:['classic'],mskin:typeof s.mskin==='string'?s.mskin:'classic',mskins:Array.isArray(s.mskins)?s.mskins:['classic'],snd:typeof s.snd==='string'?s.snd:'classic',snds:Array.isArray(s.snds)?s.snds:['classic'],ui:typeof s.ui==='string'?s.ui:'gloss',uis:Array.isArray(s.uis)?s.uis:['gloss']};
@@ -1276,14 +1285,23 @@ const ease=k=>k<.5?2*k*k:1-((2-2*k)**2)/2;
 
 /* ---------- audio + haptics ---------- */
 let AC=null;
-function unlockAudio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{})}
+// The mixer: effects and music each have a bus, both feed the master volume, and a limiter at the
+// end keeps big moments (fireworks, the crowd) from clipping harshly. Sliders are 0-100, heard as v squared.
+let SFX=null,MUS=null,MASTER=null;
+function unlockAudio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();
+  // a soft clipper: untouched below 0.6, then rounded off so nothing can go past full scale
+  const lim=AC.createWaveShaper(),N=2048,cu=new Float32Array(N);for(let i=0;i<N;i++){const x=i/(N-1)*2-1,m=Math.abs(x);cu[i]=m<=.6?x:Math.sign(x)*(.6+.4*Math.tanh((m-.6)/.4))}lim.curve=cu;
+  MASTER=AC.createGain();SFX=AC.createGain();MUS=AC.createGain();SFX.connect(MASTER);MUS.connect(MASTER);MASTER.connect(lim).connect(AC.destination);setVolumes()}catch(e){AC=null}}
+ if(AC&&AC.state==='suspended'&&!document.hidden)AC.resume().catch(()=>{});music.start()}
+const vol=k=>{const v=save.set[k];return Math.max(0,Math.min(100,typeof v==='number'?v:80))/100};
+function setVolumes(){if(!AC)return;const t=AC.currentTime;MASTER.gain.setTargetAtTime(vol('vol')**2,t,.03);SFX.gain.setTargetAtTime(vol('fxv')**2,t,.03);MUS.gain.setTargetAtTime(vol('mus')**2,t,.03)}
 const sndOn=()=>(save.set.sound||sndForce)&&!!AC;
 function tone(f,d,type,v,f2,delay){
  if(!sndOn())return;
  const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();
  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
- o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.03);
+ o.connect(g).connect(SFX);o.start(t);o.stop(t+d+.03);
 }
 const pent=d=>{const P=[0,2,4,7,9];return 2**((12*Math.floor(d/5)+P[d%5])/12)};
 const SND_CLASSIC={
@@ -1308,7 +1326,7 @@ const SND_CLASSIC={
 // a won level, coins, undo, boosts and menu taps. Anything a pack leaves out falls back to Classic.
 const noise=(d,v,f,delay,q)=>{if(!sndOn())return;const t=AC.currentTime+(delay||0),n=Math.ceil(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);
  for(let k=0;k<n;k++)a[k]=Math.random()*2-1;const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=b;bp.type='bandpass';bp.frequency.value=f||1200;bp.Q.value=q||1.2;
- g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);src.connect(bp).connect(g).connect(AC.destination);src.start(t);src.stop(t+d+.02)};
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);src.connect(bp).connect(g).connect(SFX);src.start(t);src.stop(t+d+.02)};
 const mar=(f,dl,v)=>{tone(f,.5,'sine',v,0,dl);tone(f*3.98,.09,'sine',v*.28,0,dl);tone(f*9.9,.025,'triangle',v*.08,0,dl)};
 const blk=(f,dl,v=.22)=>{tone(f,.06,'triangle',v,f*.82,dl);noise(.025,v*.25,f*2.2,dl,3)};
 const bell=(f,dl,v,len=1.2)=>{tone(f,len,'sine',v,0,dl);tone(f*2.76,len*.5,'sine',v*.3,0,dl);tone(f*5.4,len*.22,'sine',v*.12,0,dl)};
@@ -1376,19 +1394,66 @@ const sfx=new Proxy({},{get:(_,k)=>(...a)=>{const f=curSnd().fx[k]||SND_CLASSIC[
 // roaring crowd, with applause (many tiny claps), whoops and whistles on top.
 function cheer(){if(!sndOn())return;const t0=AC.currentTime,D=3.6,len=Math.ceil(AC.sampleRate*D),buf=AC.createBuffer(1,len,AC.sampleRate),a=buf.getChannelData(0);
  let b0=0,b1=0,b2=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;a[i]=(b0+b1+b2+w*.1848)*.22}
- [[480,.9,.55],[1050,1.1,.38],[2300,1.4,.18]].forEach(([f,q,v],i)=>{const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
+ [[480,.9,.13],[1050,1.1,.09],[2300,1.4,.04]].forEach(([f,q,v],i)=>{const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
   src.buffer=buf;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;
   g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.4);g.gain.setValueAtTime(v,t0+1.8);g.gain.exponentialRampToValueAtTime(.0001,t0+D);
   lfo.frequency.value=2.6+i*1.9;lg.gain.value=v*.3;lfo.connect(lg).connect(g.gain);lfo.start(t0);lfo.stop(t0+D);
-  src.connect(bp).connect(g).connect(AC.destination);src.start(t0);src.stop(t0+D)});
- for(let i=0;i<90;i++){const d=.05+Math.random()*3.1;noise(.03,.05+.18*(1-d/3.4),1100+Math.random()*1600,d,1.8)}
- for(let i=0;i<6;i++){const d=.15+Math.random()*2,f=250+Math.random()*200;tone(f,.5,'triangle',.045,f*1.8,d)}
- for(let i=0;i<3;i++){const d=.3+Math.random()*1.8,f=1800+Math.random()*500;tone(f,.3,'sine',.035,f*1.45,d);tone(f*1.45,.28,'sine',.03,f*1.15,d+.32)}
+  src.connect(bp).connect(g).connect(SFX);src.start(t0);src.stop(t0+D)});
+ for(let i=0;i<90;i++){const d=.05+Math.random()*3.1;noise(.03,.015+.045*(1-d/3.4),1100+Math.random()*1600,d,1.8)}
+ for(let i=0;i<6;i++){const d=.15+Math.random()*2,f=250+Math.random()*200;tone(f,.5,'triangle',.018,f*1.8,d)}
+ for(let i=0;i<3;i++){const d=.3+Math.random()*1.8,f=1800+Math.random()*500;tone(f,.3,'sine',.014,f*1.45,d);tone(f*1.45,.28,'sine',.012,f*1.15,d+.32)}
 }
 function fwLaunch(){if(!sndOn())return;const t=AC.currentTime,n=Math.ceil(AC.sampleRate*.8),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let k=0;k<n;k++)a[k]=Math.random()*2-1;
  const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=b;bp.type='bandpass';bp.Q.value=4;bp.frequency.setValueAtTime(500,t);bp.frequency.exponentialRampToValueAtTime(3200,t+.75);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+.8);src.connect(bp).connect(g).connect(AC.destination);src.start(t);src.stop(t+.82)}
-function fwBang(){if(!sndOn())return;tone(80,.7,'sine',.3,38);noise(.6,.28,700,0,.5);for(let i=0;i<14;i++)noise(.015,.1,2500+Math.random()*3000,.12+Math.random()*.9,2)}
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.025,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+.8);src.connect(bp).connect(g).connect(SFX);src.start(t);src.stop(t+.82)}
+function fwBang(){if(!sndOn())return;tone(80,.6,'sine',.11,38);noise(.5,.07,700,0,.5);for(let i=0;i<12;i++)noise(.015,.03,2500+Math.random()*3000,.12+Math.random()*.9,2)}
+/* ---------- music: Shapeville ---------- */
+// Endless, made up as it plays. Shapes going about their day: Circle bounces along as a boing bass,
+// Square taps out chords in little blips, Triangle plucks the tune, Star twinkles at the end of a
+// phrase, and somebody's always hopping about (a springy slide). C major, I-vi-IV-V, 100 bpm, the
+// tune is a two-bar motif played A A' B A so it hums like a song, with a new motif every 8 bars and
+// the lead instrument changing hands between the shapes.
+const music=(()=>{
+ const BPM=100,E=60/BPM/2,PENT=[0,2,4,7,9],PROG=[[0,'M'],[9,'m'],[5,'M'],[7,'M']];
+ const hz=m=>440*2**((m-69)/12);let timer=0,next=0,step=0,motif=null,lead=0,nb=null;
+ const on=()=>AC&&vol('mus')>0&&vol('vol')>0&&!document.hidden;
+ const o=(t,f,d,type,v,f2,a)=>{const x=AC.createOscillator(),g=AC.createGain();x.type=type;x.frequency.setValueAtTime(f,t);if(f2)x.frequency.exponentialRampToValueAtTime(f2,t+(a||d));
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);x.connect(g).connect(MUS);x.start(t);x.stop(t+d+.05)};
+ const shk=(t,v)=>{if(!nb){const n=AC.sampleRate,b=AC.createBuffer(1,n,n),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;nb=b}
+  const src=AC.createBufferSource(),hp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=nb;hp.type='highpass';hp.frequency.value=6000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);src.connect(hp).connect(g).connect(MUS);src.start(t,Math.random()*.9);src.stop(t+.06)};
+ const chordOf=bar=>{const[r,q]=PROG[bar%4];return[r,r+(q==='m'?3:4),r+7]};
+ // a motif: 16 eighths, a random walk on the pentatonic scale, strong beats pulled onto the chord
+ const newMotif=()=>{let d=5+Math.floor(Math.random()*3);return Array.from({length:16},(_,i)=>{
+  if(i%4!==0&&Math.random()<.45)return null;d=Math.max(2,Math.min(10,d+[-2,-1,-1,1,1,2][Math.floor(Math.random()*6)]));return d})};
+ const deg=d=>60+12*Math.floor(d/5)+PENT[d%5];
+ const fitChord=(m,ch)=>{let best=m,bd=99;for(const c of ch)for(const oct of[-12,0,12]){const n=60+((c%12)+12)%12+oct+12*Math.floor((m-60)/12),dd=Math.abs(n-m);if(dd<bd){bd=dd;best=n}}return best};
+ const LEADS=[ // Triangle's pluck, Square's blip, Circle's soft bell
+  (t,f)=>{o(t,f,.28,'triangle',.07);o(t,f*2,.1,'sine',.025)},
+  (t,f)=>{o(t,f,.14,'square',.022);o(t,f/2,.14,'triangle',.03)},
+  (t,f)=>{o(t,f,.6,'sine',.06);o(t,f*2.76,.25,'sine',.012)}];
+ function play(t,k){const bar=Math.floor(k/8),i=k%8,ch=chordOf(bar),root=ch[0];
+  if(bar%8===0&&i===0){motif=newMotif();if(bar%16===0)lead=(lead+1)%LEADS.length}if(!motif)motif=newMotif();
+  // Circle: boing bass on the beat, a bounce on the and-of-four
+  if(i===0||i===4||(i===7&&Math.random()<.4)){const f=hz(36+((root%12)+12)%12+(i===7?7:0));o(t,f*1.5,.32,'sine',.16,f,.05)}
+  // Square: offbeat chord blips
+  if(i===2||i===6)ch.forEach(c=>o(t,hz(60+c),.12,'square',.008));
+  // a soft tock and a shaker keep time
+  if(i===4)o(t,820,.05,'triangle',.05,600);shk(t,i%2?.012:.022);
+  // Triangle and friends: the tune, A A' B A
+  const ph=bar%4,src=ph===2?motif.slice(8).concat(motif.slice(0,8)):motif;let d=src[(bar%2)*8+i];
+  if(ph===1&&i>=6&&d!=null)d=Math.max(2,d-1);
+  if(d!=null){let m=deg(d);if(i%4===0)m=fitChord(m,ch);LEADS[lead](t,hz(m))}
+  // Star: a twinkle down from on high at the end of every 4 bars
+  if(ph===3&&i===6)[0,1,2,3].forEach(j=>o(t+j*E/2,hz(96-[0,3,5,8][j]),.4,'sine',.02));
+  // somebody hops: a springy slide now and then
+  if(i===5&&Math.random()<.12)o(t,hz(67),.22,'sine',.035,hz(79),.18);
+  // a pad underneath, very soft, so it never feels empty
+  if(i===0)ch.forEach(c=>o(t,hz(48+c),E*8,'sine',.018))}
+ function tick(){if(!on()){next=0;return}const now=AC.currentTime;if(!next||next<now)next=now+.06;
+  while(next<now+.25){play(next,step++);next+=E}}
+ return{start(){if(!timer)timer=setInterval(tick,60)},reset(){step=0;motif=null}};
+})();
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend().catch(()=>{});else AC.resume().catch(()=>{})});
 // a short listen in the store: lift, shape match, colour match, finished set
 function hearPack(id){unlockAudio();const go=(fn,ms)=>setTimeout(()=>{sndPeek=id;sndForce=true;try{fn()}finally{sndPeek=null;sndForce=false}},ms);
  go(()=>sfx.pick(),0);go(()=>sfx.shape(2),320);go(()=>sfx.colour(4),680);go(()=>sfx.done(),1100)}
@@ -1711,6 +1776,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.26',d:'2026-12-10',items:['Background music: Shapeville, a bouncy tune that makes itself up as it plays','Master, effects and music volume sliders in Settings','The super stars show is much quieter, and loud moments can no longer clip']},
  {v:'1.25',d:'2026-12-10',items:['Super stars are a celebration now: a Super stars! banner, a fireworks show and a cheering crowd']},
  {v:'1.24',d:'2026-12-10',items:['Button styles in Skins: Flat, Classic candy (the original buttons), Bubble, Outline, Pastel, Sticker, Pixel and Neon, priced like the other skins']},
  {v:'1.23',d:'2026-12-10',items:['Sound packs in Skins: Bubble pop, 8-bit arcade, Wood & marimba, Wind chimes, Space and Squeaky toys, each with a Listen button','Every pack has its own sounds for lifting, shape and colour matches, refused moves, finished sets, wins, coins, undo and boosts','Colour help in Settings: colour-blind colours, colour letters on every piece, and press and hold a piece to see its colour and shape','Glossy buttons to match the candy pieces, and a flat caption under the front-page demo']},
@@ -2348,7 +2414,9 @@ function shareCode(){
 }
 // an invite link (?add=CODE) opens Friends and adds them
 let pendingAdd='';{const m=/[?&]add=([A-Za-z0-9-]{6,7})/.exec(location.search);if(m){pendingAdd=m[1];history.replaceState(null,'',location.pathname)}}
-function renderSettings(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',String(!!save.set[b.dataset.k])))}
+function renderSettings(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',String(!!save.set[b.dataset.k])));
+ document.querySelectorAll('[data-v]').forEach(r=>{const v=Math.round(vol(r.dataset.v)*100);r.value=v;r.style.setProperty('--p',v+'%');r.parentNode.querySelector('output').textContent=v?v+'%':'Off'})}
+document.querySelectorAll('[data-v]').forEach(r=>{r.oninput=()=>{save.set[r.dataset.v]=+r.value;renderSettings();setVolumes()};r.onchange=()=>{persist();unlockAudio();if(r.dataset.v!=='mus')sfx.ui()}});
 function show(n){
  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===n));cur=n;
  if(n==='home')renderHome();if(n==='skins'){renderSkins();renderCoins();requestAnimationFrame(skinLoop)}if(n==='levels'){renderLevels();if(save.pid)fr('list').then(j=>{const a=JSON.stringify(save.friends);save.friends=j.friends;persist();if(cur==='levels'&&JSON.stringify(j.friends)!==a)renderLevels(true)}).catch(()=>{})}if(n==='settings')renderSettings();if(n==='settings'&&setTab==='how')requestAnimationFrame(drawHow);
