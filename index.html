@@ -230,7 +230,7 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 .res span{background:var(--bg);border-radius:99px;padding:5px 12px;font-weight:800;font-size:14px}
 .btns{display:grid;gap:10px;margin-top:20px}
 .btns .primary{font-size:22px;justify-content:center;padding:14px}
-#wNext{gap:8px}#wNext .nx{width:26px;height:26px;stroke-width:3;animation:nudge 1.2s ease-in-out infinite}@keyframes nudge{50%{transform:translateX(4px)}}
+#wNext .nx{position:absolute;right:18px;top:50%;margin-top:-13px;width:26px;height:26px;stroke-width:3;animation:nudge 1.2s ease-in-out infinite}@keyframes nudge{50%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){#wNext .nx{animation:none}}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ghost{--c:#2F95E8;--e:#185C9E;border-radius:18px;padding:12px;font:600 18px Fredoka,Nunito,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
