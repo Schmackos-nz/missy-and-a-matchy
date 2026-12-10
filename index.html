@@ -570,6 +570,21 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 .moves b{font:700 20px/1.1 -apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .moves span{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;font-weight:600;font-size:12px}
 .bcard .bi,.brow .bi{border:0;background:var(--c);border-radius:12px;box-shadow:none}.bcard .bi svg,.brow .bi svg{filter:none}
+.touchonly{display:none}
+/* phones and tablets: bigger buttons, easier to hit with a thumb */
+@media (pointer:coarse){
+.ibtn{width:50px;height:50px;border-radius:15px}.ibtn svg.i{width:28px;height:28px}
+.hud{gap:7px;padding:10px 10px 2px}
+.tools{gap:12px;padding:8px 12px 16px}
+.tool{padding:12px 4px 10px;font-size:17px;gap:3px}.tool svg.i{width:28px;height:28px}
+.tile{padding:15px 4px 13px;font-size:17px}.tile svg.i{width:28px;height:28px}
+.ghost{padding:14px;font-size:19px}
+.price{padding:11px 12px;font-size:18px}
+.verbtn{padding:11px 16px;font-size:14px}
+.set.touchonly{display:flex}
+.coinpill{padding:6px 6px;font-size:20px}.coinpill .cn{width:28px;height:28px}.coinpill .pls{width:28px;height:28px}.skinpill{padding:6px 14px 6px 10px}
+}
+@media (pointer:coarse) and (max-width:400px){.lv{font-size:22px}.moves{min-width:56px;padding:2px 6px}}
 </style>
 </head>
 <body>
@@ -643,6 +658,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <div class="set vol"><label for="vMus"><b>Music volume</b><output id="oMus"></output></label><input type="range" id="vMus" min="0" max="100" step="1" data-v="mus"></div>
   <div class="set vol"><label for="vSupV"><b>Super stars volume</b><output id="oSupV"></output></label><input type="range" id="vSupV" min="0" max="100" step="1" data-v="supv"></div>
   <div class="set"><div><b>Super stars sounds</b><small>A cheering crowd and fireworks when you get super stars</small></div><button class="sw" role="switch" data-k="supa" aria-label="Super stars sounds"></button></div>
+  <div class="set touchonly"><div><b>Full screen</b><small>Hide the browser's address bar while you play</small></div><button class="sw" role="switch" data-k="full" aria-label="Full screen"></button></div>
   <div class="set"><div><b>Vibration</b><small>A little buzz on each move</small></div><button class="sw" role="switch" data-k="vib" aria-label="Vibration"></button></div>
   <div class="set"><div><b>Show where it fits</b><small>Outline the jars a lifted piece can go to</small></div><button class="sw" role="switch" data-k="hints" aria-label="Show where it fits"></button></div>
   <div class="set"><div><b>Slot windows</b><small>A little window for every slot, on any jar skin</small></div><button class="sw" role="switch" data-k="slots" aria-label="Slot windows"></button></div>
@@ -1083,7 +1099,7 @@ const cbMark=c=>{const n=CO[c][0];return n==='Pink'?'Pk':n==='Purple'?'Pu':n[0]}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SKEY='shapeshade.v1';
 // coins buy boosts; wallet is test money in cents for the coin shop (no real payments yet); rew lists the 10th levels already paid out
-let save={max:1,stars:{},sup:[],best:{},set:{sound:true,vib:true,hints:true,vol:90,fxv:100,mus:50,supa:true,supv:70},coins:0,wallet:50000,rew:[],tut:false,seen:[],boxN:0,freeB:{},skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic'],mskin:'classic',mskins:['classic'],snd:'classic',snds:['classic'],ui:'gloss',uis:['gloss']};
+let save={max:1,stars:{},sup:[],best:{},set:{sound:true,vib:true,hints:true,vol:90,fxv:100,mus:50,supa:true,supv:70,full:true},coins:0,wallet:50000,rew:[],tut:false,seen:[],boxN:0,freeB:{},skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic'],mskin:'classic',mskins:['classic'],snd:'classic',snds:['classic'],ui:'gloss',uis:['gloss']};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save={max:Math.max(1,s.max|0),stars:s.stars||{},set:{...save.set,...(s.set||{})},
  coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,mapAt:s.mapAt|0,mapMax:s.mapMax|0,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[],sup:Array.isArray(s.sup)?s.sup:[],best:s.best&&typeof s.best==='object'?s.best:{},boxN:s.boxN|0,freeB:s.freeB&&typeof s.freeB==='object'?s.freeB:{},
  starsV:s.starsV|0,verSeen:typeof s.verSeen==='string'?s.verSeen:'',pid:typeof s.pid==='string'?s.pid:'',fcode:typeof s.fcode==='string'?s.fcode:'',pname:typeof s.pname==='string'?s.pname:'',friends:Array.isArray(s.friends)?s.friends:[],skin:typeof s.skin==='string'?s.skin:'jar',skins:Array.isArray(s.skins)?s.skins:['jar'],pskin:typeof s.pskin==='string'?s.pskin:'classic',pskins:Array.isArray(s.pskins)?s.pskins:['classic'],mskin:typeof s.mskin==='string'?s.mskin:'classic',mskins:Array.isArray(s.mskins)?s.mskins:['classic'],snd:typeof s.snd==='string'?s.snd:'classic',snds:Array.isArray(s.snds)?s.snds:['classic'],ui:typeof s.ui==='string'?s.ui:'gloss',uis:Array.isArray(s.uis)?s.uis:['gloss']};
@@ -2088,6 +2104,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.36',d:'2026-12-11',items:['Bigger buttons on phones, easier to hit with a thumb','On phones the game goes full screen when you tap, hiding the address bar. You can turn it off in Settings. On iPhone, add the game to your Home Screen to play full screen']},
  {v:'1.35',d:'2026-12-11',items:['New: melting pot jars, from level 36. Fill one with the shape (or colour) on its sign and the pieces melt into liquid, coloured like most of them','Pot levels are missing a piece or two. Pour the liquid into a mould to make it: only the moulds the level needs light up, the rest are greyed out','Undo works on melting and pouring too']},
  {v:'1.34',d:'2026-12-10',items:['Opening the super star box: the lid pops, a balloon puffs up out of it and pops to show your prize, with soft balloon sounds','Tap the box before it\'s ready and it tells you how many more super stars it needs','The super star box now sits on the map beside your level, hopping on the spot, and bounces faster and sparkles when it\'s ready to open','The map\'s Back to your level button no longer hides behind Play, and only shows when your level is out of sight','Sky and Blue are easier to tell apart: Sky is brighter and Blue is deeper','Diamond shapes show their colour more strongly, with less white glare']},
  {v:'1.33',d:'2026-12-10',items:['After each level you go back to the map: Missy walks to the next level, then tap Play','Super stars start at level 10, with a popup that explains them. Super stars from earlier levels were taken back','The celebration fits the moment: a sparkle on easier levels and repeats, the full show on hard levels and your first super stars. Tap to skip it','New Super stars volume slider, 30% quieter by default','Super star box on the map: every 15 super stars opens it for a free boost, 10 to 50 coins, or a rare skin. Free boosts stack and are used before coins','Prestige Diamond skins for jars and shapes']},
@@ -2847,7 +2864,7 @@ $('mJump').onclick=()=>{sfx.ui();if(MAP)mapScrollTo(MAP.y(save.max))};
  el.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault();dragged=false}},true);
  el.addEventListener('dragstart',e=>e.preventDefault());}
 $('lvList').addEventListener('click',e=>{if(walking)return;if(e.target.closest('#mBox')){openBox();return}if(e.target.closest('#mStart')){sfx.ui();startTutorial();return}const b=e.target.closest('[data-l]');if(b){sfx.ui();const L=+b.dataset.l;walkTo(L,()=>startLevel(L))}});
-document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{save.set[b.dataset.k]=!save.set[b.dataset.k];persist();renderSettings();sfx.ui();if(b.dataset.k==='vib'&&save.set.vib)buzz(20);if(b.dataset.k==='cb')applyPalette();if((b.dataset.k==='slots'||b.dataset.k==='cb'||b.dataset.k==='cbm')&&setTab==='how')drawHow()});
+document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{save.set[b.dataset.k]=!save.set[b.dataset.k];persist();renderSettings();sfx.ui();if(b.dataset.k==='vib'&&save.set.vib)buzz(20);if(b.dataset.k==='full'){if(save.set.full)goFull();else leaveFull()}if(b.dataset.k==='cb')applyPalette();if((b.dataset.k==='slots'||b.dataset.k==='cb'||b.dataset.k==='cbm')&&setTab==='how')drawHow()});
 let armT=0;$('resetBtn').onclick=()=>{const b=$('resetBtn');
  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase all levels and stars';clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('arm');b.textContent='Reset progress'},3000);return}
  clearTimeout(armT);save={...save,max:1,stars:{},sup:[],best:{}};persist();/* coins and the test wallet are kept, like purchases */G=null;b.classList.remove('arm');b.textContent='Progress reset';setTimeout(()=>b.textContent='Reset progress',1500)};
@@ -2873,6 +2890,16 @@ addEventListener('resize',()=>{DPR=Math.min(window.devicePixelRatio||1,3);if(cur
 const reTheme=()=>{if(cur==='settings'&&setTab==='how')drawHow()};
 new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',reTheme);
+// Phones play full screen, with no address bar: browsers only allow it from a tap, so the first tap
+// goes full screen, and so does the next tap after the player leaves it (Settings can turn it off).
+// iPhone Safari has no full screen for pages; there, adding the game to the Home Screen does it.
+const touchy=matchMedia('(pointer:coarse)').matches,isFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function goFull(){if(!touchy||save.set.full===false||isFull())return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return;
+ try{const p=f.call(d,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function leaveFull(){if(!isFull())return;const f=document.exitFullscreen||document.webkitExitFullscreen;try{const p=f&&f.call(document);if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+addEventListener('pointerup',goFull,true);addEventListener('touchend',goFull,true);
+const iosTab=/iP(hone|od)/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
+if(iosTab&&touchy&&!save.seen.includes('iosfs')&&save.tut)setTimeout(()=>{if(cur!=='home')return;save.seen.push('iosfs');persist();toast('Tip: tap Share, then Add to Home Screen, to play full screen without the address bar',6000)},1500);
 function frame(t){if(ad)adTick(t);else if(cur==='game')drawBoard(t);else if(cur==='home')drawHero(t);drawFx(t);requestAnimationFrame(frame)}
 applyPalette();applyUi();renderHome();requestAnimationFrame(frame);if(devSkip)setTimeout(()=>startLevel(devSkip),200);if(pendingAdd)setTimeout(openFriends,300);
 }
