@@ -230,6 +230,8 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 .res span{background:var(--bg);border-radius:99px;padding:5px 12px;font-weight:800;font-size:14px}
 .btns{display:grid;gap:10px;margin-top:20px}
 .btns .primary{font-size:22px;justify-content:center;padding:14px}
+#wNext{gap:8px}#wNext .nx{width:26px;height:26px;stroke-width:3;animation:nudge 1.2s ease-in-out infinite}@keyframes nudge{50%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){#wNext .nx{animation:none}}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ghost{--c:#2F95E8;--e:#185C9E;border-radius:18px;padding:12px;font:600 18px Fredoka,Nunito,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
 #wMenu,#sRestart{--c:#FF9419;--e:#B45A00}
@@ -439,7 +441,8 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 .sheet .x{position:absolute;top:12px;right:12px}
 .sheet{position:relative}
 .ghost.ad{--c:#FF9419;--e:#B45A00}
-.reward{display:none;margin:12px auto 0;width:max-content;align-items:center;gap:8px;background:linear-gradient(#FFE7A6,#FFC23A);color:#6B4300;border:2px solid #B97800;border-radius:99px;padding:6px 14px 6px 8px;font:700 18px Fredoka,Nunito,sans-serif;box-shadow:0 3px 0 #B97800}
+.reward{display:none;margin:14px 0 0;width:100%;box-sizing:border-box;justify-content:center;align-items:center;gap:8px;color:var(--ink);border:1px solid color-mix(in srgb,#FFC23A 55%,transparent);border-radius:14px;padding:10px 12px;
+ background:linear-gradient(color-mix(in srgb,#FFC23A 28%,transparent),color-mix(in srgb,#FFC23A 12%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.25);font:600 16px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em}
 .reward.on{display:flex;animation:pop .5s cubic-bezier(.2,1.7,.4,1)}
 .reward .cn{width:26px;height:26px}
 #adM{background:#0C0912;z-index:40;padding:0}
@@ -619,7 +622,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <p id="wNote"></p>
  <div class="reward" id="wReward"><svg class="cn"><use href="#coin"/></svg><span id="wRewardT">+10 coins</span></div>
  <div class="btns">
-  <button class="primary" id="wNext">Next level</button>
+  <button class="primary" id="wNext"><span>Next Level</span><svg class="i nx" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l6 6-6 6M12 6l6 6-6 6"/></svg></button>
   <div class="two"><button class="ghost" id="wReplay">Replay</button><button class="ghost" id="wMenu">Menu</button></div>
  </div>
 </div></div></div>
@@ -1800,7 +1803,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
- {v:'1.28',d:'2026-12-10',items:['A Settings button next to Home while you play, so you can change volume and colour help mid-level']},
+ {v:'1.28',d:'2026-12-10',items:['The level-complete coin reward matches the buttons below it, and Next Level has arrows','A Settings button next to Home while you play, so you can change volume and colour help mid-level']},
  {v:'1.27',d:'2026-12-10',items:['Super stars: all three stars glow and pulse in a burst of light, and Matchy pops up to cheer you on','New setting to turn the super stars crowd and fireworks sounds off','Every so often Matchy turns into a shape for a moment, then pops back']},
  {v:'1.26',d:'2026-12-10',items:['Background music: Shapeville, a bouncy tune that makes itself up as it plays','Master, effects and music volume sliders in Settings','The super stars show is much quieter, and loud moments can no longer clip']},
  {v:'1.25',d:'2026-12-10',items:['Super stars are a celebration now: a Super stars! banner, a fireworks show and a cheering crowd']},
