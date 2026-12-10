@@ -1815,7 +1815,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
- {v:'1.32',d:'2026-12-10',items:['Breathing room can be used up to three times a level, each time for a third of the moves']},
+ {v:'1.32',d:'2026-12-10',items:['Breathing room costs 75 and can be used up to three times a level, each time for a few extra moves']},
  {v:'1.31',d:'2026-12-10',items:['New boost, Invert jar: flip a jar so its bottom piece is on top','Breathing room now costs 150 and Finish a set 125']},
  {v:'1.30',d:'2026-12-10',items:['Simpler boosts: short descriptions, Breathing room just adds moves, Finish a set builds one set, and Easier stars is gone','Peek solution still allows super stars; peeking again on a level costs a third of the price','Adverts are no longer offered in the Boosts window or the coin shop']},
  {v:'1.29',d:'2026-12-10',items:['Show solution is now Peek at the finish: it shows the finished board so you know what to aim for, and you solve it yourself','Pay once and peek as often as you like that level; peeking only rules out super stars']},
@@ -1878,7 +1878,7 @@ const coinSvg='<svg class="cn"><use href="#coin"/></svg>';
 const BOOSTS=[
  {id:'bank',name:'Bank',cost:50,icon:'<rect x="3.5" y="8" width="17" height="10" rx="5"/><path d="M8 13h8"/>',
   desc:()=>'Unlock a bank slot to hold a piece.',why:()=>G.hasBank?'Owned':''},
- {id:'room',name:'Breathing room',cost:150,icon:'<path d="M3 12h6M15 12h6"/><path d="M6 9l-3 3 3 3M18 9l3 3-3 3"/><path d="M12 5v14"/>',
+ {id:'room',name:'Breathing room',cost:75,icon:'<path d="M3 12h6M15 12h6"/><path d="M6 9l-3 3 3 3M18 9l3 3-3 3"/><path d="M12 5v14"/>',
   desc:()=>`+${room().moves} moves. ${ROOM_USES-(G.roomN||0)} of ${ROOM_USES} left.`,why:()=>(G.roomN||0)>=ROOM_USES?'Used':''},
  {id:'pluck',name:'Pluck',cost:100,icon:'<path d="M7 3.5l4 8M17 3.5l-4 8"/><rect x="7" y="13" width="10" height="7.5" rx="2.5"/>',
   desc:()=>'Move any piece, not just the top one.',why:()=>G.pluck?'Tap a piece':''},
@@ -1890,8 +1890,8 @@ const BOOSTS=[
   desc:()=>'See the finished board.',why:()=>''},
 ];
 const PACKS=[{n:75,c:99,name:'Handful of coins'},{n:450,c:499,name:'Pouch of coins',tag:'20% extra'},{n:1050,c:999,name:'Chest of coins',tag:'40% extra'},{n:2400,c:1999,name:'Vault of coins',tag:'Best value'}];
-// breathing room scales with the level: a sixth of its move limit each time, up to three times a level
-const ROOM_USES=3,room=()=>({moves:Math.max(4,Math.ceil(G.limit0/6))});
+// breathing room scales with the level: a twelfth of its move limit each time, up to three times a level
+const ROOM_USES=3,room=()=>({moves:Math.max(2,Math.ceil(G.limit0/12))});
 const money=c=>'$'+(c/100).toFixed(2);
 const isOn=id=>$(id).classList.contains('on');
 function renderCoins(){
