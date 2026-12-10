@@ -249,7 +249,7 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 #levels{position:fixed}
 .mapscroll.drag{cursor:grabbing}
 @media (hover:hover){.mapscroll{cursor:grab}}
-.mjump{--c:#FF5A4E;--e:#B02E24;position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateY(140%);z-index:5;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;border:2px solid var(--e);color:#fff;font:600 17px Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 var(--e);
+.mjump{--c:#FF5A4E;--e:#B02E24;position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateY(140%);z-index:5;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;border:2px solid var(--e);color:#fff;font:600 17px Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 var(--e);
  background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 50%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:0 4px 0 var(--e),0 10px 18px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
 .mjump.on{transform:none;pointer-events:auto}
 .mjump>svg:first-child{width:32px;height:32px}
@@ -312,6 +312,50 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 .loglist ul{margin:0;padding-left:20px}
 .loglist li{margin:3px 0;line-height:1.35;font-weight:700;font-size:14px}
 /* super stars: the fewest-moves finish */
+.skiphint{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;color:#fff;font:800 14px Nunito,sans-serif;opacity:0;transition:opacity .3s;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+#winM.skippable .skiphint{opacity:.9}
+.isup{display:none;justify-content:center;margin:10px 0 0}.isup svg{width:54px;height:54px}
+/* super star box: sits over the map, opens every BOX_NEED super stars */
+.supbox{position:absolute;right:12px;top:calc(72px + env(safe-area-inset-top));z-index:6;display:none;flex-direction:column;align-items:center;gap:3px;padding:6px 8px 7px;border-radius:18px;border:2px solid #4B2391;background:linear-gradient(#B48BFF,#7A45D8);color:#fff;box-shadow:0 4px 0 #4B2391,0 8px 16px rgba(40,10,90,.35);font:700 13px Fredoka,Nunito,sans-serif;cursor:pointer}
+.supbox.on{display:flex}
+.supbox svg.bx{width:44px;height:44px;display:block;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.supbox .bxbar{display:block;width:52px;height:7px;border-radius:9px;background:rgba(0,0,0,.3);overflow:hidden}
+.supbox .bxbar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#FF8AD8,#FFD23F)}
+.supbox b{display:flex;align-items:center;gap:3px;text-shadow:0 1px 0 #4B2391}.supbox b svg{width:13px;height:13px;fill:url(#supg)}
+.supbox.ready{animation:bxbob 1.1s ease-in-out infinite;background:linear-gradient(#FFE27A,#F2A516);border-color:#A86A00;box-shadow:0 4px 0 #A86A00,0 0 22px rgba(255,210,63,.85)}
+.supbox.ready b{text-shadow:0 1px 0 #A86A00}.supbox.ready .bxbar{display:none}
+@keyframes bxbob{0%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-4px) rotate(-6deg)}40%{transform:translateY(-4px) rotate(6deg)}60%{transform:translateY(0) rotate(0)}}
+@media (hover:hover){.supbox:hover{filter:brightness(1.08)}}
+.boxsheet{text-align:center}
+.bxstage{position:relative;height:150px;margin:6px 0}
+.bigbox{width:130px;height:130px;display:block;margin:10px auto 0;transition:opacity .35s,transform .35s}
+.bigbox.shake{animation:bxshake .42s ease-in-out infinite}
+@keyframes bxshake{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-9deg) scale(1.05)}75%{transform:rotate(9deg) scale(1.05)}}
+.bigbox .lid{transform-box:fill-box;transform-origin:50% 100%;transition:transform .4s cubic-bezier(.2,1.5,.4,1)}
+.bigbox.open .lid{transform:translateY(-70%) rotate(-28deg)}
+.bigbox.gone{opacity:0;transform:scale(.5)}
+.bxprize{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transform:scale(0);transition:transform .5s cubic-bezier(.2,1.7,.4,1)}
+.bxprize.on{transform:scale(1)}
+.bxprize .cn{width:84px;height:84px}
+.bxprize .big{font:700 30px Fredoka,Nunito,sans-serif}
+.bxprize .bi{--c:#A05EE0;--e:#62309E;width:92px;height:92px;border-radius:26px;display:grid;place-items:center;color:#fff;border:3px solid var(--e);background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:0 0 30px rgba(160,94,224,.6)}
+.bxprize .bi svg{width:52px;height:52px}
+.bxprize .bi.skin{--c:#FF8AD8;--e:#B0407F;box-shadow:0 0 36px rgba(255,210,63,.9)}
+#bxGo:disabled{opacity:.5}
+/* free boosts won from the box */
+.price.free{--c:#4DBB2F;--e:#2A7414}
+.bcard .ftag{font:800 11px Nunito,sans-serif;font-style:normal;color:#2A7414;background:#DDF5D2;border-radius:99px;padding:1px 8px;margin-top:-2px}
+.tool .fb{position:absolute;top:-10px;left:-6px;background:linear-gradient(#6DD84A,#2E9A16);color:#fff;border:2px solid #fff;border-radius:99px;font:800 11px Nunito,sans-serif;font-style:normal;padding:1px 6px;display:none}
+.tool .fb.on{display:block}
+/* prestige skins */
+.skcard.prestige{position:relative;background:linear-gradient(160deg,#FFFFFF,#E4ECF6 45%,#F8FAFF 60%,#D5DEEA);box-shadow:0 0 0 2px #B9C3CF,0 0 18px rgba(150,190,255,.55)}
+.skcard.prestige b,.skcard.prestige small{color:#2B3440}
+.skcard .ptag{position:absolute;top:8px;left:8px;font:800 10px Nunito,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:linear-gradient(90deg,#7D8796,#B9C3CF,#7D8796);border-radius:99px;padding:2px 8px}
+/* the map's Play button, after a level and whenever the map is open */
+.mplay{position:absolute;left:0;right:0;margin:0 auto;width:min(320px,82%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.mplay:not(.on){transform:translateY(170%)!important;pointer-events:none}
+.mplay .nx{position:absolute;right:18px;top:50%;margin-top:-13px;width:26px;height:26px;stroke-width:3;animation:nudge 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.mplay .nx,.supbox.ready,.bigbox.shake{animation:none}}
 .bigstars.sup svg.on,.mn .st svg.on.sup{fill:url(#supg)}
 .bigstars.sup svg.on{filter:drop-shadow(0 0 10px rgba(255,138,216,.8));animation:pop .5s cubic-bezier(.2,1.7,.4,1) forwards,supglow 1.6s ease-in-out .6s infinite}
 .mn .st svg.on.sup{stroke:#7A3FC0;filter:drop-shadow(0 0 4px rgba(255,138,216,.9))}
@@ -543,6 +587,8 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Map</h2><span class="meta"><svg><use href="#star"/></svg><span id="lStars">0</span></span></div>
  <div class="scroll-y mapscroll" id="lvList"></div>
  <div class="mfx" id="mFx" aria-hidden="true"></div>
+ <button class="supbox" id="mBox" aria-label="Super star box"><svg class="bx" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 21h34v19a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#8E5BE8" stroke="#4B2391" stroke-width="2.5" stroke-linejoin="round"/><rect x="21" y="21" width="6" height="22" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><g class="lid"><rect x="4" y="13" width="40" height="9" rx="3" fill="#A97BFF" stroke="#4B2391" stroke-width="2.5"/><rect x="21" y="13" width="6" height="9" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><path d="M24 13c-4-9-15-7-10-.5M24 13c4-9 15-7 10-.5" fill="#FFD23F" stroke="#B97800" stroke-width="2" stroke-linejoin="round"/></g></svg><b><svg aria-hidden="true"><use href="#star"/></svg><span id="mBoxT">0/15</span></b><span class="bxbar"><i id="mBoxBar"></i></span></button>
+ <button class="primary mplay" id="mPlay"><span id="mPlayT">Play Level 1</span><svg class="i nx" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l6 6-6 6M12 6l6 6-6 6"/></svg></button>
  <button class="mjump" id="mJump" aria-label="Back to your level"><svg viewBox="0 0 40 40"><use href="#missy"/></svg><span id="mJumpT">Level 1</span><svg class="i ar" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
 </section>
 
@@ -572,6 +618,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <div class="set vol"><label for="vMaster"><b>Master volume</b><output id="oMaster"></output></label><input type="range" id="vMaster" min="0" max="100" step="1" data-v="vol"></div>
   <div class="set vol"><label for="vFx"><b>Effects volume</b><output id="oFx"></output></label><input type="range" id="vFx" min="0" max="100" step="1" data-v="fxv"></div>
   <div class="set vol"><label for="vMus"><b>Music volume</b><output id="oMus"></output></label><input type="range" id="vMus" min="0" max="100" step="1" data-v="mus"></div>
+  <div class="set vol"><label for="vSupV"><b>Super stars volume</b><output id="oSupV"></output></label><input type="range" id="vSupV" min="0" max="100" step="1" data-v="supv"></div>
   <div class="set"><div><b>Super stars sounds</b><small>A cheering crowd and fireworks when you get super stars</small></div><button class="sw" role="switch" data-k="supa" aria-label="Super stars sounds"></button></div>
   <div class="set"><div><b>Vibration</b><small>A little buzz on each move</small></div><button class="sw" role="switch" data-k="vib" aria-label="Vibration"></button></div>
   <div class="set"><div><b>Show where it fits</b><small>Outline the jars a lifted piece can go to</small></div><button class="sw" role="switch" data-k="hints" aria-label="Show where it fits"></button></div>
@@ -614,7 +661,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <div class="peekbar" id="peekBar" aria-live="polite"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>The finished board<small>Tap anywhere to go back</small></span></div>
   <button class="tool" id="gUndo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
   <button class="tool" id="gRestart"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg>Restart</button>
-  <button class="tool" id="gBoost"><svg class="i" viewBox="0 0 24 24"><path d="M13.5 2.8L5 13.6h6l-1 7.6 8.5-10.8h-6z"/></svg>Boosts<i class="cnt" id="gBoostN">0</i></button>
+  <button class="tool" id="gBoost"><svg class="i" viewBox="0 0 24 24"><path d="M13.5 2.8L5 13.6h6l-1 7.6 8.5-10.8h-6z"/></svg>Boosts<i class="cnt" id="gBoostN">0</i><i class="fb" id="gFree">FREE</i></button>
  </footer>
 </section>
 
@@ -631,7 +678,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <button class="primary" id="wNext"><span>Next Level</span><svg class="i nx" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l6 6-6 6M12 6l6 6-6 6"/></svg></button>
   <div class="two"><button class="ghost" id="wReplay">Replay</button><button class="ghost" id="wMenu">Menu</button></div>
  </div>
-</div></div></div>
+</div></div><div class="skiphint">Tap to skip</div></div>
 
 <div class="modal" id="stuckM"><div class="sheet">
  <h2 id="sTitle">No moves left</h2>
@@ -685,10 +732,17 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  </form>
 </div></div>
 
+<div class="modal" id="boxM"><div class="sheet boxsheet">
+ <h2 id="bxTitle">Super star box</h2>
+ <div class="bxstage"><svg class="bigbox" id="bxBox" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 21h34v19a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#8E5BE8" stroke="#4B2391" stroke-width="2.5" stroke-linejoin="round"/><rect x="21" y="21" width="6" height="22" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><g class="lid"><rect x="4" y="13" width="40" height="9" rx="3" fill="#A97BFF" stroke="#4B2391" stroke-width="2.5"/><rect x="21" y="13" width="6" height="9" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><path d="M24 13c-4-9-15-7-10-.5M24 13c4-9 15-7 10-.5" fill="#FFD23F" stroke="#B97800" stroke-width="2" stroke-linejoin="round"/></g></svg><div class="bxprize" id="bxPrize"></div></div>
+ <p id="bxText">&nbsp;</p>
+ <div class="btns"><button class="primary" id="bxGo" style="justify-content:center">Collect</button></div>
+</div></div>
+
 <div class="modal" id="introM"><div class="sheet">
  <span class="newtag" id="iTag">NEW</span>
  <h2 id="iTitle"></h2>
- <canvas id="iCv" class="icv"></canvas><svg id="iCoin"><use href="#coin"/></svg>
+ <canvas id="iCv" class="icv"></canvas><svg id="iCoin"><use href="#coin"/></svg><div class="bigstars sup isup" id="iSup"><svg class="on"><use href="#star"/></svg><svg class="on"><use href="#star"/></svg><svg class="on"><use href="#star"/></svg></div>
  <p id="iText"></p>
  <div class="btns"><button class="primary" id="iOk" style="justify-content:center">Got it</button></div>
 </div></div>
@@ -964,13 +1018,15 @@ const cbMark=c=>{const n=CO[c][0];return n==='Pink'?'Pk':n==='Purple'?'Pu':n[0]}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SKEY='shapeshade.v1';
 // coins buy boosts; wallet is test money in cents for the coin shop (no real payments yet); rew lists the 10th levels already paid out
-let save={max:1,stars:{},sup:[],best:{},set:{sound:true,vib:true,hints:true,vol:90,fxv:100,mus:50,supa:true},coins:0,wallet:50000,rew:[],tut:false,seen:[],skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic'],mskin:'classic',mskins:['classic'],snd:'classic',snds:['classic'],ui:'gloss',uis:['gloss']};
+let save={max:1,stars:{},sup:[],best:{},set:{sound:true,vib:true,hints:true,vol:90,fxv:100,mus:50,supa:true,supv:70},coins:0,wallet:50000,rew:[],tut:false,seen:[],boxN:0,freeB:{},skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic'],mskin:'classic',mskins:['classic'],snd:'classic',snds:['classic'],ui:'gloss',uis:['gloss']};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save={max:Math.max(1,s.max|0),stars:s.stars||{},set:{...save.set,...(s.set||{})},
- coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,mapAt:s.mapAt|0,mapMax:s.mapMax|0,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[],sup:Array.isArray(s.sup)?s.sup:[],best:s.best&&typeof s.best==='object'?s.best:{},
+ coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,mapAt:s.mapAt|0,mapMax:s.mapMax|0,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[],sup:Array.isArray(s.sup)?s.sup:[],best:s.best&&typeof s.best==='object'?s.best:{},boxN:s.boxN|0,freeB:s.freeB&&typeof s.freeB==='object'?s.freeB:{},
  starsV:s.starsV|0,verSeen:typeof s.verSeen==='string'?s.verSeen:'',pid:typeof s.pid==='string'?s.pid:'',fcode:typeof s.fcode==='string'?s.fcode:'',pname:typeof s.pname==='string'?s.pname:'',friends:Array.isArray(s.friends)?s.friends:[],skin:typeof s.skin==='string'?s.skin:'jar',skins:Array.isArray(s.skins)?s.skins:['jar'],pskin:typeof s.pskin==='string'?s.pskin:'classic',pskins:Array.isArray(s.pskins)?s.pskins:['classic'],mskin:typeof s.mskin==='string'?s.mskin:'classic',mskins:Array.isArray(s.mskins)?s.mskins:['classic'],snd:typeof s.snd==='string'?s.snd:'classic',snds:Array.isArray(s.snds)?s.snds:['classic'],ui:typeof s.ui==='string'?s.ui:'gloss',uis:Array.isArray(s.uis)?s.uis:['gloss']};
  // stars got easier (issue #3); old saves never kept move counts, so every cleared level goes up one star, once
  if(save.starsV<2){for(const k in save.stars)save.stars[k]=Math.min(3,(+save.stars[k]||0)+1);save.starsV=2}}catch(e){}
 if(!save.starsV)save.starsV=2;
+// super stars start at level SUP_FROM: any won on earlier levels are taken back
+const SUP_FROM=10;save.sup=save.sup.filter(l=>l>=SUP_FROM);
 // the Candy stick jar skin was retired: anyone using it is back on glass, and owners get their 150 coins back
 if(save.skins.includes('candy')){save.skins=save.skins.filter(k=>k!=='candy');save.coins+=150}
 if(save.skin==='candy')save.skin='jar';
@@ -1059,6 +1115,19 @@ function pcCrystal(g,s,c,r,px,col,P,d,lw){
 function pcGold(g,s,c,r,px,col,P,d,lw){pcClassic(g,s,c,r,px,col,P,d,lw);
  const gr=g.createLinearGradient(-r,-r,r,r);gr.addColorStop(0,'#FFF2B8');gr.addColorStop(.4,'#E0AE2A');gr.addColorStop(.7,'#FFE38A');gr.addColorStop(1,'#9A6E08');
  P();g.lineWidth=Math.max(2,r*.16);g.strokeStyle=gr;g.stroke();P();g.lineWidth=.8;g.strokeStyle='#6E4E06';g.stroke()}
+// diamond: brilliant-cut facets with flashes of rainbow fire, set in platinum
+function pcDiamond(g,s,c,r,px,col,P,d,lw){
+ P();g.fillStyle=col;g.fill();
+ g.save();P();g.clip();
+ for(let k=0;k<16;k++){const a0=k*Math.PI/8,a1=a0+Math.PI/8,lit=.5+.5*Math.cos(a0+Math.PI/16+Math.PI*.75);g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a0)*r*1.6,Math.sin(a0)*r*1.6);g.lineTo(Math.cos(a1)*r*1.6,Math.sin(a1)*r*1.6);g.closePath();
+  g.fillStyle=k%2?`rgba(255,255,255,${(.1+.32*lit).toFixed(2)})`:`rgba(0,0,0,${(.2-.14*lit).toFixed(2)})`;g.fill()}
+ g.save();g.scale(.5,.5);P();g.restore();g.fillStyle='rgba(255,255,255,.26)';g.fill();g.lineWidth=lw*.6;g.strokeStyle='rgba(255,255,255,.75)';g.stroke();
+ [[-.36,.3,0],[.32,-.18,130],[.16,.46,250],[-.08,-.44,55]].forEach(([a,b,h])=>{g.beginPath();g.moveTo(r*a,r*b-r*.13);g.lineTo(r*a+r*.09,r*b);g.lineTo(r*a,r*b+r*.13);g.lineTo(r*a-r*.09,r*b);g.closePath();g.fillStyle=`hsla(${h},95%,72%,.8)`;g.fill()});
+ g.restore();
+ const gr=g.createLinearGradient(-r,-r,r,r);gr.addColorStop(0,'#FFFFFF');gr.addColorStop(.35,'#AEB8C4');gr.addColorStop(.6,'#F2F5F9');gr.addColorStop(1,'#7D8796');
+ P();g.lineWidth=Math.max(2,r*.15);g.strokeStyle=gr;g.stroke();P();g.lineWidth=.8;g.strokeStyle='#4C5562';g.stroke();
+ const sp=(x,y,q)=>{g.beginPath();g.moveTo(x,y-q);g.quadraticCurveTo(x,y,x+q,y);g.quadraticCurveTo(x,y,x,y+q);g.quadraticCurveTo(x,y,x-q,y);g.quadraticCurveTo(x,y,x,y-q);g.fillStyle='#fff';g.fill()};
+ sp(-r*.44,-r*.44,r*.26);sp(r*.48,r*.36,r*.14)}
 const SHAPE_SKINS=[
  {id:'classic',name:'Classic',cost:0,blurb:'Glossy tokens with a bevelled edge',draw:pcClassic},
  {id:'flat',name:'Flat',cost:60,blurb:'Clean, solid, no shine',draw:pcFlat},
@@ -1069,6 +1138,7 @@ const SHAPE_SKINS=[
  {id:'cookie',name:'Iced cookie',cost:180,blurb:'Baked cookies with icing and sprinkles',draw:pcCookie},
  {id:'crystal',name:'Crystal',cost:220,blurb:'Faceted gems that sparkle',draw:pcCrystal},
  {id:'gold',name:'Gold trim',cost:300,blurb:'The classic look with a gold rim',draw:pcGold},
+ {id:'diamond',name:'Diamond',cost:2000,prestige:true,blurb:'Brilliant-cut gems set in platinum. For true masters.',draw:pcDiamond},
 ];
 let pieceSkinPeek=null;
 const curPieceSkin=()=>SHAPE_SKINS.find(k=>k.id===(pieceSkinPeek||save.pskin))||SHAPE_SKINS[0];
@@ -1247,6 +1317,24 @@ function goldFront(g,P,x,top,w,h,o){const gg=(y0,y1)=>{const gr=g.createLinearGr
  g.fillStyle=gg(top-w*.23,top);g.fill();g.lineWidth=1.2;g.strokeStyle='#8A6508';g.stroke();
  [[-.32,-.18,'#E8233F'],[0,-.23,'#2F95E8'],[.32,-.18,'#4DBB2F']].forEach(([a,b,c])=>{g.beginPath();g.arc(x+w*a,top+w*b,w*.04,0,Math.PI*2);g.fillStyle=c;g.fill();g.lineWidth=1;g.strokeStyle='#fff';g.stroke()});
  if(marked(o)){rr(g,x-w*.56,top-w*.06,w*1.12,h+w*.12,w*.24);edgeStroke(g,P,o,'#8A6508',2)}}
+// diamond: flawless cut glass in a platinum frame, with a brilliant on top that twinkles
+const plat=(g,x0,y0,x1,y1)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);gr.addColorStop(0,'#FFFFFF');gr.addColorStop(.3,'#B9C3CF');gr.addColorStop(.55,'#F4F7FB');gr.addColorStop(.8,'#8E99A8');gr.addColorStop(1,'#E6EBF1');return gr};
+function twinkle(g,x,y,r,a){if(a<=.02||r<.5)return;g.save();g.globalAlpha=Math.min(1,a);g.fillStyle='#fff';g.shadowColor='rgba(190,230,255,.95)';g.shadowBlur=r;g.beginPath();g.moveTo(x,y-r);g.quadraticCurveTo(x,y,x+r,y);g.quadraticCurveTo(x,y,x,y+r);g.quadraticCurveTo(x,y,x-r,y);g.quadraticCurveTo(x,y,x,y-r);g.fill();g.restore()}
+function gemPath(g,cx,cy,s){g.beginPath();g.moveTo(cx-s*.5,cy-s*.12);g.lineTo(cx-s*.3,cy-s*.34);g.lineTo(cx+s*.3,cy-s*.34);g.lineTo(cx+s*.5,cy-s*.12);g.lineTo(cx,cy+s*.48);g.closePath()}
+function diaBack(g,P,x,top,w,h,o){floorShadow(g,P,x,top+h+w*.06,w);rr(g,x-w/2,top,w,h,w*.18);glowFill(g,P,o,w);
+ const gr=g.createLinearGradient(x-w/2,top,x+w/2,top+h);gr.addColorStop(0,o.done?'rgba(80,220,140,.3)':'rgba(228,242,255,.45)');gr.addColorStop(.5,o.done?'rgba(80,220,140,.18)':'rgba(195,218,242,.24)');gr.addColorStop(1,o.done?'rgba(80,220,140,.3)':'rgba(238,228,255,.42)');g.fillStyle=gr;g.fill();
+ g.save();rr(g,x-w/2,top,w,h,w*.18);g.clip();g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=1;g.beginPath();for(let y=top-w;y<top+h;y+=w*.7){g.moveTo(x-w/2,y);g.lineTo(x+w/2,y+w*.7);g.moveTo(x+w/2,y);g.lineTo(x-w/2,y+w*.7)}g.stroke();g.restore()}
+function diaFront(g,P,x,top,w,h,o){const t=skT()/1000;
+ g.save();rr(g,x-w/2,top,w,h,w*.18);g.clip();const sx=x-w*1.5+((t*.22+x*.002)%1)*w*3,sh=g.createLinearGradient(sx-w*.3,0,sx+w*.3,0);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.5,'rgba(255,255,255,.24)');sh.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=sh;g.fillRect(x-w/2,top,w,h);g.restore();
+ rr(g,x-w/2,top,w,h,w*.18);g.lineWidth=w*.075;g.strokeStyle=plat(g,x-w/2,top,x+w/2,top+h);g.stroke();
+ rr(g,x-w/2,top,w,h,w*.18);g.lineWidth=1;g.strokeStyle='#5D6878';g.stroke();
+ for(let y=top+w*.32;y<top+h-w*.15;y+=w*.42)[-1,1].forEach(sd=>{g.beginPath();g.arc(x+sd*w/2,y,w*.034,0,Math.PI*2);g.fillStyle='#fff';g.fill();g.lineWidth=.8;g.strokeStyle='#7C8796';g.stroke()});
+ const s=w*.52,cy=top-w*.14;g.save();gemPath(g,x,cy,s);const gg=g.createLinearGradient(x-s/2,cy-s/2,x+s/2,cy+s/2);gg.addColorStop(0,'#F4FBFF');gg.addColorStop(.45,'#BFE3F7');gg.addColorStop(.6,'#FFFFFF');gg.addColorStop(1,'#9CC6E6');g.fillStyle=gg;g.fill();g.clip();
+ g.strokeStyle='rgba(90,130,170,.55)';g.lineWidth=.8;g.beginPath();g.moveTo(x-s*.5,cy-s*.12);g.lineTo(x+s*.5,cy-s*.12);[-.3,-.1,.1,.3].forEach(a=>{g.moveTo(x+s*a,cy-s*.34);g.lineTo(x+s*a*.5,cy-s*.12);g.lineTo(x,cy+s*.48)});g.stroke();
+ g.fillStyle=`hsla(${((t*60+x)%360).toFixed(0)},90%,70%,.4)`;g.beginPath();g.moveTo(x-s*.12,cy-s*.12);g.lineTo(x+s*.16,cy-s*.12);g.lineTo(x,cy+s*.3);g.fill();g.restore();
+ gemPath(g,x,cy,s);g.lineWidth=1.4;g.strokeStyle='#6F8BA6';g.stroke();
+ [[0,cy-s*.36,.16,0],[.36,top+h*.28,.1,1.7],[-.36,top+h*.62,.09,3.1]].forEach(([a,y,r,ph])=>{const k=RM?.6:Math.max(0,Math.sin(t*2.2+ph+x*.01));twinkle(g,x+w*a,y,w*r*1.4*k,k)});
+ if(marked(o)){rr(g,x-w*.58,top-w*.08,w*1.16,h+w*.14,w*.22);edgeStroke(g,P,o,'#8E99A8',2)}}
 const SKINS=[
  {id:'jar',name:'Glass jar',cost:0,blurb:'Screw-top glass in every land\'s colours',back:jarBack,front:jarFront},
  {id:'tube',name:'Test tube',cost:80,blurb:'Open lip, round bottom, measuring marks',back:ttBack,front:ttFront},
@@ -1256,6 +1344,7 @@ const SKINS=[
  {id:'neon',name:'Neon',cost:200,blurb:'A glowing outline that slowly shifts colour',back:neonBack,front:neonFront},
  {id:'ice',name:'Ice',cost:200,blurb:'Frosted glass, snowy rim and icicles',back:iceBack,front:iceFront},
  {id:'gold',name:'Royal gold',cost:400,blurb:'A gold frame on velvet, with a crown',back:goldBack,front:goldFront},
+ {id:'diamond',name:'Diamond',cost:2500,prestige:true,blurb:'Flawless cut glass in platinum. For true masters.',back:diaBack,front:diaFront},
 ];
 let skinPeek=null;// the store draws each preview in its own skin
 const curSkin=()=>SKINS.find(k=>k.id===(skinPeek||save.skin))||SKINS[0];
@@ -1317,21 +1406,21 @@ const ease=k=>k<.5?2*k*k:1-((2-2*k)**2)/2;
 let AC=null;
 // The mixer: effects and music each have a bus, both feed the master volume, and a limiter at the
 // end keeps big moments (fireworks, the crowd) from clipping harshly. Sliders are 0-100, heard as v squared.
-let SFX=null,MUS=null,MASTER=null;
+let SFX=null,MUS=null,MASTER=null,SUP=null,route=null;
 function unlockAudio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();
   // a soft clipper: untouched below 0.6, then rounded off so nothing can go past full scale
   const lim=AC.createWaveShaper(),N=2048,cu=new Float32Array(N);for(let i=0;i<N;i++){const x=i/(N-1)*2-1,m=Math.abs(x);cu[i]=m<=.6?x:Math.sign(x)*(.6+.4*Math.tanh((m-.6)/.4))}lim.curve=cu;
-  MASTER=AC.createGain();SFX=AC.createGain();MUS=AC.createGain();SFX.connect(MASTER);MUS.connect(MASTER);MASTER.connect(lim).connect(AC.destination);setVolumes()}catch(e){AC=null}}
+  MASTER=AC.createGain();SFX=AC.createGain();MUS=AC.createGain();SUP=AC.createGain();SUP.connect(SFX);SFX.connect(MASTER);MUS.connect(MASTER);MASTER.connect(lim).connect(AC.destination);setVolumes()}catch(e){AC=null}}
  if(AC&&AC.state==='suspended'&&!document.hidden)AC.resume().catch(()=>{});music.start()}
 const vol=k=>{const v=save.set[k];return Math.max(0,Math.min(100,typeof v==='number'?v:80))/100};
-function setVolumes(){if(!AC)return;const t=AC.currentTime;MASTER.gain.setTargetAtTime(vol('vol')**2,t,.03);SFX.gain.setTargetAtTime(vol('fxv')**2,t,.03);MUS.gain.setTargetAtTime(vol('mus')**2,t,.03)}
+function setVolumes(){if(!AC)return;const t=AC.currentTime;MASTER.gain.setTargetAtTime(vol('vol')**2,t,.03);SFX.gain.setTargetAtTime(vol('fxv')**2,t,.03);MUS.gain.setTargetAtTime(vol('mus')**2,t,.03);SUP.gain.setTargetAtTime(vol('supv')**2,t,.03)}
 const sndOn=()=>(save.set.sound||sndForce)&&!!AC;
 function tone(f,d,type,v,f2,delay){
  if(!sndOn())return;
  const t=AC.currentTime+(delay||0),o=AC.createOscillator(),g=AC.createGain();
  o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
- o.connect(g).connect(SFX);o.start(t);o.stop(t+d+.03);
+ o.connect(g).connect(route||SFX);o.start(t);o.stop(t+d+.03);
 }
 const pent=d=>{const P=[0,2,4,7,9];return 2**((12*Math.floor(d/5)+P[d%5])/12)};
 const SND_CLASSIC={
@@ -1356,7 +1445,7 @@ const SND_CLASSIC={
 // a won level, coins, undo, boosts and menu taps. Anything a pack leaves out falls back to Classic.
 const noise=(d,v,f,delay,q)=>{if(!sndOn())return;const t=AC.currentTime+(delay||0),n=Math.ceil(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);
  for(let k=0;k<n;k++)a[k]=Math.random()*2-1;const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=b;bp.type='bandpass';bp.frequency.value=f||1200;bp.Q.value=q||1.2;
- g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);src.connect(bp).connect(g).connect(SFX);src.start(t);src.stop(t+d+.02)};
+ g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);src.connect(bp).connect(g).connect(route||SFX);src.start(t);src.stop(t+d+.02)};
 const mar=(f,dl,v)=>{tone(f,.5,'sine',v,0,dl);tone(f*3.98,.09,'sine',v*.28,0,dl);tone(f*9.9,.025,'triangle',v*.08,0,dl)};
 const blk=(f,dl,v=.22)=>{tone(f,.06,'triangle',v,f*.82,dl);noise(.025,v*.25,f*2.2,dl,3)};
 const bell=(f,dl,v,len=1.2)=>{tone(f,len,'sine',v,0,dl);tone(f*2.76,len*.5,'sine',v*.3,0,dl);tone(f*5.4,len*.22,'sine',v*.12,0,dl)};
@@ -1423,21 +1512,27 @@ const sfx=new Proxy({},{get:(_,k)=>(...a)=>{const f=curSnd().fx[k]||SND_CLASSIC[
 // Super stars: a stadium crowd. Pink noise through three voice bands swells and wobbles like a
 // roaring crowd, with applause (many tiny claps), whoops and whistles on top.
 const supOn=()=>sndOn()&&save.set.supa!==false;
-function cheer(){if(!supOn())return;const t0=AC.currentTime,D=3.6,len=Math.ceil(AC.sampleRate*D),buf=AC.createBuffer(1,len,AC.sampleRate),a=buf.getChannelData(0);
+// super-star sounds go through their own bus (the Super stars volume) and the show's own gain,
+// so tapping to skip can fade out everything already scheduled
+const supDest=()=>SHOW||SUP||SFX;
+// m=1 is the full roar; smaller is a shorter, quieter cheer
+function cheer(m=1){if(!supOn())return;route=supDest();const t0=AC.currentTime,D=1.6+2*m,len=Math.ceil(AC.sampleRate*D),buf=AC.createBuffer(1,len,AC.sampleRate),a=buf.getChannelData(0),q=.6+.4*m;
  let b0=0,b1=0,b2=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;a[i]=(b0+b1+b2+w*.1848)*.22}
- [[480,.9,.13],[1050,1.1,.09],[2300,1.4,.04]].forEach(([f,q,v],i)=>{const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
-  src.buffer=buf;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;
-  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.4);g.gain.setValueAtTime(v,t0+1.8);g.gain.exponentialRampToValueAtTime(.0001,t0+D);
+ [[480,.9,.13],[1050,1.1,.09],[2300,1.4,.04]].forEach(([f,qq,v],i)=>{v*=q;const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
+  src.buffer=buf;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=qq;
+  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.4);g.gain.setValueAtTime(v,t0+D*.5);g.gain.exponentialRampToValueAtTime(.0001,t0+D);
   lfo.frequency.value=2.6+i*1.9;lg.gain.value=v*.3;lfo.connect(lg).connect(g.gain);lfo.start(t0);lfo.stop(t0+D);
-  src.connect(bp).connect(g).connect(SFX);src.start(t0);src.stop(t0+D)});
- for(let i=0;i<90;i++){const d=.05+Math.random()*3.1;noise(.03,.015+.045*(1-d/3.4),1100+Math.random()*1600,d,1.8)}
- for(let i=0;i<6;i++){const d=.15+Math.random()*2,f=250+Math.random()*200;tone(f,.5,'triangle',.018,f*1.8,d)}
- for(let i=0;i<3;i++){const d=.3+Math.random()*1.8,f=1800+Math.random()*500;tone(f,.3,'sine',.014,f*1.45,d);tone(f*1.45,.28,'sine',.012,f*1.15,d+.32)}
-}
-function fwLaunch(){if(!supOn())return;const t=AC.currentTime,n=Math.ceil(AC.sampleRate*.8),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let k=0;k<n;k++)a[k]=Math.random()*2-1;
+  src.connect(bp).connect(g).connect(route);src.start(t0);src.stop(t0+D)});
+ for(let i=0,n=Math.round(25*D);i<n;i++){const d=.05+Math.random()*(D-.5);noise(.03,(.015+.045*(1-d/D))*q,1100+Math.random()*1600,d,1.8)}
+ for(let i=0;i<Math.round(6*m);i++){const d=.15+Math.random()*(D*.55),f=250+Math.random()*200;tone(f,.5,'triangle',.018,f*1.8,d)}
+ for(let i=0;i<Math.round(3*m);i++){const d=.3+Math.random()*(D*.5),f=1800+Math.random()*500;tone(f,.3,'sine',.014,f*1.45,d);tone(f*1.45,.28,'sine',.012,f*1.15,d+.32)}
+ route=null}
+// a small sparkle for an easy level or a repeat: rising bells
+function supChime(){if(!supOn())return;route=supDest();[1568,1976,2349,3136].forEach((f,i)=>bell(f,.15+i*.09,.045,.9));route=null}
+function fwLaunch(){if(!supOn())return;const out=supDest(),t=AC.currentTime,n=Math.ceil(AC.sampleRate*.8),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let k=0;k<n;k++)a[k]=Math.random()*2-1;
  const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=b;bp.type='bandpass';bp.Q.value=4;bp.frequency.setValueAtTime(500,t);bp.frequency.exponentialRampToValueAtTime(3200,t+.75);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.025,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+.8);src.connect(bp).connect(g).connect(SFX);src.start(t);src.stop(t+.82)}
-function fwBang(){if(!supOn())return;tone(80,.6,'sine',.11,38);noise(.5,.07,700,0,.5);for(let i=0;i<12;i++)noise(.015,.03,2500+Math.random()*3000,.12+Math.random()*.9,2)}
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.025,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+.8);src.connect(bp).connect(g).connect(out);src.start(t);src.stop(t+.82)}
+function fwBang(){if(!supOn())return;route=supDest();tone(80,.6,'sine',.11,38);noise(.5,.07,700,0,.5);for(let i=0;i<12;i++)noise(.015,.03,2500+Math.random()*3000,.12+Math.random()*.9,2);route=null}
 /* ---------- music: Shapeville ---------- */
 // Endless, made up as it plays. Shapes going about their day: Circle bounces along as a boing bass,
 // Square taps out chords in little blips, Triangle plucks the tune, Star twinkles at the end of a
@@ -1551,6 +1646,8 @@ function startLevel(L){
  else setTimeout(()=>toast(msg,2600),260);
 }
 const INTROS=[
+ {id:'sup',tag:'New',title:'Super stars',sups:true,when:(k,L)=>L>=SUP_FROM,
+  text:()=>`From here on, finish a level in the fewest possible moves (the SUPER! mark on the star bar) to win three super stars. Every ${BOX_NEED} super stars opens a reward box on the map: a free boost, coins, or, if you're very lucky, a new skin.`},
  {id:'tall',tag:'New',title:'Tall jars',mini:5,when:k=>k.long>0,
   text:k=>`This level has ${k.long>1?'jars that hold':'a jar that holds'} ${k.lcap}. A tall jar only counts as a set when every spot is filled, so you need ${k.lcap} matching pieces for it. The purple tag above shows how full it is.`},
  {id:'dud',tag:'New',title:'Black duds',mini:6,when:k=>k.duds>0,
@@ -1568,12 +1665,12 @@ const INTROS=[
  {id:'spike',tag:'Heads up',title:'A tough one',when:k=>k.mood==='spike',
   text:()=>'Now and then a level is shuffled deeper than usual. You get a roomier move limit to match, and Boosts are there if you need them.'},
  {id:'coins',tag:'New',title:'Coins',coin:true,when:()=>true,
-  text:()=>`Every new level you clear pays ${LEVEL_COINS} coins, and every 10th level pays ${TENTH_COINS}. You can also earn coins by watching an advert. Spend them on Boosts: a bank, easier stars, more moves, or two sets finished for you.`},
+  text:()=>`Every new level you clear pays ${LEVEL_COINS} coins, and every 10th level pays ${TENTH_COINS}. Spend them on Boosts when a level gets tricky, or on new looks in Skins.`},
 ];
 let introDone=null;
 function openIntro(x,k,then){
  $('iTag').textContent=x.tag;$('iTitle').textContent=x.title;$('iText').textContent=x.text(k);
- $('iCv').style.display=x.mini!==undefined?'block':'none';$('iCoin').style.display=x.coin?'block':'none';
+ $('iCv').style.display=x.mini!==undefined?'block':'none';$('iCoin').style.display=x.coin?'block':'none';$('iSup').style.display=x.sups?'flex':'none';
  introDone=then;$('introM').classList.add('on');
  if(x.mini!==undefined)requestAnimationFrame(()=>drawMini($('iCv'),MINI[x.mini]));
 }
@@ -1755,13 +1852,14 @@ const twoAt=p=>Math.ceil(p*1.75);
 // What each star rating needs, as a bar under the header: four equal sections (SUPER!, three,
 // two and one star) with Missy riding along it. She slides a little with every move and only
 // crosses into the next section once the rating before it is lost. One star is "anything more".
+const supOK=L=>L>=SUP_FROM;
 function renderTiers(){
- const t=[['<i class="sp">SUPER!</i>',G.par0],['<i>★★★</i>',threeAt(G.par)],['<i>★★</i>',twoAt(G.par)]];
+ const t=[['<i class="sp">SUPER!</i>',G.par0],['<i>★★★</i>',threeAt(G.par)],['<i>★★</i>',twoAt(G.par)]];if(!supOK(G.L))t.shift();const n=t.length;
  const sig=t.map(x=>x[1]).join(',');const box=$('gPar');
  if(box.dataset.sig!==sig){box.dataset.sig=sig;
-  box.innerHTML=t.map(([l,n])=>`<div class="sg"><span class="sl">${l}${n}</span><span class="sb"></span></div>`).join('')+`<div class="sg"><span class="sl"><i>★</i>${t[2][1]+1}+</span><span class="sb"></span></div><div class="sk"><svg viewBox="0 0 40 40"><use href="#missy"/></svg></div>`}
- const m=G.moves,lim=[0,...t.map(x=>x[1])];let r=3,f=Math.min(1,(m-lim[3])/Math.max(1,G.limit-lim[3]));
- for(let i=0;i<3;i++)if(m<=lim[i+1]){r=i;f=(m-lim[i])/Math.max(1,lim[i+1]-lim[i]);break}
+  box.innerHTML=t.map(([l,n])=>`<div class="sg"><span class="sl">${l}${n}</span><span class="sb"></span></div>`).join('')+`<div class="sg"><span class="sl"><i>★</i>${t[n-1][1]+1}+</span><span class="sb"></span></div><div class="sk"><svg viewBox="0 0 40 40"><use href="#missy"/></svg></div>`}
+ const m=G.moves,lim=[0,...t.map(x=>x[1])];let r=n,f=Math.min(1,(m-lim[n])/Math.max(1,G.limit-lim[n]));
+ for(let i=0;i<n;i++)if(m<=lim[i+1]){r=i;f=(m-lim[i])/Math.max(1,lim[i+1]-lim[i]);break}
  f=Math.max(0,Math.min(1,f));
  const sg=[...box.querySelectorAll('.sg')];sg.forEach((e,i)=>{e.classList.toggle('gone',i<r);e.classList.toggle('now',i===r)});
  // centre of the knob: inside section r, kept off its edges so it never sits on a boundary
@@ -1770,7 +1868,7 @@ function renderTiers(){
 function win(){
  if(G.tut){G.won=true;G.sel=-1;save.tut=true;persist();coach();hud();const g0=G;
   setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur==='game'&&G===g0)$('tutM').classList.add('on')},650);return}
- G.won=true;G.sel=-1;G.showing=false;const shown=false,s=starsFor(),L=G.L,prev=save.stars[L]||0,g0=G,sup=superFor(),hadSup=save.sup.includes(L);
+ G.won=true;G.sel=-1;G.showing=false;const shown=false,s=starsFor(),L=G.L,prev=save.stars[L]||0,g0=G,sup=supOK(L)&&superFor(),hadSup=save.sup.includes(L),tier=supTier(hadSup,!save.sup.length);
  if(sup&&!hadSup)save.sup.push(L);if(!shown)save.best[L]=Math.min(save.best[L]||1e9,G.moves);
  let rew=0;if(L>=save.max&&!save.rew.includes(L)){if(L%10===0)save.rew.push(L);rew=levelCoins(L);save.coins+=rew}
  save.stars[L]=Math.max(prev,s);save.max=Math.max(save.max,L+1);persist();hud();renderCoins();
@@ -1778,16 +1876,30 @@ function win(){
  setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur!=='game'||G!==g0||!G.won)return;
   $('wTitle').textContent=`Level ${L} complete`;$('wMoves').textContent=`${G.moves} moves`;$('wPar').textContent=`fewest ${G.par0}`;
   $('wReward').classList.remove('on');if(rew){$('wRewardT').textContent=`+${rew} coins for clearing level ${L}`;setTimeout(()=>{$('wReward').classList.add('on');sfx.coin()},1000)}
-  $('wNote').textContent=sup?(hadSup?'Fewest moves again. Super stars!':'Fewest possible moves! Three super stars.'):s===3?(prev===3?'Three stars again.':'Three stars!')+` Finish in ${G.par0} moves for super stars.`:`Finish in ${threeAt(G.par)} moves or fewer for three stars.`;
-  $('wStars').classList.toggle('sup',sup);$('wSup').classList.remove('on');$('wStars').classList.remove('party');$('wFace').classList.remove('on');if(sup)setTimeout(()=>{if(G===g0&&G.won)superShow()},900);
+  $('wNote').textContent=sup?(hadSup?'Fewest moves again. Super stars!':'Fewest possible moves! Three super stars.'):s===3?(prev===3?'Three stars again.':'Three stars!')+(supOK(L)?` Finish in ${G.par0} moves for super stars.`:''):`Finish in ${threeAt(G.par)} moves or fewer for three stars.`;
+  $('wStars').classList.toggle('sup',sup);$('wSup').classList.remove('on');$('wStars').classList.remove('party');$('wFace').classList.remove('on');if(sup)setTimeout(()=>{if(G===g0&&G.won)superShow(tier)},900);
   const st=[...$('wStars').children];st.forEach(e=>e.classList.remove('pop','on'));
   $('winM').classList.add('on');
   st.forEach((e,i)=>setTimeout(()=>{e.classList.add('pop');if(i<s){e.classList.add('on');tone((sup?880:660)+i*220,.15,'triangle',.12);if(sup&&i===2)setTimeout(()=>{tone(1760,.25,'sine',.08);tone(2200,.3,'sine',.06)},120)}},250+i*230));
  },650);
 }
-// Super stars: a banner drops in, the crowd roars and a fireworks show goes up over the board
-function superShow(){$('wSup').classList.add('on');$('wStars').classList.add('party');setTimeout(()=>$('wFace').classList.add('on'),350);buzz([40,60,40,60,80]);setTimeout(cheer,650);
- if(RM)return;for(let i=0;i<10;i++)setTimeout(rocket,i*330+Math.random()*160);setTimeout(confetti,1600)}
+// Super stars, scaled to the moment. 1: the banner, glowing stars and a sparkle (an easy level,
+// or one you've super-starred before). 2: Matchy pops up, a short cheer and a few rockets.
+// 3: the full show, for a hard level or your first super stars ever. Tap anywhere to skip it.
+const supTier=(had,first)=>first?3:had?1:G.par0>=30||G.k.mood==='spike'?3:G.par0>=20?2:1;
+let supTimers=[],SHOW=null;
+const supAt=(f,ms)=>supTimers.push(setTimeout(f,ms));
+function superShow(tier){$('wSup').classList.add('on');$('wStars').classList.add('party');
+ if(AC){SHOW=AC.createGain();SHOW.connect(SUP)}
+ buzz(tier>2?[40,60,40,60,80]:[30,50,30]);
+ if(tier<2){supChime();return}
+ supAt(()=>$('wFace').classList.add('on'),350);supAt(()=>cheer(tier>2?1:.45),650);$('winM').classList.add('skippable');
+ supAt(()=>$('winM').classList.remove('skippable'),tier>2?5000:2800);
+ if(RM)return;const n=tier>2?10:4;for(let i=0;i<n;i++)supAt(rocket,i*330+Math.random()*160);if(tier>2)supAt(confetti,1600)}
+// stop the show: no more rockets, the ones in the air vanish, and every sound fades out fast
+function skipSuper(){supTimers.forEach(clearTimeout);supTimers=[];$('winM').classList.remove('skippable');
+ for(let i=parts.length-1;i>=0;i--)if(parts[i].k==='rk'||parts[i].k==='sp')parts.splice(i,1);
+ if(SHOW&&AC){const sh=SHOW;sh.gain.setTargetAtTime(0,AC.currentTime,.04);setTimeout(()=>sh.disconnect(),400)}SHOW=null}
 function hud(){
  $('gLv').textContent=G.tut?'Tutorial':'Level '+G.L;$('gTier').innerHTML=G.tut?'Learn the ropes':diffHtml(G.L);$('gMoves').textContent=G.moves+'/'+G.limit;renderTiers();$('gMoves').parentNode.classList.toggle('low',G.limit-G.moves<=3);
  const d=Math.min(G.k.N,G.done.filter(Boolean).length+G.auto);$('gGoal').textContent=`Sets ${d} / ${G.k.N}`;
@@ -1802,7 +1914,7 @@ function openStuck(out){$('sUndo').disabled=!G.hist.length;
  $('sText').textContent=out?`That's all ${G.limit} moves for this level. Undo gives moves back, so step back and try another way, use a boost, or start fresh.`:`Every top piece is blocked${G.hasBank?' and the bank is full':''}. Step back, use a boost, or start fresh.`;
  $('stuckM').classList.add('on')}
 // the advert stays up until it is finished or given up on, whatever else happens
-function closeModals(){document.querySelectorAll('.modal.on:not(#adM)').forEach(m=>m.classList.remove('on'))}
+function closeModals(){skipSuper();document.querySelectorAll('.modal.on:not(#adM)').forEach(m=>m.classList.remove('on'))}
 
 /* ---------- coins, boosts, shop, advert ---------- */
 // coins for clearing a level the first time: every 10th level pays more
@@ -1815,6 +1927,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.33',d:'2026-12-10',items:['After each level you go back to the map: Missy walks to the next level, then tap Play','Super stars start at level 10, with a popup that explains them. Super stars from earlier levels were taken back','The celebration fits the moment: a sparkle on easier levels and repeats, the full show on hard levels and your first super stars. Tap to skip it','New Super stars volume slider, 30% quieter by default','Super star box on the map: every 15 super stars opens it for a free boost, 10 to 50 coins, or a rare skin. Free boosts stack and are used before coins','Prestige Diamond skins for jars and shapes']},
  {v:'1.32',d:'2026-12-10',items:['Breathing room costs 75 and can be used up to three times a level, each time for a few extra moves']},
  {v:'1.31',d:'2026-12-10',items:['New boost, Invert jar: flip a jar so its bottom piece is on top','Breathing room now costs 150 and Finish a set 125']},
  {v:'1.30',d:'2026-12-10',items:['Simpler boosts: short descriptions, Breathing room just adds moves, Finish a set builds one set, and Easier stars is gone','Peek solution still allows super stars; peeking again on a level costs a third of the price','Adverts are no longer offered in the Boosts window or the coin shop']},
@@ -1896,17 +2009,18 @@ const money=c=>'$'+(c/100).toFixed(2);
 const isOn=id=>$(id).classList.contains('on');
 function renderCoins(){
  $('hCoinN').textContent=save.coins;$('gBoostN').textContent=save.coins;$('walletN').textContent=money(save.wallet);
- document.querySelectorAll('.coinN').forEach(e=>e.textContent=save.coins);document.querySelectorAll('.adN').forEach(e=>e.textContent=AD_COINS);
+ document.querySelectorAll('.coinN').forEach(e=>e.textContent=save.coins);document.querySelectorAll('.adN').forEach(e=>e.textContent=AD_COINS);{const f=freeAll(),e=$('gFree');e.classList.toggle('on',f>0);e.textContent=f>1?f+' FREE':'FREE'}
  if(isOn('boostM'))renderBoosts();if(isOn('shopM'))renderShop();if(cur==='skins')renderSkins();
 }
 // each boost can be bought once per level (a restart keeps it used)
 const boostWhy=b=>G.won?'Done':(G.used||[]).includes(b.id)?'Used':b.why();
 // after the first peek on a level, more peeks cost a third
 const bcost=b=>b.id==='show'&&G.peekPaid?Math.round(b.cost/3):b.cost;
+const freeN=id=>Math.max(0,save.freeB[id]|0),freeAll=()=>BOOSTS.reduce((a,b)=>a+freeN(b.id),0);
 function renderBoosts(){
- $('bList').innerHTML=BOOSTS.slice().sort((x,y)=>bcost(x)-bcost(y)).map(b=>{const why=boostWhy(b),c=bcost(b),short=save.coins<c;
-  return`<div class="bcard${why?' used':''}"><span class="bi"><svg class="i" viewBox="0 0 24 24">${b.icon}</svg></span><b>${b.name}</b><small>${b.desc()}</small>
-  <button class="price${short&&!why?' short':''}" data-b="${b.id}"${why?' disabled':''} aria-label="${b.name}: ${why||(c?c+' coins':'free')}">${why||(c?coinSvg+c:'Free')}</button></div>`}).join('');
+ $('bList').innerHTML=BOOSTS.slice().sort((x,y)=>bcost(x)-bcost(y)).map(b=>{const why=boostWhy(b),c=bcost(b),fr=freeN(b.id),short=!fr&&save.coins<c;
+  return`<div class="bcard${why?' used':''}"><span class="bi"><svg class="i" viewBox="0 0 24 24">${b.icon}</svg></span><b>${b.name}</b>${fr?`<i class="ftag">${fr} free</i>`:''}<small>${b.desc()}</small>
+  <button class="price${fr&&!why?' free':short&&!why?' short':''}" data-b="${b.id}"${why?' disabled':''} aria-label="${b.name}: ${why||(fr?'use a free one':c+' coins')}">${why||(fr?'Use free':coinSvg+c)}</button></div>`}).join('');
 }
 function renderShop(){
  $('pList').innerHTML=PACKS.map((k,i)=>`<div class="brow"><span class="bi" style="--c:#FFC23A;--e:#B97800">${coinSvg.replace('cn"','cn" style="width:32px;height:32px"')}</span>
@@ -1917,9 +2031,10 @@ function openBoosts(){if(!G||G.won||G.showing)return;G.sel=-1;sfx.ui();$('boostM
 function openShop(){sfx.ui();renderShop();renderCoins();$('shopM').classList.add('on')}
 function buyBoost(id){
  const b=BOOSTS.find(x=>x.id===id);if(!G||G.won||!b||boostWhy(b))return;
- const cost=bcost(b);if(save.coins<cost){openShop();return}
- if(id==='show'){closeModals();if(!peek()){toast('No finished board for this level, sorry',2000);return}save.coins-=cost;G.peekPaid=true;persist();closeModals();renderCoins();return}
- save.coins-=b.cost;persist();closeModals();G.sel=-1;if(id!=='room')(G.used=G.used||[]).push(id);
+ const cost=bcost(b),fr=freeN(id)>0;if(!fr&&save.coins<cost){openShop();return}
+ const pay=()=>{if(fr)save.freeB[id]--;else save.coins-=cost};
+ if(id==='show'){closeModals();if(!peek()){toast('No finished board for this level, sorry',2000);return}pay();G.peekPaid=true;persist();closeModals();renderCoins();return}
+ pay();persist();closeModals();G.sel=-1;if(id!=='room')(G.used=G.used||[]).push(id);
  if(id==='bank'){G.hasBank=true;layout();hud();sfx.boost();toast('Bank added: tap it to park a lifted piece',2000)}
  else if(id==='room'){const r=room();G.roomN=(G.roomN||0)+1;G.limit+=r.moves;hud();sfx.boost();toast(`+${r.moves} moves · ${G.limit-G.moves} left`,1800)}
  else if(id==='pluck'){G.pluck=true;sfx.boost();toast('Tap the piece you want to lift out',2400)}
@@ -2113,6 +2228,38 @@ function renderHome(){requestAnimationFrame(drawLogoPile);
  const resume=G&&!G.won;$('playWord').textContent=resume?'Continue':'Play';$('playLvl').textContent=resume&&G.tut?'Tutorial':!resume&&!save.tut?'Tutorial':'Level '+(resume?G.L:save.max);
  renderCoins();renderVer();$('hStars').textContent=totalStars();
 }
+/* ---------- super star box ---------- */
+// Every BOX_NEED super stars (three per super-starred level) opens a box on the map: a free boost
+// (they stack, and are used before coins), 10-50 coins, or, rarely, a skin you don't own yet.
+const BOX_NEED=15,supStars=()=>save.sup.length*3;
+const boxReady=()=>Math.max(0,Math.floor(supStars()/BOX_NEED)-save.boxN),boxProg=()=>Math.max(0,supStars()-save.boxN*BOX_NEED);
+function renderBox(){const b=$('mBox');if(!b)return;const n=boxReady();
+ b.classList.toggle('on',save.max>=SUP_FROM||save.sup.length>0);b.classList.toggle('ready',n>0);
+ $('mBoxT').textContent=n>1?`Open ×${n}`:n?'Open!':`${boxProg()}/${BOX_NEED}`;$('mBoxBar').style.width=Math.min(100,boxProg()/BOX_NEED*100)+'%'}
+const SKIN_KINDS={jar:['jar skin',()=>SKINS,()=>save.skins],shape:['shape skin',()=>SHAPE_SKINS,()=>save.pskins],map:['map skin',()=>MAP_SKINS,()=>save.mskins],sound:['sound pack',()=>SOUNDS,()=>save.snds],ui:['button style',()=>UI_SKINS,()=>save.uis]};
+function rollBox(){const r=Math.random();
+ if(r<.04){const pool=[];for(const t in SKIN_KINDS){const[,list,own]=SKIN_KINDS[t];list().forEach(k=>{if(k.cost&&!k.prestige&&!own().includes(k.id))pool.push([t,k])})}
+  if(pool.length){const[t,k]=pool[Math.floor(Math.random()*pool.length)];SKIN_KINDS[t][2]().push(k.id);return{kind:'skin',t,k}}}
+ if(r<.5){const b=BOOSTS[Math.floor(Math.random()*BOOSTS.length)];save.freeB[b.id]=freeN(b.id)+1;return{kind:'boost',b}}
+ const n=10+Math.floor(Math.random()*41);save.coins+=n;return{kind:'coins',n}}
+function openBox(){
+ if(boxReady()<1){sfx.ui();toast(`${BOX_NEED-boxProg()} more super stars to open the box`,2200);return}
+ save.boxN++;const w=rollBox();persist();renderBox();renderCoins();
+ const box=$('bxBox'),pz=$('bxPrize');box.setAttribute('class','bigbox shake');pz.classList.remove('on');pz.innerHTML='';$('bxTitle').textContent='Super star box';$('bxText').innerHTML='&nbsp;';$('bxGo').disabled=true;
+ $('boxM').classList.add('on');sfx.ui();const T=RM?200:1300;
+ if(!RM)for(let i=0;i<8;i++)tone(300+i*70,.06,'triangle',.06,0,i*.15);
+ setTimeout(()=>{box.setAttribute('class','bigbox open');
+  pz.innerHTML=w.kind==='coins'?`${coinSvg}<span class="big">+${w.n}</span>`:w.kind==='boost'?`<span class="bi"><svg class="i" viewBox="0 0 24 24">${w.b.icon}</svg></span>`
+   :`<span class="bi skin"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg></span>`;
+  $('bxTitle').textContent=w.kind==='coins'?'Coins!':w.kind==='boost'?`Free ${w.b.name}!`:`New ${SKIN_KINDS[w.t][0]}!`;
+  $('bxText').textContent=w.kind==='coins'?`${w.n} coins added. You have ${save.coins}.`:w.kind==='boost'?`Use it from Boosts in any level, at no cost. You have ${freeN(w.b.id)}.`:`${w.k.name} is yours. Find it in Skins.`;
+  setTimeout(()=>{box.setAttribute('class','bigbox open gone');pz.classList.add('on');$('bxGo').disabled=false;
+   if(w.kind==='skin'){sfx.win();confetti()}else sfx.coin();buzz([30,40,30]);
+   const r=pz.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,['#FFD23F','#FF8AD8','#9F7BFF','#5BC8FF'],w.kind==='skin'?60:30)},RM?0:280)},T)}
+// the map's Play button: plays the level Missy is standing on
+let pendingWalk=false;
+function mapPlay(){const b=$('mPlay');if(!b)return;const L=Math.min(save.max,Math.max(1,save.mapAt||save.max));
+ $('mPlayT').textContent=save.tut?`Play Level ${L}`:'Play Tutorial';b.classList.toggle('on',!walking&&!pendingWalk&&cur==='levels')}
 /* ---------- world map ---------- */
 // Levels sit on a winding road through ten lands of 10 levels each (1-100), each with its own
 // ground, scenery and pillar stone; past 100 the lands come round again as "II", "III" and so on.
@@ -2280,7 +2427,10 @@ const diffBadge=L=>{const{mys,rest,n}=diffOf(L);
  const from=Math.min(save.max,Math.max(1,save.mapAt||save.max));placeAvatar(from);
  const el=$('lvList');if(!keep)el.scrollTop=y(from)-el.clientHeight*.55;requestAnimationFrame(mapJump);
  // walk on only when a new level has opened since the map was last seen, not after a replay
- if(!keep&&from<save.max&&save.max>(save.mapMax||0))setTimeout(()=>walkTo(save.max),450);
+ // after a win the map opens and she walks on to the next level (a replay's next level too)
+ const goTo=!keep&&from<save.max&&save.max>(save.mapMax||0)?save.max:!keep&&mapGo&&mapGo!==from?Math.min(save.max,mapGo):0;mapGo=0;
+ if(goTo){pendingWalk=true;setTimeout(()=>{pendingWalk=false;if(cur==='levels')walkTo(goTo);else mapPlay()},450)}
+ renderBox();mapPlay();
  if(save.mapMax!==save.max){save.mapMax=save.max;persist()}
 }
 // the current level's spot on screen: show the jump-back button when it is out of view
@@ -2296,11 +2446,11 @@ function walkTo(L,then){
  if(walking||!MAP)return;const from=Math.min(save.max,Math.max(1,save.mapAt||save.max));
  const stops=[];if(Math.abs(L-from)<=8){const d=Math.sign(L-from);for(let i=from+d;d&&i!==L+d;i+=d)stops.push(i)}else stops.push(L);
  if(!stops.length){save.mapAt=L;persist();if(then)then();return}
- walking=true;let i=0,prev=from;const el=$('lvList');
+ walking=true;mapPlay();let i=0,prev=from;const el=$('lvList');
  const hop=()=>{const to=stops[i],a=avPos(prev),b=avPos(to),dur=RM?1:stops.length>1?190:520,t0=performance.now();tone(520+((i*3)%7)*60,.06,'sine',.06);
   const step=t=>{const e=Math.min(1,(t-t0)/dur),k=ease(e);placeAvatar(0,a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k-Math.sin(Math.PI*e)*(stops.length>1?16:40));
    const want=a.y+(b.y-a.y)*k-el.clientHeight*.5;el.scrollTop+=(want-el.scrollTop)*.12;
-   if(e<1)requestAnimationFrame(step);else{prev=to;i++;if(i<stops.length)hop();else{walking=false;save.mapAt=L;persist();placeAvatar(L);mapJump();if(then)setTimeout(then,160)}}};
+   if(e<1)requestAnimationFrame(step);else{prev=to;i++;if(i<stops.length)hop();else{walking=false;save.mapAt=L;persist();placeAvatar(L);mapJump();if(then)setTimeout(then,160);else mapPlay()}}};
   requestAnimationFrame(step)};
  hop();
 }
@@ -2374,7 +2524,7 @@ let skTab='jar';
 const skList=()=>skTab==='jar'?{list:SKINS,own:save.skins,cur:save.skin}:skTab==='ui'?{list:UI_SKINS,own:save.uis,cur:save.ui}:skTab==='sound'?{list:SOUNDS,own:save.snds,cur:save.snd}:skTab==='map'?{list:MAP_SKINS,own:save.mskins,cur:save.mskin}:{list:SHAPE_SKINS,own:save.pskins,cur:save.pskin};
 function renderSkins(){const{list,own:owned,cur:using}=skList();
  $('skGrid').innerHTML=list.map(k=>{const own=owned.includes(k.id)||!k.cost,on=using===k.id;
-  return`<div class="skcard${on?' on':''}">${skTab==='map'?miniMap(k):skTab==='sound'?sndCard(k):skTab==='ui'?uiCard(k):`<canvas data-pv="${k.id}"></canvas>`}<b>${k.name}</b><small>${k.blurb}</small>
+  return`<div class="skcard${on?' on':''}${k.prestige?' prestige':''}">${k.prestige?'<i class="ptag">Prestige</i>':''}${skTab==='map'?miniMap(k):skTab==='sound'?sndCard(k):skTab==='ui'?uiCard(k):`<canvas data-pv="${k.id}"></canvas>`}<b>${k.name}</b><small>${k.blurb}</small>
   <button class="price${own?' cash':save.coins<k.cost?' short':''}" data-sk="${k.id}"${on?' disabled':''} aria-label="${k.name}: ${on?'in use':own?'use it':k.cost+' coins'}">${on?'In use':own?'Use':coinSvg+k.cost}</button></div>`}).join('');
  drawSkinPreviews();
 }
@@ -2457,7 +2607,11 @@ function shareCode(){
 const devHash=t=>{let h=0x811c9dc5;for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)};
 let devSkip=0;{const m=/[?&]w=([a-z0-9]{4,8})/.exec(location.search);if(m){for(let L=2;L<=2000;L++)if(devHash('mm~warp~'+L)===m[1]){devSkip=L;break}history.replaceState(null,'',location.pathname)}}
 if(devSkip){for(let L=1;L<devSkip;L++)save.stars[L]=Math.max(save.stars[L]||0,2+(Math.random()<.5?1:0));save.max=Math.max(save.max,devSkip);save.tut=true;persist()}
-let pendingAdd='';{const m=/[?&]add=([A-Za-z0-9-]{6,7})/.exec(location.search);if(m){pendingAdd=m[1];history.replaceState(null,'',location.pathname)}}
+let pendingAdd='',mapGo=0;
+$('mPlay').onclick=()=>{if(walking)return;sfx.ui();if(!save.tut){startTutorial();return}startLevel(Math.min(save.max,Math.max(1,save.mapAt||save.max)))};
+$('mBox').onclick=openBox;$('bxGo').onclick=()=>{sfx.ui();$('boxM').classList.remove('on');renderBox()};
+// tap anywhere on the win sheet (not a button) to skip the super stars show
+$('winM').addEventListener('pointerdown',e=>{if(supTimers.length&&!e.target.closest('button'))skipSuper()});{const m=/[?&]add=([A-Za-z0-9-]{6,7})/.exec(location.search);if(m){pendingAdd=m[1];history.replaceState(null,'',location.pathname)}}
 function renderSettings(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',String(!!save.set[b.dataset.k])));
  document.querySelectorAll('[data-v]').forEach(r=>{const v=Math.round(vol(r.dataset.v)*100);r.value=v;r.style.setProperty('--p',v+'%');r.parentNode.querySelector('output').textContent=v?v+'%':'Off'})}
 document.querySelectorAll('[data-v]').forEach(r=>{r.oninput=()=>{save.set[r.dataset.v]=+r.value;renderSettings();setVolumes()};r.onchange=()=>{persist();unlockAudio();if(r.dataset.v!=='mus')sfx.ui()}});
@@ -2524,7 +2678,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{sfx.ui();b.c
 ['boostM','shopM'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id)$(id).classList.remove('on')}));
 $('adX').onclick=()=>{if(!ad)return;if(ad.done){closeAd(true);return}if(!ad.armed){ad.armed=true;$('adX').classList.add('arm');return}closeAd(false)};
 $('adClaim').onclick=()=>closeAd(true);
-$('wNext').onclick=()=>{sfx.ui();startLevel(G.L+1)};$('wReplay').onclick=()=>{sfx.ui();startLevel(G.L)};$('wMenu').onclick=()=>{sfx.ui();closeModals();show('home')};
+$('wNext').onclick=()=>{sfx.ui();mapGo=G.L+1;closeModals();show('levels')};$('wReplay').onclick=()=>{sfx.ui();startLevel(G.L)};$('wMenu').onclick=()=>{sfx.ui();closeModals();show('home')};
 $('sUndo').onclick=undo;$('sBoost').onclick=openBoosts;$('sRestart').onclick=restart;
 $('stuckM').addEventListener('click',e=>{if(e.target.id==='stuckM')closeModals()});
 addEventListener('keydown',e=>{
