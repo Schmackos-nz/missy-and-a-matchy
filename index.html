@@ -441,6 +441,11 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 .sheet .x{position:absolute;top:12px;right:12px}
 .sheet{position:relative}
 .ghost.ad{--c:#FF9419;--e:#B45A00}
+.tools{position:relative}
+.peekbar{position:absolute;z-index:10;left:14px;right:14px;top:6px;bottom:14px;display:flex;justify-content:center;align-items:center;gap:10px;padding:8px 16px;border-radius:14px;background:#A05EE0;color:#fff;
+ font:600 15px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;box-shadow:0 6px 18px -6px rgba(160,94,224,.8);pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s}
+.peekbar.on{opacity:1;transform:none;pointer-events:auto;cursor:pointer}.peekbar svg{width:24px;height:24px;color:#fff}.peekbar small{display:block;font-size:12px;opacity:.85;font-weight:500}
+.boardwrap.peeking{box-shadow:inset 0 0 0 3px #A05EE0;border-radius:18px}
 .reward{display:none;margin:14px 0 0;width:100%;box-sizing:border-box;justify-content:center;align-items:center;gap:8px;color:var(--ink);border:1px solid color-mix(in srgb,#FFC23A 55%,transparent);border-radius:14px;padding:10px 12px;
  background:linear-gradient(color-mix(in srgb,#FFC23A 28%,transparent),color-mix(in srgb,#FFC23A 12%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.25);font:600 16px -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;letter-spacing:-.01em}
 .reward.on{display:flex;animation:pop .5s cubic-bezier(.2,1.7,.4,1)}
@@ -606,6 +611,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <div class="goals"><span id="gGoal">Sets 0 / 2</span><div class="pips" id="gPips"></div></div>
  <div class="boardwrap"><canvas id="board"></canvas><div class="toast" id="toast"></div><div class="coach" id="coach" aria-live="polite"></div></div>
  <footer class="tools">
+  <div class="peekbar" id="peekBar" aria-live="polite"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>The finished board<small>Tap anywhere to go back</small></span></div>
   <button class="tool" id="gUndo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
   <button class="tool" id="gRestart"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg>Restart</button>
   <button class="tool" id="gBoost"><svg class="i" viewBox="0 0 24 24"><path d="M13.5 2.8L5 13.6h6l-1 7.6 8.5-10.8h-6z"/></svg>Boosts<i class="cnt" id="gBoostN">0</i></button>
@@ -1681,7 +1687,7 @@ function drawBoard(t){
 }
 function tap(i){
  if(!G||G.won)return;
- if(G.showing){if(!G.fast){G.fast=true;toast('Speeding up',900)}return}
+ if(G.showing){if(G.peek)endPeek();return}
  if(i===-1){if(G.sel!==-1){G.sel=-1;sfx.drop();coach()}return}
  // the tutorial only takes the tap it asks for
  if(G.tut){const want=tutWant();if(i!==want){shake(i);return}if(G.sel===-1){G.sel=i;sfx.pick();buzz(8);coach();return}move(G.sel,i);G.step++;coach();return}
@@ -1758,7 +1764,7 @@ function renderTiers(){
 function win(){
  if(G.tut){G.won=true;G.sel=-1;save.tut=true;persist();coach();hud();const g0=G;
   setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur==='game'&&G===g0)$('tutM').classList.add('on')},650);return}
- G.won=true;G.sel=-1;G.showing=false;const shown=!!G.showed,s=shown?1:starsFor(),L=G.L,prev=save.stars[L]||0,g0=G,sup=!shown&&superFor(),hadSup=save.sup.includes(L);
+ G.won=true;G.sel=-1;G.showing=false;const shown=false,s=starsFor(),L=G.L,prev=save.stars[L]||0,g0=G,sup=!G.peeked&&superFor(),hadSup=save.sup.includes(L);
  if(sup&&!hadSup)save.sup.push(L);if(!shown)save.best[L]=Math.min(save.best[L]||1e9,G.moves);
  let rew=0;if(L>=save.max&&!save.rew.includes(L)){if(L%10===0)save.rew.push(L);rew=levelCoins(L);save.coins+=rew}
  save.stars[L]=Math.max(prev,s);save.max=Math.max(save.max,L+1);persist();hud();renderCoins();
@@ -1766,7 +1772,7 @@ function win(){
  setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur!=='game'||G!==g0||!G.won)return;
   $('wTitle').textContent=`Level ${L} complete`;$('wMoves').textContent=`${G.moves} moves`;$('wPar').textContent=`fewest ${G.par0}`;
   $('wReward').classList.remove('on');if(rew){$('wRewardT').textContent=`+${rew} coins for clearing level ${L}`;setTimeout(()=>{$('wReward').classList.add('on');sfx.coin()},1000)}
-  $('wNote').textContent=shown?'Solved for you. Play it yourself for more stars.':sup?(hadSup?'Fewest moves again. Super stars!':'Fewest possible moves! Three super stars.'):s===3?(prev===3?'Three stars again.':'Three stars!')+` Finish in ${G.par0} moves for super stars.`:`Finish in ${threeAt(G.par)} moves or fewer for three stars.`;
+  $('wNote').textContent=G.peeked&&s===3&&superFor()?'Three stars! Super stars are for levels solved without a peek.':sup?(hadSup?'Fewest moves again. Super stars!':'Fewest possible moves! Three super stars.'):s===3?(prev===3?'Three stars again.':'Three stars!')+` Finish in ${G.par0} moves for super stars.`:`Finish in ${threeAt(G.par)} moves or fewer for three stars.`;
   $('wStars').classList.toggle('sup',sup);$('wSup').classList.remove('on');$('wStars').classList.remove('party');$('wFace').classList.remove('on');if(sup)setTimeout(()=>{if(G===g0&&G.won)superShow()},900);
   const st=[...$('wStars').children];st.forEach(e=>e.classList.remove('pop','on'));
   $('winM').classList.add('on');
@@ -1803,6 +1809,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.29',d:'2026-12-10',items:['Show solution is now Peek at the finish: it shows the finished board so you know what to aim for, and you solve it yourself','Pay once and peek as often as you like that level; peeking only rules out super stars']},
  {v:'1.28',d:'2026-12-10',items:['The level-complete coin reward matches the buttons below it, and Next Level has arrows','A Settings button next to Home while you play, so you can change volume and colour help mid-level']},
  {v:'1.27',d:'2026-12-10',items:['Super stars: all three stars glow and pulse in a burst of light, and Matchy pops up to cheer you on','New setting to turn the super stars crowd and fireworks sounds off','Every so often Matchy turns into a shape for a moment, then pops back']},
  {v:'1.26',d:'2026-12-10',items:['Background music: Shapeville, a bouncy tune that makes itself up as it plays','Master, effects and music volume sliders in Settings','The super stars show is much quieter, and loud moments can no longer clip']},
@@ -1870,8 +1877,8 @@ const BOOSTS=[
   desc:()=>'Lift out any piece you choose, even from the middle of a jar. The rest drop down to fill the gap.',why:()=>G.pluck?'Tap a piece':''},
  {id:'auto',name:'Finish 2 sets',cost:150,icon:'<path d="M4.5 19.5l10-10"/><path d="M12.5 7.5l4 4"/><path d="M18 2.5v3M16.5 4h3M20.5 9v2.5M19.2 10.2h2.6M9.5 3v2.4M8.3 4.2h2.4"/>',
   desc:()=>need()>1?'Two sets are built for you and lifted off the board.':'The last set is built for you.',why:()=>pickSets(G.cols,G.caps,G.bank,G.sets,2,undefined,G.rules).length?'':'Done'},
- {id:'show',name:'Show solution',cost:200,icon:'<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
-  desc:()=>'Watch every right move played for you, 2 seconds apart, until you win. Worth one star.',why:()=>G.showing?'Playing':''},
+ {id:'show',name:'Peek at the finish',cost:150,icon:'<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  desc:()=>'See the finished board, then solve it yourself. Peek again for free all level. No super stars after a peek.',why:()=>''},
 ];
 const PACKS=[{n:75,c:99,name:'Handful of coins'},{n:450,c:499,name:'Pouch of coins',tag:'20% extra'},{n:1050,c:999,name:'Chest of coins',tag:'40% extra'},{n:2400,c:1999,name:'Vault of coins',tag:'Best value'}];
 // breathing room scales with the level: half its starting par again, half its move limit again
@@ -1885,10 +1892,11 @@ function renderCoins(){
 }
 // each boost can be bought once per level (a restart keeps it used)
 const boostWhy=b=>G.won?'Done':(G.used||[]).includes(b.id)?'Used':b.why();
+const bcost=b=>b.id==='show'&&G.peekPaid?0:b.cost;
 function renderBoosts(){
- $('bList').innerHTML=BOOSTS.map(b=>{const why=boostWhy(b),short=save.coins<b.cost;
+ $('bList').innerHTML=BOOSTS.map(b=>{const why=boostWhy(b),c=bcost(b),short=save.coins<c;
   return`<div class="bcard${why?' used':''}"><span class="bi"><svg class="i" viewBox="0 0 24 24">${b.icon}</svg></span><b>${b.name}</b><small>${b.desc()}</small>
-  <button class="price${short&&!why?' short':''}" data-b="${b.id}"${why?' disabled':''} aria-label="${b.name}: ${why||b.cost+' coins'}">${why||coinSvg+b.cost}</button></div>`}).join('');
+  <button class="price${short&&!why?' short':''}" data-b="${b.id}"${why?' disabled':''} aria-label="${b.name}: ${why||(c?c+' coins':'free')}">${why||(c?coinSvg+c:'Free')}</button></div>`}).join('');
 }
 function renderShop(){
  $('pList').innerHTML=PACKS.map((k,i)=>`<div class="brow"><span class="bi" style="--c:#FFC23A;--e:#B97800">${coinSvg.replace('cn"','cn" style="width:32px;height:32px"')}</span>
@@ -1899,53 +1907,26 @@ function openBoosts(){if(!G||G.won||G.showing)return;G.sel=-1;sfx.ui();$('boostM
 function openShop(){sfx.ui();renderShop();renderCoins();$('shopM').classList.add('on')}
 function buyBoost(id){
  const b=BOOSTS.find(x=>x.id===id);if(!G||G.won||!b||boostWhy(b))return;
- if(save.coins<b.cost){openShop();return}
+ const cost=bcost(b);if(save.coins<cost){openShop();return}
+ if(id==='show'){closeModals();if(!peek()){toast('No finished board for this level, sorry',2000);return}save.coins-=cost;G.peekPaid=true;persist();closeModals();renderCoins();return}
  save.coins-=b.cost;persist();closeModals();G.sel=-1;(G.used=G.used||[]).push(id);
  if(id==='bank'){G.hasBank=true;layout();hud();sfx.boost();toast('Bank added: tap it to park a lifted piece',2000)}
  else if(id==='par'){G.par+=3;hud();sfx.boost();toast(`★★★ now at ${threeAt(G.par)} moves`,1600)}
  else if(id==='room'){const r=room();G.par+=r.par;G.limit+=r.moves;hud();sfx.boost();toast(`★★★ at ${threeAt(G.par)} · ${G.limit-G.moves} moves left`,1800)}
- else if(id==='show'){if(!showSolution()){save.coins+=b.cost;G.used=G.used.filter(x=>x!==id);persist();toast('No solution found from here. Your coins are back.',2200)}}
  else if(id==='pluck'){G.pluck=true;sfx.boost();toast('Tap the piece you want to lift out',2400)}
  else autoFinish();
  renderCoins();
 }
-// Show solution: work out the moves from where the board is now and play them one by one, two
-// seconds apart (tap the board to hurry it). If the board has got too tangled to solve quickly,
-// the level is reset and its own known answer is played instead. A shown win is worth one star.
-function showSolution(){
- const code=i=>i===-1?BK:i,g0=G;
- // small boards: a quick search from right here (kept short so it never stalls a phone)
- let path=solve(G.cols,G.caps,need(),5000,G.hasBank,{w:4,path:true,bank0:G.bank[0],rules:G.rules}),rewind=0;
- if(path)path=path.map(([a,b])=>[code(a),code(b)]);
- else{
-  // otherwise wind the player's moves back to the start and play the level's own answer
-  if(replay(G.init,G.caps0,G.sol,need(),G.rules)<0)return false;
-  const cols=G.cols.map(c=>c.slice()),bank=G.bank.slice(),st=i=>i===BK?bank:cols[i];
-  for(let k=G.hist.length-1;k>=0;k--){const[a,b]=G.hist[k];st(a).push(st(b).pop())}
-  const same=!bank.length&&cols.length===G.init.length&&cols.every((c,i)=>c.length===G.init[i].length&&c.every((p,j)=>p.id===G.init[i][j].id));
-  if(same)rewind=G.hist.length;
-  else{Object.assign(G,{cols:clone(G.init),caps:G.caps0.slice(),bank:[],hist:[],moves:0,sel:-1});anims=[];shakes={};doneAt={};refreshDone();layout()}
-  path=G.sol.map(x=>x.slice());
- }
- G.showing=true;G.showed=true;G.fast=false;G.sel=-1;G.limit=Math.max(G.limit,G.moves-rewind+path.length);hud();
- toast(rewind?'Winding back to the start, then watch closely':'Watch closely: tap the board to speed up',2000);
- let i=0;
- const step=()=>{
-  if(G!==g0||G.won||!G.showing)return;
-  if(i>=path.length){G.showing=false;hud();return}
-  const[a,b]=path[i++];if(!canMove(a,b)){G.showing=false;hud();toast('The solution lost its way. Try Restart.',2000);return}
-  G.sel=a;sfx.pick();
-  setTimeout(()=>{if(G!==g0||!G.showing)return;move(a,b);setTimeout(step,G.fast?350:1300)},G.fast?250:700);
- };
- const back=()=>{
-  if(G!==g0||!G.showing)return;
-  if(rewind-->0){const[a,b]=G.hist.pop(),from=slot(b,stk(b).length-1),p=stk(b).pop();stk(a).push(p);G.moves=Math.max(0,G.moves-1);
-   addAnim(p,from,slot(a,stk(a).length-1));refreshDone();sfx.drop();hud();setTimeout(back,G.fast?40:110);return}
-  setTimeout(step,700);
- };
- setTimeout(back,700);
- return true;
-}
+// Peek at the finish: the board is swapped for the finished board (the level's own answer played
+// out from the start), so the player can see what they're aiming for, then a tap swaps it back.
+// Nothing is played for them. One payment covers peeks for the rest of the level.
+function finalBoard(){const cols=clone(G.init),bank=[],st=i=>i===BK||i===-1?bank:cols[i];
+ for(const[a,b]of G.sol){const p=st(a).pop();if(!p)return null;st(b).push(p)}return{cols,bank}}
+function peek(){const fin=finalBoard();if(!fin)return false;
+ G.peek={cols:G.cols,bank:G.bank};G.cols=fin.cols;G.bank=fin.bank;G.showing=true;G.peeked=true;G.sel=-1;anims=[];
+ refreshDone();layout();hud();$('peekBar').classList.add('on');$('board').parentNode.classList.add('peeking');sfx.boost();return true}
+function endPeek(){if(!G||!G.peek)return;G.cols=G.peek.cols;G.bank=G.peek.bank;G.peek=null;G.showing=false;anims=[];
+ refreshDone();layout();hud();$('peekBar').classList.remove('on');$('board').parentNode.classList.remove('peeking');sfx.drop()}
 // take two of the level's answer sets off the board. The pair is one the level's own solution
 // still works without, so a restart is always winnable; the live board only gets roomier.
 function autoFinish(){
@@ -2465,6 +2446,7 @@ function renderSettings(){document.querySelectorAll('.sw').forEach(b=>b.setAttri
  document.querySelectorAll('[data-v]').forEach(r=>{const v=Math.round(vol(r.dataset.v)*100);r.value=v;r.style.setProperty('--p',v+'%');r.parentNode.querySelector('output').textContent=v?v+'%':'Off'})}
 document.querySelectorAll('[data-v]').forEach(r=>{r.oninput=()=>{save.set[r.dataset.v]=+r.value;renderSettings();setVolumes()};r.onchange=()=>{persist();unlockAudio();if(r.dataset.v!=='mus')sfx.ui()}});
 function show(n){
+ if(n!=='game'&&G&&G.peek)endPeek();
  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===n));cur=n;
  if(n==='home')renderHome();if(n==='skins'){renderSkins();renderCoins();requestAnimationFrame(skinLoop)}if(n==='levels'){renderLevels();if(save.pid)fr('list').then(j=>{const a=JSON.stringify(save.friends);save.friends=j.friends;persist();if(cur==='levels'&&JSON.stringify(j.friends)!==a)renderLevels(true)}).catch(()=>{})}if(n==='settings')renderSettings();if(n==='settings'&&setTab==='how')requestAnimationFrame(drawHow);
  if(n==='game')requestAnimationFrame(layout);
@@ -2500,6 +2482,7 @@ $('setBtn').onclick=()=>{sfx.ui();setFrom='home';show('settings')};
 // Settings can be opened from a level too; its back button then returns to the level
 let setFrom='home';
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{sfx.ui();const back=b.closest('.screen').id==='settings'&&setFrom==='game'&&G?'game':'home';setFrom='home';show(back);if(back==='game')hud()});
+$('peekBar').onclick=endPeek;
 $('gSet').onclick=()=>{sfx.ui();setFrom='game';G.sel=-1;show('settings')};
 $('lvList').addEventListener('scroll',mapJump,{passive:true});
 $('mJump').onclick=()=>{sfx.ui();if(MAP)mapScrollTo(MAP.y(save.max))};
