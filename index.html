@@ -336,9 +336,21 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 @keyframes bxtw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 @media (hover:hover){.mbox:hover .bxw{filter:brightness(1.08) drop-shadow(0 0 8px rgba(255,255,255,.6))}}
 @media (prefers-reduced-motion:reduce){.mbox .bxw,.mbox .sh,.mbox .lid,.mbox i{animation:none}}
+.mbox .btip{position:absolute;bottom:calc(100% + 8px);left:50%;width:170px;margin-left:-85px;padding:8px 10px;border-radius:14px;background:#fff;color:#3A2A55;font:800 13px/1.25 Nunito,sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.18),0 8px 18px rgba(0,0,0,.25);opacity:0;transform:translateY(6px) scale(.9);transition:opacity .2s,transform .25s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+.mbox .btip::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#fff}
+.mbox.tip .btip{opacity:1;transform:none}
+.mbox.sl .btip{left:-6px;margin-left:0}.mbox.sl .btip::after{left:44px}.mbox.sr .btip{left:auto;right:-6px;margin-left:0}.mbox.sr .btip::after{left:auto;right:36px}
+.mbox.no .bxw{animation:bxno .45s ease-in-out}
+@keyframes bxno{0%,100%{transform:none}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(4deg)}}
 .boxsheet{text-align:center}
-.bxstage{position:relative;height:150px;margin:6px 0}
-.bigbox{width:130px;height:130px;display:block;margin:10px auto 0;transition:opacity .35s,transform .35s}
+.bxball{position:absolute;left:50%;top:104px;width:72px;height:101px;margin-left:-36px;transform-origin:50% 100%;transform:scale(.1);opacity:0;pointer-events:none;z-index:2}
+.bxball svg{width:100%;height:100%;display:block;overflow:visible}
+.bxball.grow{opacity:1;top:0;transform:scale(1);transition:top 1s cubic-bezier(.3,1.25,.5,1),transform 1s cubic-bezier(.3,1.25,.5,1),opacity .15s}
+.bxball.grow svg{animation:bxwob .5s ease-in-out infinite}
+@keyframes bxwob{50%{transform:scale(1.04,.97) rotate(2deg)}}
+.bxball.pop{opacity:0;top:0;transform:scale(1.45);transition:transform .09s ease-out,opacity .09s ease-out}
+.bxstage{position:relative;height:220px;margin:14px 0 0;padding-top:96px;box-sizing:border-box}
+.bigbox{width:120px;height:120px;display:block;margin:0 auto;position:relative;z-index:3;transition:opacity .35s,transform .35s}
 .bigbox.shake{animation:bxshake .42s ease-in-out infinite}
 @keyframes bxshake{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-9deg) scale(1.05)}75%{transform:rotate(9deg) scale(1.05)}}
 .bigbox .lid{transform-box:fill-box;transform-origin:50% 100%;transition:transform .4s cubic-bezier(.2,1.5,.4,1)}
@@ -743,7 +755,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 
 <div class="modal" id="boxM"><div class="sheet boxsheet">
  <h2 id="bxTitle">Super star box</h2>
- <div class="bxstage"><svg class="bigbox" id="bxBox" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 21h34v19a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#8E5BE8" stroke="#4B2391" stroke-width="2.5" stroke-linejoin="round"/><rect x="21" y="21" width="6" height="22" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><g class="lid"><rect x="4" y="13" width="40" height="9" rx="3" fill="#A97BFF" stroke="#4B2391" stroke-width="2.5"/><rect x="21" y="13" width="6" height="9" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><path d="M24 13c-4-9-15-7-10-.5M24 13c4-9 15-7 10-.5" fill="#FFD23F" stroke="#B97800" stroke-width="2" stroke-linejoin="round"/></g></svg><div class="bxprize" id="bxPrize"></div></div>
+ <div class="bxstage"><svg class="bigbox" id="bxBox" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 21h34v19a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#8E5BE8" stroke="#4B2391" stroke-width="2.5" stroke-linejoin="round"/><rect x="21" y="21" width="6" height="22" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><g class="lid"><rect x="4" y="13" width="40" height="9" rx="3" fill="#A97BFF" stroke="#4B2391" stroke-width="2.5"/><rect x="21" y="13" width="6" height="9" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><path d="M24 13c-4-9-15-7-10-.5M24 13c4-9 15-7 10-.5" fill="#FFD23F" stroke="#B97800" stroke-width="2" stroke-linejoin="round"/></g></svg><div class="bxball" id="bxBall"><svg viewBox="0 0 84 118" aria-hidden="true"><path d="M42 92c4 8-6 12 0 26" stroke="#fff" stroke-width="2" fill="none" opacity=".85"/><path d="M42 4C20 4 6 22 6 44c0 24 18 44 36 48 18-4 36-24 36-48C78 22 64 4 42 4z" fill="#FF5FA8" stroke="#C02A72" stroke-width="2.5"/><path d="M37 92h10l-3 6h-4z" fill="#C02A72"/><ellipse cx="27" cy="28" rx="8" ry="13" fill="#fff" opacity=".55" transform="rotate(-25 27 28)"/><circle cx="24" cy="48" r="3" fill="#fff" opacity=".35"/></svg></div><div class="bxprize" id="bxPrize"></div></div>
  <p id="bxText">&nbsp;</p>
  <div class="btns"><button class="primary" id="bxGo" style="justify-content:center">Collect</button></div>
 </div></div>
@@ -1936,7 +1948,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
- {v:'1.34',d:'2026-12-10',items:['The super star box now sits on the map beside your level, hopping on the spot, and bounces faster and sparkles when it\'s ready to open','The map\'s Back to your level button no longer hides behind Play, and only shows when your level is out of sight','Sky and Blue are easier to tell apart: Sky is brighter and Blue is deeper','Diamond shapes show their colour more strongly, with less white glare']},
+ {v:'1.34',d:'2026-12-10',items:['Opening the super star box: the lid pops, a balloon puffs up out of it and pops to show your prize, with soft balloon sounds','Tap the box before it\'s ready and it tells you how many more super stars it needs','The super star box now sits on the map beside your level, hopping on the spot, and bounces faster and sparkles when it\'s ready to open','The map\'s Back to your level button no longer hides behind Play, and only shows when your level is out of sight','Sky and Blue are easier to tell apart: Sky is brighter and Blue is deeper','Diamond shapes show their colour more strongly, with less white glare']},
  {v:'1.33',d:'2026-12-10',items:['After each level you go back to the map: Missy walks to the next level, then tap Play','Super stars start at level 10, with a popup that explains them. Super stars from earlier levels were taken back','The celebration fits the moment: a sparkle on easier levels and repeats, the full show on hard levels and your first super stars. Tap to skip it','New Super stars volume slider, 30% quieter by default','Super star box on the map: every 15 super stars opens it for a free boost, 10 to 50 coins, or a rare skin. Free boosts stack and are used before coins','Prestige Diamond skins for jars and shapes']},
  {v:'1.32',d:'2026-12-10',items:['Breathing room costs 75 and can be used up to three times a level, each time for a few extra moves']},
  {v:'1.31',d:'2026-12-10',items:['New boost, Invert jar: flip a jar so its bottom piece is on top','Breathing room now costs 150 and Finish a set 125']},
@@ -2251,20 +2263,31 @@ function rollBox(){const r=Math.random();
   if(pool.length){const[t,k]=pool[Math.floor(Math.random()*pool.length)];SKIN_KINDS[t][2]().push(k.id);return{kind:'skin',t,k}}}
  if(r<.5){const b=BOOSTS[Math.floor(Math.random()*BOOSTS.length)];save.freeB[b.id]=freeN(b.id)+1;return{kind:'boost',b}}
  const n=10+Math.floor(Math.random()*41);save.coins+=n;return{kind:'coins',n}}
+// tapping a box that isn't ready: it shakes its head and a speech bubble says what it needs
+let tipTm=0;
+function boxTip(){const b=$('mBox');if(!b)return;const left=BOX_NEED-boxProg();
+ $('mBoxTip').textContent=`Win ${left} more super star${left>1?'s':''} to open me! Finish a level in the fewest moves.`;
+ b.classList.remove('no');void b.offsetWidth;b.classList.add('no','tip');tone(300,.08,'triangle',.06,240);tone(240,.1,'triangle',.05,200,.1);
+ clearTimeout(tipTm);tipTm=setTimeout(()=>b.classList.remove('tip','no'),3000)}
+// balloon sounds, kept soft: a rubbery squeak while it fills, then a short pop with a little thump
+function balloonSqk(){if(!sndOn())return;for(let i=0;i<6;i++){const f=260+i*65;tone(f,.16,'triangle',.022,f*1.25,i*.15)}}
+function popSnd(){if(!sndOn())return;noise(.05,.16,2600,0,.7);noise(.11,.06,800,.005,.6);tone(150,.12,'sine',.07,60)}
 function openBox(){
- if(boxReady()<1){sfx.ui();toast(`${BOX_NEED-boxProg()} more super stars to open the box`,2200);return}
+ if(boxReady()<1){boxTip();return}
  save.boxN++;const w=rollBox();persist();renderBox();renderCoins();
- const box=$('bxBox'),pz=$('bxPrize');box.setAttribute('class','bigbox shake');pz.classList.remove('on');pz.innerHTML='';$('bxTitle').textContent='Super star box';$('bxText').innerHTML='&nbsp;';$('bxGo').disabled=true;
- $('boxM').classList.add('on');sfx.ui();const T=RM?200:1300;
- if(!RM)for(let i=0;i<8;i++)tone(300+i*70,.06,'triangle',.06,0,i*.15);
- setTimeout(()=>{box.setAttribute('class','bigbox open');
-  pz.innerHTML=w.kind==='coins'?`${coinSvg}<span class="big">+${w.n}</span>`:w.kind==='boost'?`<span class="bi"><svg class="i" viewBox="0 0 24 24">${w.b.icon}</svg></span>`
-   :`<span class="bi skin"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg></span>`;
+ const box=$('bxBox'),pz=$('bxPrize'),ball=$('bxBall');box.setAttribute('class','bigbox shake');pz.classList.remove('on');pz.innerHTML='';ball.className='bxball';
+ $('bxTitle').textContent='Super star box';$('bxText').innerHTML='&nbsp;';$('bxGo').disabled=true;
+ $('boxM').classList.add('on');sfx.ui();
+ pz.innerHTML=w.kind==='coins'?`${coinSvg}<span class="big">+${w.n}</span>`:w.kind==='boost'?`<span class="bi"><svg class="i" viewBox="0 0 24 24">${w.b.icon}</svg></span>`
+  :`<span class="bi skin"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg></span>`;
+ const reveal=()=>{box.setAttribute('class','bigbox open gone');pz.classList.add('on');$('bxGo').disabled=false;
   $('bxTitle').textContent=w.kind==='coins'?'Coins!':w.kind==='boost'?`Free ${w.b.name}!`:`New ${SKIN_KINDS[w.t][0]}!`;
   $('bxText').textContent=w.kind==='coins'?`${w.n} coins added. You have ${save.coins}.`:w.kind==='boost'?`Use it from Boosts in any level, at no cost. You have ${freeN(w.b.id)}.`:`${w.k.name} is yours. Find it in Skins.`;
-  setTimeout(()=>{box.setAttribute('class','bigbox open gone');pz.classList.add('on');$('bxGo').disabled=false;
-   if(w.kind==='skin'){sfx.win();confetti()}else sfx.coin();buzz([30,40,30]);
-   const r=pz.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,['#FFD23F','#FF8AD8','#9F7BFF','#5BC8FF'],w.kind==='skin'?60:30)},RM?0:280)},T)}
+  setTimeout(()=>{if(w.kind==='skin'){sfx.win();confetti()}else sfx.coin()},120)};
+ if(RM){setTimeout(()=>{popSnd();reveal()},300);return}
+ setTimeout(()=>{box.setAttribute('class','bigbox open');ball.classList.add('grow');balloonSqk()},650);
+ setTimeout(()=>{const r=ball.getBoundingClientRect();ball.className='bxball pop';popSnd();buzz([25]);
+  burst(r.left+r.width/2,r.top+r.height*.4,['#FF5FA8','#FF8AD8','#FFD23F','#fff'],26);setTimeout(reveal,90)},1750)}
 // the map's Play button: plays the level Missy is standing on
 let pendingWalk=false;
 function mapPlay(){const b=$('mPlay');if(!b)return;const L=Math.min(save.max,Math.max(1,save.mapAt||save.max));
@@ -2429,8 +2452,8 @@ const diffBadge=L=>{const{mys,rest,n}=diffOf(L);
  html+=`<button class="mstart" id="mStart" style="left:${x(1).toFixed(0)}px;top:${(y(1)+165).toFixed(0)}px">Tutorial</button>`;/* below the first land's sign */
 
  // the super star box sits on the ground beside your level, on the side away from the road's bend
- if(save.max>=SUP_FROM||save.sup.length){const bx=x(curL)+(x(curL)>W/2?-92:92),by=y(curL)+14;
-  html+=`<button class="mbox" id="mBox" style="left:${bx.toFixed(0)}px;top:${by.toFixed(0)}px" aria-label="Super star box"><span class="bxw"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 21h34v19a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#8E5BE8" stroke="#4B2391" stroke-width="2.5" stroke-linejoin="round"/><rect x="21" y="21" width="6" height="22" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><g class="lid"><rect x="4" y="13" width="40" height="9" rx="3" fill="#A97BFF" stroke="#4B2391" stroke-width="2.5"/><rect x="21" y="13" width="6" height="9" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><path d="M24 13c-4-9-15-7-10-.5M24 13c4-9 15-7 10-.5" fill="#FFD23F" stroke="#B97800" stroke-width="2" stroke-linejoin="round"/></g></svg><i></i><i></i><i></i></span><span class="sh"></span><b><svg aria-hidden="true"><use href="#star"/></svg><span id="mBoxT"></span></b></button>`}
+ if(save.max>=SUP_FROM||save.sup.length){const bx=Math.max(46,Math.min(W-46,x(curL)+(x(curL)>W/2?-135:135))),by=y(curL)+18;
+  html+=`<button class="mbox ${bx<W/2?'sl':'sr'}" id="mBox" style="left:${bx.toFixed(0)}px;top:${by.toFixed(0)}px" aria-label="Super star box"><span class="bxw"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 21h34v19a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#8E5BE8" stroke="#4B2391" stroke-width="2.5" stroke-linejoin="round"/><rect x="21" y="21" width="6" height="22" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><g class="lid"><rect x="4" y="13" width="40" height="9" rx="3" fill="#A97BFF" stroke="#4B2391" stroke-width="2.5"/><rect x="21" y="13" width="6" height="9" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><path d="M24 13c-4-9-15-7-10-.5M24 13c4-9 15-7 10-.5" fill="#FFD23F" stroke="#B97800" stroke-width="2" stroke-linejoin="round"/></g></svg><i></i><i></i><i></i></span><span class="sh"></span><b><svg aria-hidden="true"><use href="#star"/></svg><span id="mBoxT"></span></b><span class="btip" id="mBoxTip"></span></button>`}
  html+=`<div class="mav" id="mav"><svg viewBox="0 0 40 40"><use href="#missy"/></svg></div>`;
  $('lStars').textContent=totalStars();
  $('lvList').innerHTML=`<div class="map" data-ms="${msk.id}" style="height:${H.toFixed(0)}px;max-width:${W}px"><svg width="${W}" height="${H.toFixed(0)}" viewBox="0 0 ${W} ${H.toFixed(0)}" aria-hidden="true">${svg}</svg>${top2?`<svg class="mtop" width="${W}" height="${H.toFixed(0)}" viewBox="0 0 ${W} ${H.toFixed(0)}" aria-hidden="true">${top2}</svg>`:''}${html}</div>`;
