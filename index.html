@@ -249,9 +249,9 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 #levels{position:fixed}
 .mapscroll.drag{cursor:grabbing}
 @media (hover:hover){.mapscroll{cursor:grab}}
-.mjump{--c:#FF5A4E;--e:#B02E24;position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateY(140%);z-index:5;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;border:2px solid var(--e);color:#fff;font:600 17px Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 var(--e);
+.mjump{--c:#FF5A4E;--e:#B02E24;position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateY(24px);opacity:0;visibility:hidden;z-index:5;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;border:2px solid var(--e);color:#fff;font:600 17px Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 var(--e);
  background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 50%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:0 4px 0 var(--e),0 10px 18px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
-.mjump.on{transform:none;pointer-events:auto}
+.mjump.on{transform:none;opacity:1;visibility:visible;pointer-events:auto}
 .mjump>svg:first-child{width:32px;height:32px}
 .mjump .ar{width:18px;height:18px;transition:transform .2s}
 .mjump.up .ar{transform:rotate(180deg)}
@@ -1927,7 +1927,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
- {v:'1.34',d:'2026-12-10',items:['Sky and Blue are easier to tell apart: Sky is brighter and Blue is deeper','Diamond shapes show their colour more strongly, with less white glare']},
+ {v:'1.34',d:'2026-12-10',items:['The map\'s Back to your level button no longer hides behind Play, and only shows when your level is out of sight','Sky and Blue are easier to tell apart: Sky is brighter and Blue is deeper','Diamond shapes show their colour more strongly, with less white glare']},
  {v:'1.33',d:'2026-12-10',items:['After each level you go back to the map: Missy walks to the next level, then tap Play','Super stars start at level 10, with a popup that explains them. Super stars from earlier levels were taken back','The celebration fits the moment: a sparkle on easier levels and repeats, the full show on hard levels and your first super stars. Tap to skip it','New Super stars volume slider, 30% quieter by default','Super star box on the map: every 15 super stars opens it for a free boost, 10 to 50 coins, or a rare skin. Free boosts stack and are used before coins','Prestige Diamond skins for jars and shapes']},
  {v:'1.32',d:'2026-12-10',items:['Breathing room costs 75 and can be used up to three times a level, each time for a few extra moves']},
  {v:'1.31',d:'2026-12-10',items:['New boost, Invert jar: flip a jar so its bottom piece is on top','Breathing room now costs 150 and Finish a set 125']},
@@ -2437,7 +2437,7 @@ const diffBadge=L=>{const{mys,rest,n}=diffOf(L);
 // the current level's spot on screen: show the jump-back button when it is out of view
 function mapJump(){
  const b=$('mJump');if(!b||!MAP||cur!=='levels')return;const el=$('lvList'),cy=MAP.y(save.max),top=el.scrollTop,h=el.clientHeight;
- const off=cy<top+40||cy>top+h-40;b.classList.toggle('on',off&&!walking);b.classList.toggle('up',cy<top+40);$('mJumpT').textContent='Level '+save.max;
+ const off=cy<top+40||cy>top+h-120;b.classList.toggle('on',off&&!walking);b.classList.toggle('up',cy<top+40);$('mJumpT').textContent='Level '+save.max;
 }
 function mapScrollTo(yc,smooth=true){const el=$('lvList');el.scrollTo({top:yc-el.clientHeight*.55,behavior:smooth&&!RM?'smooth':'auto'})}
 const avPos=L=>({x:MAP.x(L),y:MAP.y(L)-(L===save.max?58:52)});
