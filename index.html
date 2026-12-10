@@ -762,7 +762,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 /*PURE*/
 const SH=['circle','square','triangle','diamond','star','hexagon','heart','plus'];
 const SHN=['Circle','Square','Triangle','Diamond','Star','Hexagon','Heart','Cross'];
-const CO=[['Red','#EE3B3B'],['Orange','#FF8A1E'],['Yellow','#FFC61A'],['Green','#22B86A'],['Sky','#22A7E5'],['Blue','#4257D8'],['Purple','#9447D0'],['Pink','#F2559F']];
+const CO=[['Red','#EE3B3B'],['Orange','#FF8A1E'],['Yellow','#FFC61A'],['Green','#22B86A'],['Sky','#2EC8F0'],['Blue','#2C3FC4'],['Purple','#9447D0'],['Pink','#F2559F']];
 const CAP=5;
 function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
 function shuffle(r,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -1120,14 +1120,14 @@ function pcDiamond(g,s,c,r,px,col,P,d,lw){
  P();g.fillStyle=col;g.fill();
  g.save();P();g.clip();
  for(let k=0;k<16;k++){const a0=k*Math.PI/8,a1=a0+Math.PI/8,lit=.5+.5*Math.cos(a0+Math.PI/16+Math.PI*.75);g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a0)*r*1.6,Math.sin(a0)*r*1.6);g.lineTo(Math.cos(a1)*r*1.6,Math.sin(a1)*r*1.6);g.closePath();
-  g.fillStyle=k%2?`rgba(255,255,255,${(.1+.32*lit).toFixed(2)})`:`rgba(0,0,0,${(.2-.14*lit).toFixed(2)})`;g.fill()}
- g.save();g.scale(.5,.5);P();g.restore();g.fillStyle='rgba(255,255,255,.26)';g.fill();g.lineWidth=lw*.6;g.strokeStyle='rgba(255,255,255,.75)';g.stroke();
- [[-.36,.3,0],[.32,-.18,130],[.16,.46,250],[-.08,-.44,55]].forEach(([a,b,h])=>{g.beginPath();g.moveTo(r*a,r*b-r*.13);g.lineTo(r*a+r*.09,r*b);g.lineTo(r*a,r*b+r*.13);g.lineTo(r*a-r*.09,r*b);g.closePath();g.fillStyle=`hsla(${h},95%,72%,.8)`;g.fill()});
+  g.fillStyle=k%2?`rgba(255,255,255,${(.05+.17*lit).toFixed(2)})`:`rgba(0,0,0,${(.24-.12*lit).toFixed(2)})`;g.fill()}
+ g.save();g.scale(.5,.5);P();g.restore();g.fillStyle=shade(col,.18);g.fill();g.lineWidth=lw*.6;g.strokeStyle='rgba(255,255,255,.5)';g.stroke();
+ [[-.36,.3],[.32,-.18]].forEach(([a,b])=>{g.beginPath();g.moveTo(r*a,r*b-r*.1);g.lineTo(r*a+r*.06,r*b);g.lineTo(r*a,r*b+r*.1);g.lineTo(r*a-r*.06,r*b);g.closePath();g.fillStyle='rgba(255,255,255,.55)';g.fill()});
  g.restore();
  const gr=g.createLinearGradient(-r,-r,r,r);gr.addColorStop(0,'#FFFFFF');gr.addColorStop(.35,'#AEB8C4');gr.addColorStop(.6,'#F2F5F9');gr.addColorStop(1,'#7D8796');
- P();g.lineWidth=Math.max(2,r*.15);g.strokeStyle=gr;g.stroke();P();g.lineWidth=.8;g.strokeStyle='#4C5562';g.stroke();
+ P();g.lineWidth=Math.max(2,r*.1);g.strokeStyle=gr;g.stroke();P();g.lineWidth=.8;g.strokeStyle='#4C5562';g.stroke();
  const sp=(x,y,q)=>{g.beginPath();g.moveTo(x,y-q);g.quadraticCurveTo(x,y,x+q,y);g.quadraticCurveTo(x,y,x,y+q);g.quadraticCurveTo(x,y,x-q,y);g.quadraticCurveTo(x,y,x,y-q);g.fillStyle='#fff';g.fill()};
- sp(-r*.44,-r*.44,r*.26);sp(r*.48,r*.36,r*.14)}
+ sp(-r*.44,-r*.44,r*.2);sp(r*.48,r*.36,r*.1)}
 const SHAPE_SKINS=[
  {id:'classic',name:'Classic',cost:0,blurb:'Glossy tokens with a bevelled edge',draw:pcClassic},
  {id:'flat',name:'Flat',cost:60,blurb:'Clean, solid, no shine',draw:pcFlat},
@@ -1927,6 +1927,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.34',d:'2026-12-10',items:['Sky and Blue are easier to tell apart: Sky is brighter and Blue is deeper','Diamond shapes show their colour more strongly, with less white glare']},
  {v:'1.33',d:'2026-12-10',items:['After each level you go back to the map: Missy walks to the next level, then tap Play','Super stars start at level 10, with a popup that explains them. Super stars from earlier levels were taken back','The celebration fits the moment: a sparkle on easier levels and repeats, the full show on hard levels and your first super stars. Tap to skip it','New Super stars volume slider, 30% quieter by default','Super star box on the map: every 15 super stars opens it for a free boost, 10 to 50 coins, or a rare skin. Free boosts stack and are used before coins','Prestige Diamond skins for jars and shapes']},
  {v:'1.32',d:'2026-12-10',items:['Breathing room costs 75 and can be used up to three times a level, each time for a few extra moves']},
  {v:'1.31',d:'2026-12-10',items:['New boost, Invert jar: flip a jar so its bottom piece is on top','Breathing room now costs 150 and Finish a set 125']},
