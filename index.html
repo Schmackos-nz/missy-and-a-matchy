@@ -647,7 +647,6 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <h2>Boosts</h2>
  <div class="bal"><span><svg class="cn"><use href="#coin"/></svg><b class="coinN">0</b></span><button class="price cash" id="bShop">Get coins</button></div>
  <div class="blist" id="bList"></div>
- <div class="btns"><button class="ghost ad" data-ad><span>Watch an advert · +<span class="adN">15</span></span></button></div>
 </div></div>
 
 <div class="modal" id="shopM"><div class="sheet">
@@ -655,7 +654,6 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <h2>Coin shop</h2>
  <div class="bal"><span><svg class="cn"><use href="#coin"/></svg><b class="coinN">0</b></span></div>
  <div class="blist" id="pList"></div>
- <div class="btns"><button class="ghost ad" data-ad><span>Free: watch an advert · +<span class="adN">15</span></span></button></div>
  <p class="tiny">Test wallet: <b id="walletN">$500.00</b>. This is pretend money for now; no real payments are taken.</p>
 </div></div>
 
@@ -1764,7 +1762,7 @@ function renderTiers(){
 function win(){
  if(G.tut){G.won=true;G.sel=-1;save.tut=true;persist();coach();hud();const g0=G;
   setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur==='game'&&G===g0)$('tutM').classList.add('on')},650);return}
- G.won=true;G.sel=-1;G.showing=false;const shown=false,s=starsFor(),L=G.L,prev=save.stars[L]||0,g0=G,sup=!G.peeked&&superFor(),hadSup=save.sup.includes(L);
+ G.won=true;G.sel=-1;G.showing=false;const shown=false,s=starsFor(),L=G.L,prev=save.stars[L]||0,g0=G,sup=superFor(),hadSup=save.sup.includes(L);
  if(sup&&!hadSup)save.sup.push(L);if(!shown)save.best[L]=Math.min(save.best[L]||1e9,G.moves);
  let rew=0;if(L>=save.max&&!save.rew.includes(L)){if(L%10===0)save.rew.push(L);rew=levelCoins(L);save.coins+=rew}
  save.stars[L]=Math.max(prev,s);save.max=Math.max(save.max,L+1);persist();hud();renderCoins();
@@ -1772,7 +1770,7 @@ function win(){
  setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur!=='game'||G!==g0||!G.won)return;
   $('wTitle').textContent=`Level ${L} complete`;$('wMoves').textContent=`${G.moves} moves`;$('wPar').textContent=`fewest ${G.par0}`;
   $('wReward').classList.remove('on');if(rew){$('wRewardT').textContent=`+${rew} coins for clearing level ${L}`;setTimeout(()=>{$('wReward').classList.add('on');sfx.coin()},1000)}
-  $('wNote').textContent=G.peeked&&s===3&&superFor()?'Three stars! Super stars are for levels solved without a peek.':sup?(hadSup?'Fewest moves again. Super stars!':'Fewest possible moves! Three super stars.'):s===3?(prev===3?'Three stars again.':'Three stars!')+` Finish in ${G.par0} moves for super stars.`:`Finish in ${threeAt(G.par)} moves or fewer for three stars.`;
+  $('wNote').textContent=sup?(hadSup?'Fewest moves again. Super stars!':'Fewest possible moves! Three super stars.'):s===3?(prev===3?'Three stars again.':'Three stars!')+` Finish in ${G.par0} moves for super stars.`:`Finish in ${threeAt(G.par)} moves or fewer for three stars.`;
   $('wStars').classList.toggle('sup',sup);$('wSup').classList.remove('on');$('wStars').classList.remove('party');$('wFace').classList.remove('on');if(sup)setTimeout(()=>{if(G===g0&&G.won)superShow()},900);
   const st=[...$('wStars').children];st.forEach(e=>e.classList.remove('pop','on'));
   $('winM').classList.add('on');
@@ -1809,6 +1807,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.30',d:'2026-12-10',items:['Simpler boosts: short descriptions, Breathing room just adds moves, Finish a set builds one set, and Easier stars is gone','Peek solution still allows super stars; peeking again on a level costs a third of the price','Adverts are no longer offered in the Boosts window or the coin shop']},
  {v:'1.29',d:'2026-12-10',items:['Show solution is now Peek at the finish: it shows the finished board so you know what to aim for, and you solve it yourself','Pay once and peek as often as you like that level; peeking only rules out super stars']},
  {v:'1.28',d:'2026-12-10',items:['The level-complete coin reward matches the buttons below it, and Next Level has arrows','A Settings button next to Home while you play, so you can change volume and colour help mid-level']},
  {v:'1.27',d:'2026-12-10',items:['Super stars: all three stars glow and pulse in a burst of light, and Matchy pops up to cheer you on','New setting to turn the super stars crowd and fireworks sounds off','Every so often Matchy turns into a shape for a moment, then pops back']},
@@ -1868,21 +1867,19 @@ async function sendFeedback(e){
 const coinSvg='<svg class="cn"><use href="#coin"/></svg>';
 const BOOSTS=[
  {id:'bank',name:'Bank',cost:50,icon:'<rect x="3.5" y="8" width="17" height="10" rx="5"/><path d="M8 13h8"/>',
-  desc:()=>'A spare spot under the board that holds any one piece, for the rest of this level.',why:()=>G.hasBank?'Owned':''},
- {id:'par',name:'Easier stars',cost:75,icon:'<path d="M6 21V3.5"/><path d="M6 4.5h11.5l-2.8 4 2.8 4H6"/>',
-  desc:()=>`★★★ goes from ${threeAt(G.par)} to ${threeAt(G.par+3)} moves, and ★★ gets easier too. SUPER! stays at ${G.par0}.`,why:()=>''},
+  desc:()=>'Unlock a bank slot to hold a piece.',why:()=>G.hasBank?'Owned':''},
  {id:'room',name:'Breathing room',cost:120,icon:'<path d="M3 12h6M15 12h6"/><path d="M6 9l-3 3 3 3M18 9l3 3-3 3"/><path d="M12 5v14"/>',
-  desc:()=>{const r=room();return`★★★ goes from ${threeAt(G.par)} to ${threeAt(G.par+r.par)} moves, and you get ${r.moves} more moves (${G.limit} to ${G.limit+r.moves}).`},why:()=>''},
+  desc:()=>`+${room().moves} moves.`,why:()=>''},
  {id:'pluck',name:'Pluck',cost:100,icon:'<path d="M7 3.5l4 8M17 3.5l-4 8"/><rect x="7" y="13" width="10" height="7.5" rx="2.5"/>',
-  desc:()=>'Lift out any piece you choose, even from the middle of a jar. The rest drop down to fill the gap.',why:()=>G.pluck?'Tap a piece':''},
- {id:'auto',name:'Finish 2 sets',cost:150,icon:'<path d="M4.5 19.5l10-10"/><path d="M12.5 7.5l4 4"/><path d="M18 2.5v3M16.5 4h3M20.5 9v2.5M19.2 10.2h2.6M9.5 3v2.4M8.3 4.2h2.4"/>',
-  desc:()=>need()>1?'Two sets are built for you and lifted off the board.':'The last set is built for you.',why:()=>pickSets(G.cols,G.caps,G.bank,G.sets,2,undefined,G.rules).length?'':'Done'},
- {id:'show',name:'Peek at the finish',cost:150,icon:'<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
-  desc:()=>'See the finished board, then solve it yourself. Peek again for free all level. No super stars after a peek.',why:()=>''},
+  desc:()=>'Move any piece, not just the top one.',why:()=>G.pluck?'Tap a piece':''},
+ {id:'auto',name:'Finish a set',cost:150,icon:'<path d="M4.5 19.5l10-10"/><path d="M12.5 7.5l4 4"/><path d="M18 2.5v3M16.5 4h3M20.5 9v2.5M19.2 10.2h2.6M9.5 3v2.4M8.3 4.2h2.4"/>',
+  desc:()=>'A set is built for you.',why:()=>pickSets(G.cols,G.caps,G.bank,G.sets,1,undefined,G.rules).length?'':'Done'},
+ {id:'show',name:'Peek solution',cost:150,icon:'<path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  desc:()=>'See the finished board.',why:()=>''},
 ];
 const PACKS=[{n:75,c:99,name:'Handful of coins'},{n:450,c:499,name:'Pouch of coins',tag:'20% extra'},{n:1050,c:999,name:'Chest of coins',tag:'40% extra'},{n:2400,c:1999,name:'Vault of coins',tag:'Best value'}];
-// breathing room scales with the level: half its starting par again, half its move limit again
-const room=()=>({par:Math.max(5,Math.ceil(G.par0*.5)),moves:Math.max(10,Math.ceil(G.limit0*.5))});
+// breathing room scales with the level: half its move limit again
+const room=()=>({moves:Math.max(10,Math.ceil(G.limit0*.5))});
 const money=c=>'$'+(c/100).toFixed(2);
 const isOn=id=>$(id).classList.contains('on');
 function renderCoins(){
@@ -1892,7 +1889,8 @@ function renderCoins(){
 }
 // each boost can be bought once per level (a restart keeps it used)
 const boostWhy=b=>G.won?'Done':(G.used||[]).includes(b.id)?'Used':b.why();
-const bcost=b=>b.id==='show'&&G.peekPaid?0:b.cost;
+// after the first peek on a level, more peeks cost a third
+const bcost=b=>b.id==='show'&&G.peekPaid?Math.round(b.cost/3):b.cost;
 function renderBoosts(){
  $('bList').innerHTML=BOOSTS.map(b=>{const why=boostWhy(b),c=bcost(b),short=save.coins<c;
   return`<div class="bcard${why?' used':''}"><span class="bi"><svg class="i" viewBox="0 0 24 24">${b.icon}</svg></span><b>${b.name}</b><small>${b.desc()}</small>
@@ -1911,8 +1909,7 @@ function buyBoost(id){
  if(id==='show'){closeModals();if(!peek()){toast('No finished board for this level, sorry',2000);return}save.coins-=cost;G.peekPaid=true;persist();closeModals();renderCoins();return}
  save.coins-=b.cost;persist();closeModals();G.sel=-1;(G.used=G.used||[]).push(id);
  if(id==='bank'){G.hasBank=true;layout();hud();sfx.boost();toast('Bank added: tap it to park a lifted piece',2000)}
- else if(id==='par'){G.par+=3;hud();sfx.boost();toast(`★★★ now at ${threeAt(G.par)} moves`,1600)}
- else if(id==='room'){const r=room();G.par+=r.par;G.limit+=r.moves;hud();sfx.boost();toast(`★★★ at ${threeAt(G.par)} · ${G.limit-G.moves} moves left`,1800)}
+ else if(id==='room'){const r=room();G.limit+=r.moves;hud();sfx.boost();toast(`+${r.moves} moves · ${G.limit-G.moves} left`,1800)}
  else if(id==='pluck'){G.pluck=true;sfx.boost();toast('Tap the piece you want to lift out',2400)}
  else autoFinish();
  renderCoins();
@@ -1931,7 +1928,7 @@ function endPeek(){if(!G||!G.peek)return;G.cols=G.peek.cols;G.bank=G.peek.bank;G
 // still works without, so a restart is always winnable; the live board only gets roomier.
 function autoFinish(){
  const okf=pr=>{const gone=new Set(pr.flat());return replay(G.init.map(c=>c.filter(p=>!gone.has(p.id))),G.caps0,without(G.init,G.sol,gone),need()-pr.length,G.rules)>=0};
- const pick=pickSets(G.cols,G.caps,G.bank,G.sets,2,okf,G.rules);if(!pick.length)return;
+ const pick=pickSets(G.cols,G.caps,G.bank,G.sets,1,okf,G.rules);if(!pick.length)return;
  const gone=new Set(pick.flat()),at=new Map();
  G.cols.forEach((c,i)=>c.forEach((p,j)=>at.set(p.id,slot(i,j))));G.bank.forEach(p=>at.set(p.id,slot(BK,0)));
  const lost=[...G.cols.flat(),...G.bank].filter(p=>gone.has(p.id)),keep=p=>!gone.has(p.id);
