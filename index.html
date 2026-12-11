@@ -657,7 +657,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <div class="set vol"><label for="vFx"><b>Effects volume</b><output id="oFx"></output></label><input type="range" id="vFx" min="0" max="100" step="1" data-v="fxv"></div>
   <div class="set vol"><label for="vMus"><b>Music volume</b><output id="oMus"></output></label><input type="range" id="vMus" min="0" max="100" step="1" data-v="mus"></div>
   <div class="set vol"><label for="vSupV"><b>Super stars volume</b><output id="oSupV"></output></label><input type="range" id="vSupV" min="0" max="100" step="1" data-v="supv"></div>
-  <div class="set"><div><b>Super stars sounds</b><small>A cheering crowd and fireworks when you get super stars</small></div><button class="sw" role="switch" data-k="supa" aria-label="Super stars sounds"></button></div>
+  <div class="set"><div><b>Super stars sounds</b><small>A little jingle when you get super stars</small></div><button class="sw" role="switch" data-k="supa" aria-label="Super stars sounds"></button></div>
   <div class="set touchonly"><div><b>Full screen</b><small>Hide the browser's address bar while you play</small></div><button class="sw" role="switch" data-k="full" aria-label="Full screen"></button></div>
   <div class="set"><div><b>Vibration</b><small>A little buzz on each move</small></div><button class="sw" role="switch" data-k="vib" aria-label="Vibration"></button></div>
   <div class="set"><div><b>Show where it fits</b><small>Outline the jars a lifted piece can go to</small></div><button class="sw" role="switch" data-k="hints" aria-label="Show where it fits"></button></div>
@@ -1590,30 +1590,18 @@ const SOUNDS=[
 let sndPeek=null,sndForce=false;
 const curSnd=()=>SOUNDS.find(k=>k.id===(sndPeek||save.snd))||SOUNDS[0];
 const sfx=new Proxy({},{get:(_,k)=>(...a)=>{const f=curSnd().fx[k]||SND_CLASSIC[k];if(f)f(...a)}});
-// Super stars: a stadium crowd. Pink noise through three voice bands swells and wobbles like a
-// roaring crowd, with applause (many tiny claps), whoops and whistles on top.
 const supOn=()=>sndOn()&&save.set.supa!==false;
 // super-star sounds go through their own bus (the Super stars volume) and the show's own gain,
 // so tapping to skip can fade out everything already scheduled
 const supDest=()=>SHOW||SUP||SFX;
-// m=1 is the full roar; smaller is a shorter, quieter cheer
-function cheer(m=1){if(!supOn())return;route=supDest();const t0=AC.currentTime,D=1.6+2*m,len=Math.ceil(AC.sampleRate*D),buf=AC.createBuffer(1,len,AC.sampleRate),a=buf.getChannelData(0),q=.6+.4*m;
- let b0=0,b1=0,b2=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;b0=.99765*b0+w*.099;b1=.963*b1+w*.2965;b2=.57*b2+w*1.0526;a[i]=(b0+b1+b2+w*.1848)*.22}
- [[480,.9,.13],[1050,1.1,.09],[2300,1.4,.04]].forEach(([f,qq,v],i)=>{v*=q;const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();
-  src.buffer=buf;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=qq;
-  g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.4);g.gain.setValueAtTime(v,t0+D*.5);g.gain.exponentialRampToValueAtTime(.0001,t0+D);
-  lfo.frequency.value=2.6+i*1.9;lg.gain.value=v*.3;lfo.connect(lg).connect(g.gain);lfo.start(t0);lfo.stop(t0+D);
-  src.connect(bp).connect(g).connect(route);src.start(t0);src.stop(t0+D)});
- for(let i=0,n=Math.round(25*D);i<n;i++){const d=.05+Math.random()*(D-.5);noise(.03,(.015+.045*(1-d/D))*q,1100+Math.random()*1600,d,1.8)}
- for(let i=0;i<Math.round(6*m);i++){const d=.15+Math.random()*(D*.55),f=250+Math.random()*200;tone(f,.5,'triangle',.018,f*1.8,d)}
- for(let i=0;i<Math.round(3*m);i++){const d=.3+Math.random()*(D*.5),f=1800+Math.random()*500;tone(f,.3,'sine',.014,f*1.45,d);tone(f*1.45,.28,'sine',.012,f*1.15,d+.32)}
+// the super star jingle: a quick rising C-major run that lands on a ringing chord.
+// big=true is the longer one for a hard level or your first super stars ever
+function jingle(big){if(!supOn())return;route=supDest();const E=.1,T=.05;
+ const N=big?[[784,0],[1047,1],[1319,2],[1568,3],[1319,4.5],[1568,5.5],[2093,7]]:[[1047,0],[1319,1],[1568,2],[2093,3.5]];
+ N.forEach(([f,i],k)=>{const last=k===N.length-1;tone(f,last?1.1:.2,'triangle',.045,0,T+i*E);bell(f,T+i*E,.018,last?1.4:.45)});
+ const end=T+N[N.length-1][1]*E;[1047,1319,1568].forEach(f=>tone(f,1.2,'sine',.02,0,end));
  route=null}
-// a small sparkle for an easy level or a repeat: rising bells
 function supChime(){if(!supOn())return;route=supDest();[1568,1976,2349,3136].forEach((f,i)=>bell(f,.15+i*.09,.045,.9));route=null}
-function fwLaunch(){if(!supOn())return;const out=supDest(),t=AC.currentTime,n=Math.ceil(AC.sampleRate*.8),b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let k=0;k<n;k++)a[k]=Math.random()*2-1;
- const src=AC.createBufferSource(),bp=AC.createBiquadFilter(),g=AC.createGain();src.buffer=b;bp.type='bandpass';bp.Q.value=4;bp.frequency.setValueAtTime(500,t);bp.frequency.exponentialRampToValueAtTime(3200,t+.75);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.025,t+.5);g.gain.exponentialRampToValueAtTime(.0001,t+.8);src.connect(bp).connect(g).connect(out);src.start(t);src.stop(t+.82)}
-function fwBang(){if(!supOn())return;route=supDest();tone(80,.6,'sine',.11,38);noise(.5,.07,700,0,.5);for(let i=0;i<12;i++)noise(.015,.03,2500+Math.random()*3000,.12+Math.random()*.9,2);route=null}
 /* ---------- music: Shapeville ---------- */
 // Endless, made up as it plays. Shapes going about their day: Circle bounces along as a boing bass,
 // Square taps out chords in little blips, Triangle plucks the tune, Star twinkles at the end of a
@@ -1675,11 +1663,11 @@ function confetti(){if(RM)return;const W=innerWidth;for(let i=0;i<150;i++)parts.
 // glowing sparks (a few of them little stars) in two colours.
 const FW_COLS=['#FFD23F','#FF6FB5','#7AD7FF','#7CF29A','#FFFFFF','#FFA24C','#C08BFF'];
 function rocket(){const W=innerWidth,H=innerHeight,top=H*(.12+Math.random()*.3),g=.16;
- parts.push({k:'rk',x:W*(.15+Math.random()*.7),y:H+10,vx:(Math.random()-.5)*1.6,vy:-Math.sqrt(2*g*(H+10-top)),g,r:2,s:0,col:FW_COLS[Math.floor(Math.random()*FW_COLS.length)],rot:0,vr:0,life:1,decay:0});fwLaunch()}
+ parts.push({k:'rk',x:W*(.15+Math.random()*.7),y:H+10,vx:(Math.random()-.5)*1.6,vy:-Math.sqrt(2*g*(H+10-top)),g,r:2,s:0,col:FW_COLS[Math.floor(Math.random()*FW_COLS.length)],rot:0,vr:0,life:1,decay:0})}
 function explode(p){const c2=FW_COLS[Math.floor(Math.random()*FW_COLS.length)],n=80,sp=4+Math.random()*2.5;
  for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.1,v=sp*(.55+Math.random()*.45);
   parts.push({k:'sp',x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.045,dr:.97,r:Math.random()<.15?7:2.8+Math.random()*1.6,s:4,star:Math.random()<.15,col:i%2?p.col:c2,rot:Math.random()*6,vr:.1,life:1,decay:.011+Math.random()*.008})}
- fwBang()}
+ }
 function drawFx(t){
  const dt=Math.min(3,(t-lastT)/16.7||1);lastT=t;
  if(!parts.length){if(fxDirty){fctx.clearRect(0,0,fx.width,fx.height);fxDirty=false}return}
@@ -2061,7 +2049,7 @@ function win(){
  },650);
 }
 // Super stars, scaled to the moment. 1: the banner, glowing stars and a sparkle (an easy level,
-// or one you've super-starred before). 2: Matchy pops up, a short cheer and a few rockets.
+// or one you've super-starred before). 2: Matchy pops up, a short jingle and a few (silent) rockets.
 // 3: the full show, for a hard level or your first super stars ever. Tap anywhere to skip it.
 const supTier=(had,first)=>first?3:had?1:G.par0>=30||G.k.mood==='spike'?3:G.par0>=20?2:1;
 let supTimers=[],SHOW=null;
@@ -2070,7 +2058,7 @@ function superShow(tier){$('wSup').classList.add('on');$('wStars').classList.add
  if(AC){SHOW=AC.createGain();SHOW.connect(SUP)}
  buzz(tier>2?[40,60,40,60,80]:[30,50,30]);
  if(tier<2){supChime();return}
- supAt(()=>$('wFace').classList.add('on'),350);supAt(()=>cheer(tier>2?1:.45),650);$('winM').classList.add('skippable');
+ supAt(()=>$('wFace').classList.add('on'),350);supAt(()=>jingle(tier>2),650);$('winM').classList.add('skippable');
  supAt(()=>$('winM').classList.remove('skippable'),tier>2?5000:2800);
  if(RM)return;const n=tier>2?10:4;for(let i=0;i<n;i++)supAt(rocket,i*330+Math.random()*160);if(tier>2)supAt(confetti,1600)}
 // stop the show: no more rockets, the ones in the air vanish, and every sound fades out fast
@@ -2104,6 +2092,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.37',d:'2026-12-11',items:['Super stars play a little jingle now, and the fireworks are silent']},
  {v:'1.36',d:'2026-12-11',items:['Bigger buttons on phones, easier to hit with a thumb','On phones the game goes full screen when you tap, hiding the address bar. You can turn it off in Settings. On iPhone, add the game to your Home Screen to play full screen']},
  {v:'1.35',d:'2026-12-11',items:['New: melting pot jars, from level 36. Fill one with the shape (or colour) on its sign and the pieces melt into liquid, coloured like most of them','Pot levels are missing a piece or two. Pour the liquid into a mould to make it: only the moulds the level needs light up, the rest are greyed out','Undo works on melting and pouring too']},
  {v:'1.34',d:'2026-12-10',items:['Opening the super star box: the lid pops, a balloon puffs up out of it and pops to show your prize, with soft balloon sounds','Tap the box before it\'s ready and it tells you how many more super stars it needs','The super star box now sits on the map beside your level, hopping on the spot, and bounces faster and sparkles when it\'s ready to open','The map\'s Back to your level button no longer hides behind Play, and only shows when your level is out of sight','Sky and Blue are easier to tell apart: Sky is brighter and Blue is deeper','Diamond shapes show their colour more strongly, with less white glare']},
