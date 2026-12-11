@@ -150,6 +150,9 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .moves b{display:block;font:600 21px Fredoka,Nunito,sans-serif}
 .moves span{font-size:13px;font-weight:800;color:var(--muted)}
 .moves.low b{color:var(--accent)}
+html[data-ui] .moves{--c:#8E5BE8;--e:#5B33B0;position:relative;isolation:isolate;color:#fff}
+html[data-ui] .moves span{color:inherit;opacity:.85}
+html[data-ui] .moves.low{--c:#FF5A4E;--e:#B02E24}html[data-ui] .moves.low b{color:inherit}
 .smeter{position:relative;width:100%;max-width:460px;margin:0 auto;padding:10px 18px 6px;display:flex;gap:4px}
 .smeter .sg{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;transition:opacity .3s}
 .smeter .sl{font:800 12.5px/1 Nunito,sans-serif;white-space:nowrap;color:var(--ink,inherit);display:flex;align-items:center;gap:4px}
@@ -2133,6 +2136,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.39',d:'2026-12-11',items:['The moves counter now matches your button style, and turns red when you are nearly out of moves']},
  {v:'1.38',d:'2026-12-11',items:['On the map, the big Play button is now a small Play tag under the level Missy is standing on. You can still tap any level to play it','SUPER DUPER STARS: get super stars on a tough level (two skulls or more) and party poppers go off along the bottom of the screen, with glitter and streamers','Super duper stars count double (×2) towards the super star box, and show a ×2 on the map']},
  {v:'1.37',d:'2026-12-11',items:['Super stars play a little jingle now, and the fireworks are silent']},
  {v:'1.36',d:'2026-12-11',items:['Bigger buttons on phones, easier to hit with a thumb','On phones the game goes full screen when you tap, hiding the address bar. You can turn it off in Settings. On iPhone, add the game to your Home Screen to play full screen']},
@@ -2731,6 +2735,8 @@ const curUi=()=>UI_SKINS.find(k=>k.id===save.ui)||UI_SKINS[0];
 (()=>{const out=[];
  for(const k of UI_SKINS){const H=`html[data-ui="${k.id}"][data-ui="${k.id}"] `,V=`.uipv[data-ui="${k.id}"] .pvb`,all=suf=>UI_BTN.map(b=>H+b+suf).join(',');
   out.push(`${all('')},${V}{${k.btn}}`,`${all('::before')},${V}::before{${k.before}}`,`${all(':active')},${all(':hover:active')}{${k.press}}`,`${all(':hover')}{filter:brightness(1.06)}`);
+  // the moves box in the HUD wears the same style (not a button: no hover or press)
+  out.push(`${H}.moves{${k.btn}}`,`${H}.moves::before{${k.before}}`);
   if(k.pl)out.push(`${H}.primary .pl,${H}.primary small{${k.pl}}`);
   if(k.svg)out.push(`${UI_BTN.map(b=>H+b+' svg').join(',')},${V} svg{${k.svg}}`)}
  const st=document.createElement('style');st.textContent=out.join('\n');document.head.appendChild(st)})();
