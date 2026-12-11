@@ -225,7 +225,7 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 @keyframes suppulse{0%,100%{scale:1;filter:drop-shadow(0 0 8px rgba(255,138,216,.8)) brightness(1)}50%{scale:1.14;filter:drop-shadow(0 0 22px rgba(255,214,90,1)) drop-shadow(0 0 8px rgba(159,123,255,.9)) brightness(1.25)}}
 @keyframes rays{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.matchy.on{animation:none;transform:scale(1) rotate(8deg)}.matchy.on span{animation:none;transform:scale(1)}.bigstars.party::before,.bigstars.party svg.on{animation:none}}
-.mysb .primary{justify-content:center}.mysb .mt{display:flex;flex-direction:column;align-items:center;line-height:1.1}.mysb .mt small{font-size:15px;font-weight:700;opacity:.92;margin-top:3px;background:none!important;box-shadow:none!important;padding:0}
+.mysb .primary{justify-content:center}.mysb .rw{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 12px 3px 6px;border-radius:999px;background:rgba(0,0,0,.22);font:700 17px Fredoka,Nunito,sans-serif}.mysb .rw svg.cn{width:22px;height:22px;vertical-align:0}.mysb .rw i{font-style:normal;font-size:13px;opacity:.9}.mysb .mt{display:flex;flex-direction:column;align-items:center;line-height:1.1}.mysb .mt small{font-size:15px;font-weight:700;opacity:.92;margin-top:3px;background:none!important;box-shadow:none!important;padding:0}
 .supban.duper{font-size:30px;letter-spacing:.02em}
 .x2{display:none;position:absolute;right:-6px;top:-10px;padding:2px 9px 3px;border-radius:14px;background:linear-gradient(180deg,#FF7AC6,#C04BFF);color:#fff;font:700 22px/1 Fredoka,Nunito,sans-serif;border:2.5px solid #fff;box-shadow:0 3px 0 #7A2FB0,0 6px 14px rgba(160,60,220,.45);transform:rotate(12deg)}
 .x2.on{display:block;animation:x2in .55s cubic-bezier(.2,1.8,.4,1) both}
@@ -736,7 +736,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 
 <div class="modal" id="mysM"><div class="sheet">
  <h2 id="mysT">Mystery level</h2>
- <p>Pick your path. You can choose again every time you play it.</p>
+ <p id="mysP">Pick your path.</p>
  <div class="btns mysb">
   <button class="primary" id="mysEasy" style="--c:#4DBB2F;--e:#2A7414"><span class="mt"><b>Easy</b><small id="mysEasyS">Half coins</small></span></button>
   <button class="primary" id="mysHard" style="--c:#E0344A;--e:#9A1A2C"><span class="mt"><b>Hard</b><small id="mysHardS">Double coins</small></span></button>
@@ -862,9 +862,9 @@ function cfgRaw(L,calm=0,force=''){
  // It climbs slowly: 2 sets to L4, 3 to L9, 4 to L15, 5 to L22, 6 to L30, 7 to L39, then a long
  // plateau: 8 to L89, 9 to L169, 10 from L170. After that the other dials keep turning (v1.45).
  const B=2+B_STEPS.filter(t=>L>t).length,S=Math.min(8,B+1),K=Math.min(8,B+1);
- // about one level in five from 13 on is a mystery (? on the map): when you play it you choose Easy
+ // about one level in twenty from 13 on is a mystery (? on the map): when you play it you choose Easy
  // (a breather, half coins) or Hard (a tough one, double coins). force is that choice
- const mys=L>12&&L%10!==0&&hsh(L,9)<.2,u=hsh(L,1);
+ const mys=L>12&&L%10!==0&&hsh(L,9)<.055,u=hsh(L,1);
  let mood=mys?'':L<=3?'':u<.2?'rest':u>.88?'spike':'';
  if(calm===2)mood='rest';else if(calm&&mood==='spike')mood='';
  if(force)mood=force;
@@ -2128,7 +2128,7 @@ function renderTiers(){
 function win(){
  if(G.tut){G.won=true;G.sel=-1;save.tut=true;persist();coach();hud();const g0=G;
   setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur==='game'&&G===g0)$('tutM').classList.add('on')},650);return}
- G.won=true;G.sel=-1;G.showing=false;const shown=false,s=starsFor(),L=G.L,prev=save.stars[L]||0,g0=G,sup=supOK(L)&&superFor(),hadSup=save.sup.includes(L),tier=supTier(hadSup,!save.sup.length),duper=sup&&(duperL(L)||skullsOf(G.k)>=2);if(duper&&G.k.mys&&!save.sup2.includes(L))save.sup2.push(L);
+ G.won=true;G.sel=-1;G.showing=false;const shown=false,s=starsFor(),L=G.L,prev=save.stars[L]||0,g0=G,sup=supOK(L)&&superFor(),hadSup=save.sup.includes(L),tier=supTier(hadSup,!save.sup.length),duper=sup&&(duperL(L)||skullsOf(G.k)>=2);if(duper&&G.k.mys&&!hadSup&&!save.sup2.includes(L))save.sup2.push(L);
  if(sup&&!hadSup)save.sup.push(L);if(!shown)save.best[L]=Math.min(save.best[L]||1e9,G.moves);
  let rew=0;if(L>=save.max&&!save.rew.includes(L)){if(L%10===0)save.rew.push(L);rew=levelCoins(L);if(G.k.force==='rest')rew=Math.ceil(rew*.5);else if(G.k.force==='spike')rew*=2;save.coins+=rew}
  save.stars[L]=Math.max(prev,s);save.max=Math.max(save.max,L+1);persist();hud();renderCoins();
@@ -2178,8 +2178,12 @@ function openStuck(out){$('sUndo').disabled=!G.hist.length;
 // the advert stays up until it is finished or given up on, whatever else happens
 // a mystery level: choose Easy (a breather, half coins) or Hard (a tough one, double coins)
 let mysL=0;
-function askMystery(L){mysL=L;const fresh=L>=save.max&&!save.rew.includes(L),c=levelCoins(L);$('mysT').textContent=`Mystery level ${L}`;
- $('mysEasyS').textContent=fresh?`A gentle one · ${Math.ceil(c*.5)} coins`:'A gentle one';$('mysHardS').textContent=fresh?`A tough one · ${c*2} coins`:'A tough one · super duper stars';
+// rewards only count the first time: once the level is cleared, Easy and Hard pay the same (nothing extra)
+function askMystery(L){mysL=L;const fresh=L>=save.max&&!save.rew.includes(L),c=levelCoins(L),supNew=supOK(L)&&!save.sup.includes(L),cn='<svg class="cn"><use href="#coin"/></svg>';
+ $('mysT').textContent=`Mystery level ${L}`;
+ $('mysP').textContent=fresh?`A normal level pays ${c} coins. Choose your reward:`:"You've cleared this one, so there's no reward or penalty either way. Just pick how hard you want it.";
+ $('mysEasyS').innerHTML=fresh?`A gentle board<br><span class="rw">${cn}${Math.ceil(c*.5)} <i>half coins</i></span>`:'A gentle board';
+ $('mysHardS').innerHTML=fresh?`A tough board<br><span class="rw">${cn}${c*2} <i>double coins</i></span>${supNew?'<br><span class="rw">★ <i>super stars count ×2</i></span>':''}`:'A tough board';
  $('mysM').classList.add('on')}
 function closeModals(){skipSuper();document.querySelectorAll('.modal.on:not(#adM)').forEach(m=>m.classList.remove('on'))}
 
@@ -2194,6 +2198,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.46',d:'2026-12-12',items:['Mystery levels show their rewards clearly: Easy pays half coins, Hard pays double, and Hard super stars count ×2','Replaying a mystery level you have already cleared gives no extra reward and no penalty, whichever you pick','Mystery levels are rarer: about one level in twenty']},
  {v:'1.45',d:'2026-12-12',items:['Levels keep getting harder the further you go, with no top end','From level 250, tall jars are on every level and there are more of them as you go, and picky jars, no-go jars and wildcard jars can all turn up together']},
  {v:'1.44',d:'2026-12-12',items:['Mystery levels (? on the map) now let you choose: Easy for half the coins, or Hard for double the coins. Super stars on Hard are super duper stars']},
  {v:'1.43',d:'2026-12-12',items:['Pluck now works on finished jars too','Easier going: in every 20 levels there is a stretch of 3 to 7 easy levels with no twists','Fewer twists: plenty of levels are plain, and until level 150 a level has at most one twist','The top difficulty now builds up slowly to around level 250 instead of level 100','More tall jars, all through the game']},
