@@ -2195,10 +2195,11 @@ function openStuck(out){$('sUndo').disabled=!G.hist.length;
 // The first time the game is opened each day (local date) a little pachinko board comes up: a random
 // piece drops through the pegs into one of the prize bins. The prize is picked by the odds below and
 // saved the moment you drop, then the bounces are planned to land in that bin (no re-roll by reloading).
-const SPIN=[ // the bins, left to right; w = chance out of 100 (Nothing 30, boosts 24, jackpots 1 each)
- {k:'x',w:15},{k:'c',n:5,w:10},{k:'b',w:12},{k:'c',n:10,w:12},{k:'c',n:20,w:8},{k:'jc',n:500,w:1},
- {k:'jb',w:1},{k:'c',n:50,w:5},{k:'b',w:12},{k:'c',n:5,w:9},{k:'x',w:15}];
-const SPIN_COL={x:'#4A4258',c:'#2F95E8',b:'#8E5BE8',jc:'#FFB61E',jb:'#FF3B6E'};
+const SPIN=[ // the bins, left to right; w = chance out of 100 (Nothing 30, boosts 24, jackpot 2)
+ {k:'x',w:15},{k:'c',n:5,w:9.5},{k:'b',w:12},{k:'c',n:10,w:6},{k:'c',n:20,w:4},{k:'c',n:50,w:2.5},{k:'j',w:2},
+ {k:'c',n:50,w:2.5},{k:'c',n:20,w:4},{k:'c',n:10,w:6},{k:'b',w:12},{k:'c',n:5,w:9.5},{k:'x',w:15}]; // mirrored round the jackpot
+// the jackpot bin then rolls 50/50: 500 coins, or 10 random free boosts
+const SPIN_COL={x:'#4A4258',c:'#2F95E8',b:'#8E5BE8',j:'#FFB61E'};
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let spinning=false,spinPrize=null,PB=null,spinBin=-1;
 // board geometry in CSS px: 10 rows of pegs in a triangle, 11 bins (bin i = number of right bounces)
@@ -2210,6 +2211,8 @@ function pachiCoin(g,x,y,r){g.save();const gr=g.createRadialGradient(x-r*.35,y-r
  g.beginPath();g.arc(x,y,r*.6,0,Math.PI*2);g.lineWidth=Math.max(1,r*.12);g.strokeStyle='rgba(168,98,0,.55)';g.stroke();g.restore()}
 function pachiBolt(g,x,y,r,col){g.save();g.translate(x,y);g.scale(r/10,r/10);g.beginPath();g.moveTo(2,-11);g.lineTo(-7,2);g.lineTo(-1,2);g.lineTo(-3,11);g.lineTo(7,-2);g.lineTo(1,-2);g.closePath();
  g.fillStyle=col;g.fill();g.lineWidth=1.6;g.strokeStyle='rgba(0,0,0,.25)';g.stroke();g.restore()}
+function pachiStar(g,x,y,r,col){g.save();g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr2=k%2?r*.45:r;g.lineTo(x+rr2*Math.cos(a),y+rr2*Math.sin(a))}g.closePath();
+ g.fillStyle=col;g.fill();g.lineWidth=Math.max(1,r*.1);g.strokeStyle='rgba(150,70,0,.5)';g.stroke();g.restore()}
 function pachiX(g,x,y,r,col){g.save();g.strokeStyle=col;g.lineWidth=Math.max(2,r*.4);g.lineCap='round';g.beginPath();g.moveTo(x-r,y-r);g.lineTo(x+r,y+r);g.moveTo(x+r,y-r);g.lineTo(x-r,y+r);g.stroke();g.restore()}
 // a word written down a narrow bin, as big as fits
 function pachiWord(g,t,x,y,len,w,col,a){g.save();g.translate(x,y);g.rotate(Math.PI/2);g.globalAlpha=a;let fs=Math.min(w*.5,16);g.font=`700 ${fs}px Fredoka,Nunito,sans-serif`;
@@ -2227,23 +2230,19 @@ function drawPachi(ball,lit){const G0=PB;if(!G0)return;const g=G0.c.getContext('
   const ink=on?'#3A1F33':'#fff',ic=w*.6,iy=binTop+w*1.45,ny=iy+ic*.5+w*.36;
   g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;
   if(b.k==='x'){pachiX(g,mx,iy,ic*.4,on?'#3A1F33':'rgba(255,255,255,.75)');pachiWord(g,'NOTHING',mx,ny,bh-(ny-binTop)-(w*.25),w,ink,.75)}
-  else if(b.k==='c'||b.k==='jc'){pachiCoin(g,mx,iy,ic*.5);g.font=`700 ${Math.max(10,w*(b.n>99?.36:.46))}px ${F}`;g.fillText(b.n,mx,ny)}
-  else{pachiBolt(g,mx,iy,ic*.55,on?'#3A1F33':'#FFE25C');
-   if(b.k==='jb'){g.font=`700 ${Math.max(10,w*.42)}px ${F}`;g.fillText('×10',mx,ny)}
-   else pachiWord(g,'BOOST',mx,ny,bh-(ny-binTop)-(w*.25),w,ink,1)}});
- // one gold JACKPOT label across the two jackpot bins
- const j0=SPIN.findIndex(b=>b.k[0]==='j');if(j0>=0){const jx=8+j0*w+3,jw=w*2-6,jh=Math.max(14,w*.44),jy=binTop+bh-jh-4;
-  g.fillStyle='#FFF3B8';rr(g,jx,jy,jw,jh,jh/2);g.fill();g.fillStyle='#B4560A';g.font=`700 ${Math.min(jh*.72,jw/5.2)}px ${F}`;g.fillText('JACKPOT',jx+jw/2,jy+jh/2+.5)}
+  else if(b.k==='j'){pachiStar(g,mx,iy,ic*.62,on?'#B4560A':'#FFF3B8');pachiWord(g,'JACKPOT',mx,ny-w*.1,bh-(ny-binTop)-(w*.15),w,on?'#B4560A':'#fff',1)}
+  else if(b.k==='c'){pachiCoin(g,mx,iy,ic*.5);g.font=`700 ${Math.max(10,w*(b.n>99?.36:.46))}px ${F}`;g.fillText(b.n,mx,ny)}
+  else{pachiBolt(g,mx,iy,ic*.55,on?'#3A1F33':'#FFE25C');pachiWord(g,'BOOST',mx,ny,bh-(ny-binTop)-(w*.25),w,ink,1)}});
  if(ball){g.save();g.translate(ball.x,ball.y);g.rotate(ball.rot||0);drawPiece(g,ball.p,0,0,w*.78);g.restore()}}
 function maybeSpin(){if(!save.tut||save.spinDay===dayKey()||spinning||document.querySelector('.modal.on'))return;openSpin()}
 function openSpin(){$('spinRes').innerHTML='';$('spinRes').className='spinres';$('spinP').textContent='One free drop, every day!';$('spinGo').textContent='Drop!';$('spinGo').disabled=false;spinPrize=null;spinBin=-1;
  $('spinM').classList.add('on');requestAnimationFrame(()=>{if(spinning||spinPrize)return;PB=pachiGeo();drawPachi({x:PB.cx,y:PB.top-PB.rowH*.9,p:{s:Math.floor(Math.random()*8),c:Math.floor(Math.random()*8)},rot:0})})}
 function spinNow(){if(spinning)return;unlockAudio();if(!PB)PB=pachiGeo();
  let r=Math.random()*SPIN.reduce((a,b)=>a+b.w,0),i=0;while(r>=SPIN[i].w){r-=SPIN[i].w;i++}
- const sg=SPIN[i],give={kind:sg.k,coins:0,boosts:[]};
+ const sg=SPIN[i],give={kind:sg.k==='j'?(Math.random()<.5?'jc':'jb'):sg.k,coins:0,boosts:[]};
  // grant now (saved before the piece even drops)
- if(sg.k==='c'||sg.k==='jc')give.coins=sg.n;
- else if(sg.k!=='x'){give.boosts=sg.k==='jb'?Array.from({length:10},()=>BOOSTS[Math.floor(Math.random()*BOOSTS.length)]):[BOOSTS[Math.floor(Math.random()*BOOSTS.length)]];give.boosts.forEach(b=>{save.freeB[b.id]=freeN(b.id)+1})}
+ if(give.kind==='c')give.coins=sg.n;else if(give.kind==='jc')give.coins=500;
+ else if(give.kind!=='x'){give.boosts=give.kind==='jb'?Array.from({length:10},()=>BOOSTS[Math.floor(Math.random()*BOOSTS.length)]):[BOOSTS[Math.floor(Math.random()*BOOSTS.length)]];give.boosts.forEach(b=>{save.freeB[b.id]=freeN(b.id)+1})}
  save.coins+=give.coins;save.spinDay=dayKey();persist();spinPrize=give;spinning=true;$('spinGo').disabled=true;
  // the bounces: exactly i of the 10 go right, in a random order
  const{n,w,cx,top,rowH,binTop}=PB,moves=Array.from({length:n-1},(_,k)=>k<i?1:0).sort(()=>Math.random()-.5);
