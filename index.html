@@ -226,6 +226,17 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 @keyframes rays{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.matchy.on{animation:none;transform:scale(1) rotate(8deg)}.matchy.on span{animation:none;transform:scale(1)}.bigstars.party::before,.bigstars.party svg.on{animation:none}}
 .mysb .primary{justify-content:center}.mysb .rw{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 12px 3px 6px;border-radius:999px;background:rgba(0,0,0,.22);font:700 17px Fredoka,Nunito,sans-serif}.mysb .rw svg.cn{width:22px;height:22px;vertical-align:0}.mysb .rw i{font-style:normal;font-size:13px;opacity:.9}.mysb .mt{display:flex;flex-direction:column;align-items:center;line-height:1.1}.mysb .mt small{font-size:15px;font-weight:700;opacity:.92;margin-top:3px;background:none!important;box-shadow:none!important;padding:0}
+#spinM .sheet{overflow:hidden}.wheel{position:relative;width:min(270px,68vw);aspect-ratio:1;margin:12px auto 4px}
+#wheel{width:100%;height:100%;display:block;transform:rotate(0deg);filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+#wheel.go{transition:transform 4.4s cubic-bezier(.12,.62,.1,1)}
+#wheel text{font:700 11px Fredoka,Nunito,sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2.5px}
+.wptr{position:absolute;left:50%;top:-10px;width:28px;height:34px;margin-left:-14px;background:#fff;clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.wptr::after{content:'';position:absolute;inset:3px 5px 8px;background:#FF5C8A;clip-path:polygon(0 0,100% 0,50% 100%)}
+.whub{position:absolute;left:50%;top:50%;width:18%;height:18%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#FFD23F 45%,#C98A00);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.spinres{min-height:58px;font:600 22px/1.2 Fredoka,Nunito,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.spinres small{display:block;width:100%;font:700 14px Nunito,sans-serif;color:var(--muted)}
+.spinres.jp{color:#FFB61E;font-size:26px;animation:supin .6s cubic-bezier(.2,1.7,.4,1) both}
+@media (prefers-reduced-motion:reduce){#wheel.go{transition-duration:.4s}}
 .supban.duper{font-size:30px;letter-spacing:.02em}
 .x2{display:none;position:absolute;right:-6px;top:-10px;padding:2px 9px 3px;border-radius:14px;background:linear-gradient(180deg,#FF7AC6,#C04BFF);color:#fff;font:700 22px/1 Fredoka,Nunito,sans-serif;border:2.5px solid #fff;box-shadow:0 3px 0 #7A2FB0,0 6px 14px rgba(160,60,220,.45);transform:rotate(12deg)}
 .x2.on{display:block;animation:x2in .55s cubic-bezier(.2,1.8,.4,1) both}
@@ -734,6 +745,13 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  </div>
 </div></div><div class="skiphint">Tap to skip</div></div>
 
+<div class="modal" id="spinM"><div class="sheet">
+ <h2>Daily spin</h2>
+ <p id="spinP">One free spin, every day!</p>
+ <div class="wheel"><svg id="wheel" viewBox="-110 -110 220 220" aria-hidden="true"></svg><div class="wptr"></div><div class="whub"></div></div>
+ <div class="spinres" id="spinRes" aria-live="polite"></div>
+ <div class="btns"><button class="primary" id="spinGo" style="--c:#FF5C8A;--e:#B02E5C">Spin!</button></div>
+</div></div>
 <div class="modal" id="mysM"><div class="sheet">
  <h2 id="mysT">Mystery level</h2>
  <p id="mysP">Pick your path.</p>
@@ -1152,9 +1170,9 @@ const cbMark=c=>{const n=CO[c][0];return n==='Pink'?'Pk':n==='Purple'?'Pu':n[0]}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SKEY='shapeshade.v1';
 // coins buy boosts; wallet is test money in cents for the coin shop (no real payments yet); rew lists the 10th levels already paid out
-let save={max:1,stars:{},sup:[],sup2:[],best:{},set:{sound:true,vib:true,hints:true,vol:90,fxv:100,mus:50,supa:true,supv:70,full:true},coins:0,wallet:50000,rew:[],tut:false,seen:[],boxN:0,freeB:{},skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic'],mskin:'classic',mskins:['classic'],snd:'classic',snds:['classic'],ui:'gloss',uis:['gloss']};
+let save={max:1,stars:{},sup:[],sup2:[],spinDay:'',best:{},set:{sound:true,vib:true,hints:true,vol:90,fxv:100,mus:50,supa:true,supv:70,full:true},coins:0,wallet:50000,rew:[],tut:false,seen:[],boxN:0,freeB:{},skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic'],mskin:'classic',mskins:['classic'],snd:'classic',snds:['classic'],ui:'gloss',uis:['gloss']};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save={max:Math.max(1,s.max|0),stars:s.stars||{},set:{...save.set,...(s.set||{})},
- coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,mapAt:s.mapAt|0,mapMax:s.mapMax|0,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[],sup:Array.isArray(s.sup)?s.sup:[],sup2:Array.isArray(s.sup2)?s.sup2:[],best:s.best&&typeof s.best==='object'?s.best:{},boxN:s.boxN|0,freeB:s.freeB&&typeof s.freeB==='object'?s.freeB:{},
+ coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,mapAt:s.mapAt|0,mapMax:s.mapMax|0,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[],sup:Array.isArray(s.sup)?s.sup:[],sup2:Array.isArray(s.sup2)?s.sup2:[],spinDay:typeof s.spinDay==='string'?s.spinDay:'',best:s.best&&typeof s.best==='object'?s.best:{},boxN:s.boxN|0,freeB:s.freeB&&typeof s.freeB==='object'?s.freeB:{},
  starsV:s.starsV|0,verSeen:typeof s.verSeen==='string'?s.verSeen:'',pid:typeof s.pid==='string'?s.pid:'',fcode:typeof s.fcode==='string'?s.fcode:'',pname:typeof s.pname==='string'?s.pname:'',friends:Array.isArray(s.friends)?s.friends:[],skin:typeof s.skin==='string'?s.skin:'jar',skins:Array.isArray(s.skins)?s.skins:['jar'],pskin:typeof s.pskin==='string'?s.pskin:'classic',pskins:Array.isArray(s.pskins)?s.pskins:['classic'],mskin:typeof s.mskin==='string'?s.mskin:'classic',mskins:Array.isArray(s.mskins)?s.mskins:['classic'],snd:typeof s.snd==='string'?s.snd:'classic',snds:Array.isArray(s.snds)?s.snds:['classic'],ui:typeof s.ui==='string'?s.ui:'gloss',uis:Array.isArray(s.uis)?s.uis:['gloss']};
  // stars got easier (issue #3); old saves never kept move counts, so every cleared level goes up one star, once
  if(save.starsV<2){for(const k in save.stars)save.stars[k]=Math.min(3,(+save.stars[k]||0)+1);save.starsV=2}}catch(e){}
@@ -2176,6 +2194,39 @@ function openStuck(out){$('sUndo').disabled=!G.hist.length;
  $('sText').textContent=out?`That's all ${G.limit} moves for this level. Undo gives moves back, so step back and try another way, use a boost, or start fresh.`:`Every top piece is blocked${G.hasBank?' and the bank is full':''}. Step back, use a boost, or start fresh.`;
  $('stuckM').classList.add('on')}
 // the advert stays up until it is finished or given up on, whatever else happens
+/* ---------- daily spin ---------- */
+// The first time the game is opened each day (local date) a prize wheel comes up. The prize is
+// chosen and saved the moment you spin, so closing or reloading mid-spin can't re-roll it.
+const SPIN=[ // drawn clockwise from the top; w = chance out of 100
+ {k:'jc',n:100,w:3,col:'#FFB61E',t:'JACKPOT'},{k:'c',n:5,w:22,col:'#7AD7FF'},{k:'b',w:16,col:'#8E5BE8',t:'Boost'},{k:'c',n:10,w:20,col:'#4DBB2F'},
+ {k:'jb',w:3,col:'#FF3B6E',t:'JACKPOT'},{k:'c',n:20,w:14,col:'#FFA24C'},{k:'b',w:16,col:'#2F95E8',t:'Boost'},{k:'c',n:50,w:6,col:'#C04BFF'}];
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let spinning=false,spinPrize=null;
+function drawWheel(){const n=SPIN.length,a=2*Math.PI/n,R=104;let h='';
+ SPIN.forEach((sg,i)=>{const a0=-Math.PI/2+i*a,a1=a0+a,mid=a0+a/2;
+  h+=`<path d="M0 0L${(R*Math.cos(a0)).toFixed(2)} ${(R*Math.sin(a0)).toFixed(2)}A${R} ${R} 0 0 1 ${(R*Math.cos(a1)).toFixed(2)} ${(R*Math.sin(a1)).toFixed(2)}Z" fill="${sg.col}" stroke="#fff" stroke-width="2"/>`;
+  const deg=mid*180/Math.PI+90,lab=sg.k==='c'?sg.n+' coins':sg.k==='jc'?'100 coins':sg.k==='jb'?'3 boosts':'Boost';
+  h+=`<g transform="rotate(${deg.toFixed(1)})">${sg.t==='JACKPOT'?'<text y="-84" text-anchor="middle" style="font-size:9px">JACKPOT</text>':''}<text y="-70" text-anchor="middle">${lab}</text>${sg.k==='c'||sg.k==='jc'?'<use href="#coin" x="-10" y="-58" width="20" height="20"/>':'<path d="M1.5-60l-7 10h5l-1.5 8 7-10h-5z" fill="#fff"/>'}</g>`});
+ h+=`<circle r="${R}" fill="none" stroke="#fff" stroke-width="5"/>`;for(let i=0;i<n*2;i++){const t=-Math.PI/2+i*a/2;h+=`<circle cx="${(R*Math.cos(t)).toFixed(1)}" cy="${(R*Math.sin(t)).toFixed(1)}" r="3" fill="#FFF3B8"/>`}
+ $('wheel').innerHTML=h}
+function maybeSpin(){if(!save.tut||save.spinDay===dayKey()||spinning||document.querySelector('.modal.on'))return;openSpin()}
+function openSpin(){drawWheel();const w=$('wheel');w.classList.remove('go');w.style.transform='rotate(0deg)';$('spinRes').innerHTML='';$('spinRes').className='spinres';
+ $('spinP').textContent='One free spin, every day!';$('spinGo').textContent='Spin!';$('spinGo').disabled=false;spinPrize=null;$('spinM').classList.add('on')}
+function spinNow(){if(spinning)return;unlockAudio();
+ let r=Math.random()*SPIN.reduce((a,b)=>a+b.w,0),i=0;while(r>=SPIN[i].w){r-=SPIN[i].w;i++}
+ const sg=SPIN[i],give={kind:sg.k,coins:0,boosts:[]};
+ // grant now (saved before the wheel even moves)
+ if(sg.k==='c'||sg.k==='jc')give.coins=sg.n;
+ else{const pool=BOOSTS.slice().sort(()=>Math.random()-.5),picks=sg.k==='jb'?pool.slice(0,3):pool.slice(0,1);picks.forEach(b=>{save.freeB[b.id]=freeN(b.id)+1});give.boosts=picks}
+ save.coins+=give.coins;save.spinDay=dayKey();persist();spinPrize=give;spinning=true;$('spinGo').disabled=true;
+ const seg=360/SPIN.length,land=i*seg+seg/2+(Math.random()-.5)*seg*.6,R=360*6-land,w=$('wheel'),dur=RM?400:4400;
+ w.classList.add('go');requestAnimationFrame(()=>{w.style.transform=`rotate(${R}deg)`});
+ // a tick as each segment passes the pointer, slowing with the wheel (matches an ease-out curve)
+ if(!RM)for(let j=1;j*seg<R;j++){const t=1-Math.cbrt(1-j*seg/R);if(t<.995)setTimeout(()=>tone(1400,.03,'triangle',.05),t*dur)}
+ setTimeout(()=>{spinning=false;const el=$('spinRes'),cn='<svg class="cn"><use href="#coin"/></svg>',jp=give.kind[0]==='j';
+  el.className='spinres'+(jp?' jp':'');
+  el.innerHTML=(jp?'JACKPOT! ':'')+(give.coins?`${cn} +${give.coins} coins`:give.boosts.map(b=>esc(b.name)).join(', ')+(give.boosts.length>1?'':' boost'))+(give.boosts.length?'<small>Free to use from Boosts in any level</small>':'');
+  if(jp){sfx.win();confetti()}else sfx.coin();renderCoins();renderHome();$('spinGo').textContent='Collect';$('spinGo').disabled=false},dur+150)}
 // a mystery level: choose Easy (a breather, half coins) or Hard (a tough one, double coins)
 let mysL=0;
 // rewards only count the first time: once the level is cleared, Easy and Hard pay the same (nothing extra)
@@ -2198,6 +2249,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.47',d:'2026-12-12',items:['Daily spin: the first time you open the game each day, spin the wheel for coins or a free boost. Two jackpots: 100 coins, or three free boosts']},
  {v:'1.46',d:'2026-12-12',items:['Mystery levels show their rewards clearly: Easy pays half coins, Hard pays double, and Hard super stars count ×2','Replaying a mystery level you have already cleared gives no extra reward and no penalty, whichever you pick','Mystery levels are rarer: about one level in twenty']},
  {v:'1.45',d:'2026-12-12',items:['Levels keep getting harder the further you go, with no top end','From level 250, tall jars are on every level and there are more of them as you go, and picky jars, no-go jars and wildcard jars can all turn up together']},
  {v:'1.44',d:'2026-12-12',items:['Mystery levels (? on the map) now let you choose: Easy for half the coins, or Hard for double the coins. Super stars on Hard are super duper stars']},
@@ -2991,6 +3043,8 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{sfx.ui();b.c
 ['boostM','shopM'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id)$(id).classList.remove('on')}));
 $('adX').onclick=()=>{if(!ad)return;if(ad.done){closeAd(true);return}if(!ad.armed){ad.armed=true;$('adX').classList.add('arm');return}closeAd(false)};
 $('adClaim').onclick=()=>closeAd(true);
+$('spinGo').onclick=()=>{if(spinning)return;if(spinPrize){sfx.ui();closeModals();return}spinNow()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur==='home')setTimeout(maybeSpin,400)});
 $('mysEasy').onclick=()=>{sfx.ui();startLevel(mysL,'rest')};$('mysHard').onclick=()=>{sfx.ui();startLevel(mysL,'spike')};
 $('mysBack').onclick=()=>{sfx.ui();closeModals()};
 $('wNext').onclick=()=>{sfx.ui();mapGo=G.L+1;closeModals();show('levels')};$('wReplay').onclick=()=>{sfx.ui();startLevel(G.L)};$('wMenu').onclick=()=>{sfx.ui();closeModals();show('home')};
@@ -3016,7 +3070,7 @@ addEventListener('pointerup',goFull,true);addEventListener('touchend',goFull,tru
 const iosTab=/iP(hone|od)/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
 if(iosTab&&touchy&&!save.seen.includes('iosfs')&&save.tut)setTimeout(()=>{if(cur!=='home')return;save.seen.push('iosfs');persist();toast('Tip: tap Share, then Add to Home Screen, to play full screen without the address bar',6000)},1500);
 function frame(t){if(ad)adTick(t);else if(cur==='game')drawBoard(t);else if(cur==='home')drawHero(t);drawFx(t);requestAnimationFrame(frame)}
-applyPalette();applyUi();renderHome();requestAnimationFrame(frame);if(devSkip)setTimeout(()=>startLevel(devSkip),200);if(pendingAdd)setTimeout(openFriends,300);
+applyPalette();applyUi();renderHome();requestAnimationFrame(frame);if(!devSkip&&!pendingAdd)setTimeout(maybeSpin,700);if(devSkip)setTimeout(()=>startLevel(devSkip),200);if(pendingAdd)setTimeout(openFriends,300);
 }
 }
 </script>
