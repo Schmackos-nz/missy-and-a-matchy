@@ -879,18 +879,21 @@ function cfgRaw(L,calm=0,force=''){
  let long=0,lcap=CAP,duds=0;
  if(L===7)long=1;
  else if(L>7&&hsh(L,3)<(calm||mood==='rest'?.45:.6))long=calm||mood==='rest'?1:N>=9&&hsh(L,4)<.2?3:N>=6&&hsh(L,4)<.45?2:1;
- if(long)lcap=L<15||calm||hsh(L,5)<.5?6:7;
+ // from 250, tall jars become the baseline: every level has some, more of them as you go
+ if(late&&!calm){const base=Math.min(4,1+Math.floor(late/80));long=Math.max(long,base+(hsh(L,25)<.4?1:0));long=Math.min(N,5,long)}
+ else if(late&&calm)long=Math.max(long,1);
+ if(long)lcap=L<15||calm||hsh(L,5)<.5-Math.min(.4,late/500)?6:7;
  if(calm){}
  else if(L===11)duds=1;
  else if(L>11&&mood!=='rest'&&hsh(L,6)<.3*lt)duds=1+Math.floor(hsh(L,7)*Math.min(4,1+L/30));
  // level 25 on, some levels have picky pillars: goal pillars that take only three colours (or three
  // shapes). Those levels fade their spare pillars: pieces still stack there, but sets never count
  let pick=0;
- if(!calm&&L>=25&&mood!=='rest'&&hsh(L,11)<.4*lt)pick=N>=7&&hsh(L,12)<.45?2:1;
+ if(!calm&&L>=25&&mood!=='rest'&&hsh(L,11)<.4*lt)pick=late?1+Math.floor(hsh(L,12)*Math.min(3,1+late/120)):N>=7&&hsh(L,12)<.45?2:1;
  // after 25, about a third of levels swap one spare jar for a wildcard jar (anything, any order)
  let wild=!calm&&L>25&&hsh(L,13)<.35?1:0;
  // after 30, most levels have a no-go jar or two: each refuses one shape or one colour
- let ban=!calm&&L>30&&hsh(L,14)<.75?(N>=8&&hsh(L,15)<.5?2:1):0;
+ let ban=!calm&&L>30&&hsh(L,14)<.75?(late?1+Math.floor(hsh(L,15)*Math.min(3,1+late/120)):N>=8&&hsh(L,15)<.5?2:1):0;
  // after 40, some levels have no-touch pieces: each can never sit right next to one shape
  let tab=!calm&&L>40&&mood!=='rest'&&hsh(L,16)<.4*lt?(N>=7?3+Math.floor(late/150):2):0;
  // melting pots are switched off (v1.41: the user found the pot and moulds didn't work in play).
@@ -900,17 +903,17 @@ function cfgRaw(L,calm=0,force=''){
  let sec=L===100?4:!calm&&L>100&&mood!=='rest'&&hsh(L,19)<Math.min(.85,.6*lt)?Math.min(12,3+Math.floor(hsh(L,20)*(2+L/60))):0;
  // not every level needs a twist: about 1 in 8 has none on top of the easy stretches, and a level keeps at most one until 150,
  // two until 230, three after. A level that introduces a twist keeps just that one
- {const T={duds,pick,wild,ban,tab,sec},keys=Object.keys(T),intro=L===11?'duds':L===100?'sec':'';
-  const max=intro?0:hsh(L,21)<.12-Math.min(.07,late*.00025)?0:L<150?1:L<230?2:L<400?3:4,have=keys.filter(x=>T[x]&&x!==intro).sort((a,b)=>hsh(L,30+keys.indexOf(a))-hsh(L,30+keys.indexOf(b)));
-  have.slice(max).forEach(x=>T[x]=0);({duds,pick,wild,ban,tab,sec}=T)}
+ {const T=late?{duds,tab,sec}:{duds,pick,wild,ban,tab,sec},keys=Object.keys(T),intro=L===11?'duds':L===100?'sec':'';
+  const max=intro?0:hsh(L,21)<.12-Math.min(.07,late*.00025)?0:L<150?1:L<230?2:late?(L<400?1:2):3,have=keys.filter(x=>T[x]&&x!==intro).sort((a,b)=>hsh(L,30+keys.indexOf(a))-hsh(L,30+keys.indexOf(b)));
+  have.slice(max).forEach(x=>T[x]=0);({duds,tab,sec}=T);if(!late)({pick,wild,ban}=T)}
  // duds need somewhere to be parked, so a level with them gets one more spare column; so does a pot
  // level, for the three pieces that are waiting to melt
- const E2=E+(duds?1:0)+(pot?1:0);
+ const E2=E+(duds?1:0)+(pot?1:0)+(long>=3?1:0);
  const f=(L<=40?.38+L*.0045:.56+.16*(1-Math.exp(-(L-40)/260)))*(mood==='rest'?.72:mood==='spike'?1.12:1)*(calm===1?.9:1)*(.92+hsh(L,2)*.16);
  // move limit: 1.5x par on the easiest levels up to 2.5x on the hardest, where it takes more feeling out
  const hard=Math.max(0,Math.min(1,(B-2)/8*.7+(mood==='spike'?.2:mood==='rest'?-.15:0)+(long?.1:0)+(duds?.1:0)+(pick?.1:0)+(ban?.05:0)+(tab?.06:0)+(pot?.05:0)+(sec?.06:0)-(wild?.05:0)+A*.2));
  // and the move limit slowly tightens after 200 (it never drops below 1.5x the fewest moves)
- return{B,N,S,K,E:E2,A,mood,mys,calm,force,long,lcap,duds,pick,wild,ban,tab,pot,sec,slack:Math.round((1.5+hard-Math.min(.5,Math.max(0,L-200)/600))*100)/100,mess:Math.round((CAP*N+long*(lcap-CAP))*f)};
+ return{B,N,S,K,E:E2,A,mood,mys,calm,force,long,lcap,duds,pick,wild,ban,tab,pot,sec,slack:Math.round((1.5+hard-Math.min(.2,Math.max(0,L-200)/1200))*100)/100,mess:Math.round((CAP*N+long*(lcap-CAP))*f)};
 }
 function tier(L){const n=cfg(L).B;return n<=2?'Warm-up':n<=4?'Easy':n<=6?'Tricky':n<=8?'Hard':L<45?'Expert':'Master'}
 const dud=p=>p.s<0;
@@ -1020,8 +1023,8 @@ function solve(cols0,caps,N,limit,useBank=false,opt={}){
 // of long matching runs, keeps enough pieces movable so it can keep going, and
 // avoids burying a run under junk, so no column starts half finished. Par is the
 // best solution known: the squeezed reverse walk, or an exact search on small boards.
-function generate(L,force=''){
- const k=force?cfgRaw(L,cfg(L).calm,force):cfg(L);let top=null;
+function generate(L,force='',k0=null){
+ const k=k0||(force?cfgRaw(L,cfg(L).calm,force):cfg(L));let top=null;
  for(let at=0;at<60;at++){
   const r=rng(Math.imul(L,2654435761)^(at*40503+7)^(force==='spike'?0x5EED1:force==='rest'?0x5EED2:0));
   const sp=shuffle(r,[...Array(k.S).keys()]),cp=shuffle(r,[...Array(k.K).keys()]);
@@ -1109,7 +1112,11 @@ function generate(L,force=''){
   const par=exact>0?Math.min(exact,sol.length):sol.length;
   return{cols:out,caps:oc,rules:orr,par,limit:Math.max(Math.ceil(par*1.5),Math.min(Math.floor(par*2.5),Math.round(par*k.slack))),k,sol,sets,pot:pot<0?-1:inv[pot],miss};
  }
- throw new Error('generate failed '+L);
+ // a very crowded late board can fail to scramble; try a slightly lighter version of the same level
+ // (one tall jar fewer, then shorter tall jars, then fewer special jars) rather than fail
+ const lw={...k},sz=q=>CAP*q.N+q.long*(q.lcap-CAP);
+ if(k.long>1)lw.long--;else if(k.lcap>6)lw.lcap=6;else if(k.ban)lw.ban--;else if(k.pick)lw.pick--;else if(k.tab)lw.tab=0;else throw new Error('generate failed '+L);
+ lw.mess=Math.round(k.mess*sz(lw)/sz(k));return generate(L,force,lw);
 }
 // The auto-finish boost takes up to n of the level's own answer sets off the board, so what is
 // left still splits into sets. It skips sets already built, prefers ones that don't touch a
@@ -1792,9 +1799,9 @@ function startLevel(L,force){
   if(k.S>prev.S)msg+=` · New shape: ${SHN[k.S-1]}`;else if(k.K>prev.K)msg+=` · New colour: ${CO[k.K-1][0]}`;
   if(k.long)msg+=` · ${k.long>1?'Tall jars need':'Tall jar needs'} ${k.lcap}`;
   if(k.duds)msg+=` · ${k.duds>1?k.duds+' duds':'1 dud'}`;
-  if(k.pick)msg+=` · ${k.pick>1?'2 picky jars':'A picky jar'}`;
+  if(k.pick)msg+=` · ${k.pick>1?k.pick+' picky jars':'A picky jar'}`;
   if(k.wild)msg+=' · A wildcard jar';
-  if(k.ban)msg+=` · ${k.ban>1?'2 no-go jars':'A no-go jar'}`;
+  if(k.ban)msg+=` · ${k.ban>1?k.ban+' no-go jars':'A no-go jar'}`;
   if(k.tab)msg+=` · ${k.tab} no-touch pieces`;
   if(k.sec)msg+=` · ${k.sec} secret pieces`;
   if(k.pot)msg+=` · A melting pot`;
@@ -2187,7 +2194,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
- {v:'1.45',d:'2026-12-12',items:['Levels keep getting a little harder the further you go, with no top end: busier twists, trickier mixes and tighter move limits']},
+ {v:'1.45',d:'2026-12-12',items:['Levels keep getting harder the further you go, with no top end','From level 250, tall jars are on every level and there are more of them as you go, and picky jars, no-go jars and wildcard jars can all turn up together']},
  {v:'1.44',d:'2026-12-12',items:['Mystery levels (? on the map) now let you choose: Easy for half the coins, or Hard for double the coins. Super stars on Hard are super duper stars']},
  {v:'1.43',d:'2026-12-12',items:['Pluck now works on finished jars too','Easier going: in every 20 levels there is a stretch of 3 to 7 easy levels with no twists','Fewer twists: plenty of levels are plain, and until level 150 a level has at most one twist','The top difficulty now builds up slowly to around level 250 instead of level 100','More tall jars, all through the game']},
  {v:'1.42',d:'2026-12-12',items:['New from level 100: secret pieces. A silver piece with a ? hides its colour, and a coloured blob with a ? hides its shape, until you pick it up']},
