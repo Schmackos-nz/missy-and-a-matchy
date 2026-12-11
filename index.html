@@ -31,6 +31,7 @@ LAYOUT: phone-first column: field and logo, demo, big Play, three tiles; game is
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-synthesis:none;-webkit-text-size-adjust:100%;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 h1,h2,h3,.f{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600}
+html{touch-action:manipulation} /* no double-tap zoom anywhere (pinch is already off via the viewport) */
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}
 button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 button:disabled{cursor:default}
@@ -2249,19 +2250,19 @@ function spinNow(){if(spinning)return;unlockAudio();if(!PB)PB=pachiGeo();
  const p={s:Math.floor(Math.random()*8),c:Math.floor(Math.random()*8)},br=w*.39;
  const pts=[{x:cx,y:top-rowH*.9}];let R=0;moves.forEach((m,r)=>{const x=cx+(R-r/2)*w;pts.push({x,y:top+r*rowH-br,hit:r*100+R});R+=m});
  pts.push({x:8+i*w+w/2,y:binTop+w*.55});
- const seg=RM?40:180,t0=performance.now();let last=-1,rot=0;
- const step=t=>{const e=(t-t0)/seg,k=Math.min(pts.length-2,Math.floor(e)),f=Math.min(1,e-k),A=pts[k],B=pts[k+1];
+ const seg=RM?40:180,t0=performance.now();let last=-1,rot=0,done=false;
+ const step=()=>{if(done)return;const e=Math.max(0,(performance.now()-t0)/seg),k=Math.min(pts.length-2,Math.floor(e)),f=Math.min(1,e-k),A=pts[k],B=pts[k+1];
   if(k!==last){last=k;if(k>0&&k<pts.length-1)tone(880+Math.random()*700,.04,'triangle',.045)}
   rot+=.15*(B.x>A.x?1:-1);
   const x=A.x+(B.x-A.x)*f,y=A.y+(B.y-A.y)*f-Math.sin(Math.PI*f)*rowH*.45;
   drawPachi({x,y,p,rot,hit:A.hit},null);
   if(e<pts.length-1)requestAnimationFrame(step);else land()};
- const land=()=>{spinBin=i;drawPachi({x:pts[pts.length-1].x,y:pts[pts.length-1].y,p,rot},i);spinning=false;
+ const land=()=>{if(done)return;done=true;spinBin=i;drawPachi({x:pts[pts.length-1].x,y:pts[pts.length-1].y,p,rot},i);spinning=false;
   const el=$('spinRes'),cn='<svg class="cn"><use href="#coin"/></svg>',jp=give.kind[0]==='j';el.className='spinres'+(jp?' jp':'');
   el.innerHTML=give.kind==='x'?'Nothing this time!<small>Come back tomorrow for another drop</small>':(jp?'JACKPOT! ':'')+(give.coins?`${cn} +${give.coins} coins`:[...new Set(give.boosts)].map(b=>{const c=give.boosts.filter(x=>x===b).length;return esc(b.name)+(c>1?' ×'+c:'')}).join(', ')+(give.boosts.length>1?'':' boost'))+(give.boosts.length?'<small>Free to use from Boosts in any level</small>':'');
   if(jp){sfx.win();confetti()}else if(give.kind==='x'){tone(392,.22,'triangle',.07,330);tone(330,.4,'triangle',.06,262,.2)}else sfx.coin();
   renderCoins();renderHome();$('spinGo').textContent='Collect';$('spinGo').disabled=false};
- requestAnimationFrame(step)}
+ requestAnimationFrame(step);setTimeout(land,seg*pts.length+600)}
 // a mystery level: choose Easy (a breather, half coins) or Hard (a tough one, double coins)
 let mysL=0;
 // rewards only count the first time: once the level is cleared, Easy and Hard pay the same (nothing extra)
