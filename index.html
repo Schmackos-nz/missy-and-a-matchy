@@ -872,9 +872,9 @@ function cfgRaw(L,calm=0){
  const ban=!calm&&L>30&&hsh(L,14)<.75?(N>=8&&hsh(L,15)<.5?2:1):0;
  // after 40, some levels have no-touch pieces: each can never sit right next to one shape
  const tab=!calm&&L>40&&mood!=='rest'&&hsh(L,16)<.4?(N>=7?3:2):0;
- // from 36, some levels have a melting pot: a few pieces are missing and have to be moulded from
- // melted ones. 1 or 2 missing pieces; level 36 always has one, to show it off
- const pot=L===36||L>36&&mood!=='rest'&&hsh(L,17)<.3?(N>=8&&hsh(L,18)<.4?2:1):0;
+ // melting pots are switched off (v1.41: the user found the pot and moulds didn't work in play).
+ // The pot code is still here but never runs while this is 0.
+ const pot=0;
  // duds need somewhere to be parked, so a level with them gets one more spare column; so does a pot
  // level, for the three pieces that are waiting to melt
  const E2=E+(duds?1:0)+(pot?1:0);
@@ -1778,8 +1778,6 @@ const INTROS=[
   text:()=>'A piece with a crossed-out shape on it can never sit right next to that shape: not on top of one, and not under one. Even the rainbow jar keeps them apart.'},
  {id:'ban',tag:'New',title:'No-go jars',when:k=>k.ban>0,
   text:k=>`${k.ban>1?'Jars':'A jar'} with a crossed-out sign won't take that one shape or colour, ever. Everything else works as usual.`},
- {id:'pot',tag:'New',title:'Melting pot',when:k=>k.pot>0,
-  text:k=>`The jar with flames under it is a melting pot. It only takes the shape (or colour) on its sign, and when its three spots are full the pieces melt into liquid, coloured like most of them. This level is missing ${k.pot>1?'two pieces':'a piece'}: tap a glowing pink mould below the jars to pour the liquid and make ${k.pot>1?'one':'it'}, then move it into a jar. Grey moulds aren't needed here.`},
  {id:'rest',tag:'Heads up',title:'A breather',when:k=>k.mood==='rest',
   text:()=>'Not every level is harder than the last. This one has fewer sets and a gentler shuffle, so catch your breath.'},
  {id:'spike',tag:'Heads up',title:'A tough one',when:k=>k.mood==='spike',
@@ -2139,6 +2137,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.41',d:'2026-12-12',items:['Melting pots and moulds are gone for now. Levels that had them are now ordinary levels']},
  {v:'1.40',d:'2026-12-11',items:['A gentler difficulty curve: levels get harder much more slowly. The really hard levels now arrive around levels 30 to 50 instead of by level 25','Level layouts have changed, so a level you already finished may look different if you replay it']},
  {v:'1.39',d:'2026-12-11',items:['The moves counter now matches your button style, and turns red when you are nearly out of moves']},
  {v:'1.38',d:'2026-12-11',items:['On the map, the big Play button is now a small Play tag under the level Missy is standing on. You can still tap any level to play it','SUPER DUPER STARS: get super stars on a tough level (two skulls or more) and party poppers go off along the bottom of the screen, with glitter and streamers','Super duper stars count double (×2) towards the super star box, and show a ×2 on the map']},
