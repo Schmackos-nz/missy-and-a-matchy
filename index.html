@@ -226,8 +226,11 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 @keyframes rays{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.matchy.on{animation:none;transform:scale(1) rotate(8deg)}.matchy.on span{animation:none;transform:scale(1)}.bigstars.party::before,.bigstars.party svg.on{animation:none}}
 .mysb .primary{justify-content:center}.mysb .rw{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 12px 3px 6px;border-radius:999px;background:rgba(0,0,0,.22);font:700 17px Fredoka,Nunito,sans-serif}.mysb .rw svg.cn{width:22px;height:22px;vertical-align:0}.mysb .rw i{font-style:normal;font-size:13px;opacity:.9}.mysb .mt{display:flex;flex-direction:column;align-items:center;line-height:1.1}.mysb .mt small{font-size:15px;font-weight:700;opacity:.92;margin-top:3px;background:none!important;box-shadow:none!important;padding:0}
-#spinM .sheet{overflow:hidden}
-.pachi{display:block;width:min(300px,74vw);margin:10px auto 2px;border-radius:18px;background:linear-gradient(#3A2A55,#22183A);box-shadow:inset 0 0 0 3px rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.3)}
+#spinM{padding:12px}
+#spinM .sheet{overflow:hidden;width:min(560px,100%);height:calc(100dvh - 24px);max-height:none;display:flex;flex-direction:column;padding:18px 14px 14px}
+#spinM .sheet>h2,#spinM .sheet>p,#spinM .pkey,#spinM .spinres,#spinM .btns{flex:none}
+.pwrap{flex:1;min-height:0;display:grid;place-items:center;margin:8px 0 2px}
+.pachi{display:block;margin:0 auto;border-radius:18px;background:linear-gradient(#3A2A55,#22183A);box-shadow:inset 0 0 0 3px rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.3)}
 .pkey{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;font:700 13px Nunito,sans-serif;color:var(--muted);margin-top:4px}
 .spinres{min-height:58px;font:600 22px/1.2 Fredoka,Nunito,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .spinres small{display:block;width:100%;font:700 14px Nunito,sans-serif;color:var(--muted)}
@@ -743,7 +746,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 <div class="modal" id="spinM"><div class="sheet">
  <h2>Daily drop</h2>
  <p id="spinP">One free drop, every day!</p>
- <canvas class="pachi" id="pachi" aria-label="A pachinko board of pegs over prize bins"></canvas>
+ <div class="pwrap"><canvas class="pachi" id="pachi" aria-label="A pachinko board of pegs over prize bins"></canvas></div>
  <div class="pkey"><span>✕ nothing</span><span>⚡ free boost</span><span>★ jackpot</span><span>numbers are coins</span></div>
  <div class="spinres" id="spinRes" aria-live="polite"></div>
  <div class="btns"><button class="primary" id="spinGo" style="--c:#FF5C8A;--e:#B02E5C">Drop!</button></div>
@@ -2199,9 +2202,10 @@ const SPIN=[ // the bins, left to right; w = chance out of 100 (Nothing 30, boos
  {k:'jb',w:1},{k:'c',n:50,w:5},{k:'b',w:12},{k:'c',n:5,w:9},{k:'x',w:15}];
 const SPIN_COL={x:'#4A4258',c:'#2F95E8',b:'#8E5BE8',jc:'#FFB61E',jb:'#FF3B6E'};
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-let spinning=false,spinPrize=null,PB=null;
+let spinning=false,spinPrize=null,PB=null,spinBin=-1;
 // board geometry in CSS px: 10 rows of pegs in a triangle, 11 bins (bin i = number of right bounces)
-function pachiGeo(){const c=$('pachi'),W=c.clientWidth||280,H=Math.round(W*1.18);c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);c.style.height=H+'px';
+function pachiGeo(){const c=$('pachi'),box=c.parentNode,bw=box.clientWidth||300,bh=box.clientHeight||354;let W=bw,H=Math.min(bh,W*1.5);if(H<W*.75){W=bh/.75;H=bh}W=Math.max(200,Math.floor(W));H=Math.round(H);
+ c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);c.style.width=W+'px';c.style.height=H+'px';
  const n=SPIN.length,w=(W-16)/n,top=W*.13,rowH=(H*.66-top)/(n-1);return{c,W,H,n,w,cx:W/2,top,rowH,binTop:top+rowH*(n-1)+w*.35}}
 function drawPachi(ball,lit){const G0=PB;if(!G0)return;const g=G0.c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,G0.W,G0.H);
  const{n,w,cx,top,rowH,binTop,H}=G0;
@@ -2220,7 +2224,7 @@ function drawPachi(ball,lit){const G0=PB;if(!G0)return;const g=G0.c.getContext('
   else{g.font=`700 ${fs*.62}px Fredoka,Nunito,sans-serif`;g.fillText('★',x+w/2,ty-fs*.55);g.fillText(b.k==='jc'?'500':'10⚡',x+w/2,ty+fs*.25)}});
  if(ball){g.save();g.translate(ball.x,ball.y);g.rotate(ball.rot||0);drawPiece(g,ball.p,0,0,w*.78);g.restore()}}
 function maybeSpin(){if(!save.tut||save.spinDay===dayKey()||spinning||document.querySelector('.modal.on'))return;openSpin()}
-function openSpin(){$('spinRes').innerHTML='';$('spinRes').className='spinres';$('spinP').textContent='One free drop, every day!';$('spinGo').textContent='Drop!';$('spinGo').disabled=false;spinPrize=null;
+function openSpin(){$('spinRes').innerHTML='';$('spinRes').className='spinres';$('spinP').textContent='One free drop, every day!';$('spinGo').textContent='Drop!';$('spinGo').disabled=false;spinPrize=null;spinBin=-1;
  $('spinM').classList.add('on');requestAnimationFrame(()=>{if(spinning||spinPrize)return;PB=pachiGeo();drawPachi({x:PB.cx,y:PB.top-PB.rowH*.9,p:{s:Math.floor(Math.random()*8),c:Math.floor(Math.random()*8)},rot:0})})}
 function spinNow(){if(spinning)return;unlockAudio();if(!PB)PB=pachiGeo();
  let r=Math.random()*SPIN.reduce((a,b)=>a+b.w,0),i=0;while(r>=SPIN[i].w){r-=SPIN[i].w;i++}
@@ -2241,7 +2245,7 @@ function spinNow(){if(spinning)return;unlockAudio();if(!PB)PB=pachiGeo();
   const x=A.x+(B.x-A.x)*f,y=A.y+(B.y-A.y)*f-Math.sin(Math.PI*f)*rowH*.45;
   drawPachi({x,y,p,rot,hit:A.hit},null);
   if(e<pts.length-1)requestAnimationFrame(step);else land()};
- const land=()=>{drawPachi({x:pts[pts.length-1].x,y:pts[pts.length-1].y,p,rot},i);spinning=false;
+ const land=()=>{spinBin=i;drawPachi({x:pts[pts.length-1].x,y:pts[pts.length-1].y,p,rot},i);spinning=false;
   const el=$('spinRes'),cn='<svg class="cn"><use href="#coin"/></svg>',jp=give.kind[0]==='j';el.className='spinres'+(jp?' jp':'');
   el.innerHTML=give.kind==='x'?'Nothing this time!<small>Come back tomorrow for another drop</small>':(jp?'JACKPOT! ':'')+(give.coins?`${cn} +${give.coins} coins`:[...new Set(give.boosts)].map(b=>{const c=give.boosts.filter(x=>x===b).length;return esc(b.name)+(c>1?' ×'+c:'')}).join(', ')+(give.boosts.length>1?'':' boost'))+(give.boosts.length?'<small>Free to use from Boosts in any level</small>':'');
   if(jp){sfx.win();confetti()}else if(give.kind==='x'){tone(392,.22,'triangle',.07,330);tone(330,.4,'triangle',.06,262,.2)}else sfx.coin();
@@ -3067,6 +3071,10 @@ $('adX').onclick=()=>{if(!ad)return;if(ad.done){closeAd(true);return}if(!ad.arme
 $('adClaim').onclick=()=>closeAd(true);
 $('spinGo').onclick=()=>{if(spinning)return;if(spinPrize){sfx.ui();closeModals();return}spinNow()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur==='home')setTimeout(maybeSpin,400)});
+// keep the board filling the screen when the window changes size (not mid-drop: the path is in pixels)
+addEventListener('resize',()=>{if(!$('spinM').classList.contains('on')||spinning)return;PB=pachiGeo();
+ drawPachi(spinBin<0?{x:PB.cx,y:PB.top-PB.rowH*.9,p:{s:0,c:0},rot:0}:null,spinBin>=0?spinBin:null);
+ if(spinBin>=0)drawPachi({x:8+spinBin*PB.w+PB.w/2,y:PB.binTop+PB.w*.55,p:{s:0,c:0},rot:0},spinBin)});
 $('mysEasy').onclick=()=>{sfx.ui();startLevel(mysL,'rest')};$('mysHard').onclick=()=>{sfx.ui();startLevel(mysL,'spike')};
 $('mysBack').onclick=()=>{sfx.ui();closeModals()};
 $('wNext').onclick=()=>{sfx.ui();mapGo=G.L+1;closeModals();show('levels')};$('wReplay').onclick=()=>{sfx.ui();startLevel(G.L)};$('wMenu').onclick=()=>{sfx.ui();closeModals();show('home')};
