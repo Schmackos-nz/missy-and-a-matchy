@@ -229,7 +229,7 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 #spinM .sheet{overflow:hidden}.wheel{position:relative;width:min(270px,68vw);aspect-ratio:1;margin:12px auto 4px}
 #wheel{width:100%;height:100%;display:block;transform:rotate(0deg);filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
 #wheel.go{transition:transform 4.4s cubic-bezier(.12,.62,.1,1)}
-#wheel text{font:700 11px Fredoka,Nunito,sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2.5px}
+#wheel text{font:700 10px Fredoka,Nunito,sans-serif;fill:#fff;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:2.5px}
 .wptr{position:absolute;left:50%;top:-10px;width:28px;height:34px;margin-left:-14px;background:#fff;clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
 .wptr::after{content:'';position:absolute;inset:3px 5px 8px;background:#FF5C8A;clip-path:polygon(0 0,100% 0,50% 100%)}
 .whub{position:absolute;left:50%;top:50%;width:18%;height:18%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#FFD23F 45%,#C98A00);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
@@ -2197,16 +2197,17 @@ function openStuck(out){$('sUndo').disabled=!G.hist.length;
 /* ---------- daily spin ---------- */
 // The first time the game is opened each day (local date) a prize wheel comes up. The prize is
 // chosen and saved the moment you spin, so closing or reloading mid-spin can't re-roll it.
-const SPIN=[ // drawn clockwise from the top; w = chance out of 100
- {k:'jc',n:100,w:3,col:'#FFB61E',t:'JACKPOT'},{k:'c',n:5,w:22,col:'#7AD7FF'},{k:'b',w:16,col:'#8E5BE8',t:'Boost'},{k:'c',n:10,w:20,col:'#4DBB2F'},
- {k:'jb',w:3,col:'#FF3B6E',t:'JACKPOT'},{k:'c',n:20,w:14,col:'#FFA24C'},{k:'b',w:16,col:'#2F95E8',t:'Boost'},{k:'c',n:50,w:6,col:'#C04BFF'}];
+const SPIN=[ // drawn clockwise from the top; w = chance out of 100 (the four "Nothing" slots are 30% in all)
+ {k:'jc',n:100,w:3,col:'#FFB61E',t:'JACKPOT'},{k:'x',w:7.5,col:'#4A4258'},{k:'c',n:5,w:15,col:'#7AD7FF'},{k:'b',w:12,col:'#8E5BE8'},
+ {k:'x',w:7.5,col:'#4A4258'},{k:'c',n:10,w:12,col:'#4DBB2F'},{k:'jb',w:3,col:'#FF3B6E',t:'JACKPOT'},{k:'x',w:7.5,col:'#4A4258'},
+ {k:'c',n:20,w:8,col:'#FFA24C'},{k:'b',w:12,col:'#2F95E8'},{k:'x',w:7.5,col:'#4A4258'},{k:'c',n:50,w:5,col:'#C04BFF'}];
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let spinning=false,spinPrize=null;
 function drawWheel(){const n=SPIN.length,a=2*Math.PI/n,R=104;let h='';
  SPIN.forEach((sg,i)=>{const a0=-Math.PI/2+i*a,a1=a0+a,mid=a0+a/2;
   h+=`<path d="M0 0L${(R*Math.cos(a0)).toFixed(2)} ${(R*Math.sin(a0)).toFixed(2)}A${R} ${R} 0 0 1 ${(R*Math.cos(a1)).toFixed(2)} ${(R*Math.sin(a1)).toFixed(2)}Z" fill="${sg.col}" stroke="#fff" stroke-width="2"/>`;
-  const deg=mid*180/Math.PI+90,lab=sg.k==='c'?sg.n+' coins':sg.k==='jc'?'100 coins':sg.k==='jb'?'3 boosts':'Boost';
-  h+=`<g transform="rotate(${deg.toFixed(1)})">${sg.t==='JACKPOT'?'<text y="-84" text-anchor="middle" style="font-size:9px">JACKPOT</text>':''}<text y="-70" text-anchor="middle">${lab}</text>${sg.k==='c'||sg.k==='jc'?'<use href="#coin" x="-10" y="-58" width="20" height="20"/>':'<path d="M1.5-60l-7 10h5l-1.5 8 7-10h-5z" fill="#fff"/>'}</g>`});
+  const deg=mid*180/Math.PI+90,lab=sg.k==='c'?sg.n+' coins':sg.k==='jc'?'100 coins':sg.k==='jb'?'3 boosts':sg.k==='x'?'Nothing':'Boost';
+  h+=`<g transform="rotate(${deg.toFixed(1)})"><g transform="translate(0,-66) rotate(-90)">${sg.t==='JACKPOT'?`<text y="-6" text-anchor="middle" style="font-size:8px">JACKPOT</text><text y="5" text-anchor="middle">${lab}</text>`:`<text y="3.5" text-anchor="middle">${lab}</text>`}</g>${sg.k==='c'||sg.k==='jc'?'<use href="#coin" x="-8" y="-42" width="16" height="16"/>':sg.k==='x'?'<path d="M-4.5-38.5l9 9M4.5-38.5l-9 9" stroke="#9A90AE" stroke-width="3" stroke-linecap="round"/>':'<path d="M1.5-43l-6 8.5h4.3l-1.3 7 6-8.5h-4.3z" fill="#fff"/>'}</g>`});
  h+=`<circle r="${R}" fill="none" stroke="#fff" stroke-width="5"/>`;for(let i=0;i<n*2;i++){const t=-Math.PI/2+i*a/2;h+=`<circle cx="${(R*Math.cos(t)).toFixed(1)}" cy="${(R*Math.sin(t)).toFixed(1)}" r="3" fill="#FFF3B8"/>`}
  $('wheel').innerHTML=h}
 function maybeSpin(){if(!save.tut||save.spinDay===dayKey()||spinning||document.querySelector('.modal.on'))return;openSpin()}
@@ -2217,7 +2218,7 @@ function spinNow(){if(spinning)return;unlockAudio();
  const sg=SPIN[i],give={kind:sg.k,coins:0,boosts:[]};
  // grant now (saved before the wheel even moves)
  if(sg.k==='c'||sg.k==='jc')give.coins=sg.n;
- else{const pool=BOOSTS.slice().sort(()=>Math.random()-.5),picks=sg.k==='jb'?pool.slice(0,3):pool.slice(0,1);picks.forEach(b=>{save.freeB[b.id]=freeN(b.id)+1});give.boosts=picks}
+ else if(sg.k!=='x'){const pool=BOOSTS.slice().sort(()=>Math.random()-.5),picks=sg.k==='jb'?pool.slice(0,3):pool.slice(0,1);picks.forEach(b=>{save.freeB[b.id]=freeN(b.id)+1});give.boosts=picks}
  save.coins+=give.coins;save.spinDay=dayKey();persist();spinPrize=give;spinning=true;$('spinGo').disabled=true;
  const seg=360/SPIN.length,land=i*seg+seg/2+(Math.random()-.5)*seg*.6,R=360*6-land,w=$('wheel'),dur=RM?400:4400;
  w.classList.add('go');requestAnimationFrame(()=>{w.style.transform=`rotate(${R}deg)`});
@@ -2225,8 +2226,8 @@ function spinNow(){if(spinning)return;unlockAudio();
  if(!RM)for(let j=1;j*seg<R;j++){const t=1-Math.cbrt(1-j*seg/R);if(t<.995)setTimeout(()=>tone(1400,.03,'triangle',.05),t*dur)}
  setTimeout(()=>{spinning=false;const el=$('spinRes'),cn='<svg class="cn"><use href="#coin"/></svg>',jp=give.kind[0]==='j';
   el.className='spinres'+(jp?' jp':'');
-  el.innerHTML=(jp?'JACKPOT! ':'')+(give.coins?`${cn} +${give.coins} coins`:give.boosts.map(b=>esc(b.name)).join(', ')+(give.boosts.length>1?'':' boost'))+(give.boosts.length?'<small>Free to use from Boosts in any level</small>':'');
-  if(jp){sfx.win();confetti()}else sfx.coin();renderCoins();renderHome();$('spinGo').textContent='Collect';$('spinGo').disabled=false},dur+150)}
+  el.innerHTML=give.kind==='x'?'Nothing this time!<small>Come back tomorrow for another spin</small>':(jp?'JACKPOT! ':'')+(give.coins?`${cn} +${give.coins} coins`:give.boosts.map(b=>esc(b.name)).join(', ')+(give.boosts.length>1?'':' boost'))+(give.boosts.length?'<small>Free to use from Boosts in any level</small>':'');
+  if(jp){sfx.win();confetti()}else if(give.kind==='x'){tone(392,.22,'triangle',.07,330);tone(330,.4,'triangle',.06,262,.2)}else sfx.coin();renderCoins();renderHome();$('spinGo').textContent='Collect';$('spinGo').disabled=false},dur+150)}
 // a mystery level: choose Easy (a breather, half coins) or Hard (a tough one, double coins)
 let mysL=0;
 // rewards only count the first time: once the level is cleared, Easy and Hard pay the same (nothing extra)
@@ -2249,7 +2250,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
- {v:'1.47',d:'2026-12-12',items:['Daily spin: the first time you open the game each day, spin the wheel for coins or a free boost. Two jackpots: 100 coins, or three free boosts']},
+ {v:'1.47',d:'2026-12-12',items:['Daily spin: the first time you open the game each day, spin the wheel for coins or a free boost (or nothing at all!). Two jackpots: 100 coins, or three free boosts']},
  {v:'1.46',d:'2026-12-12',items:['Mystery levels show their rewards clearly: Easy pays half coins, Hard pays double, and Hard super stars count ×2','Replaying a mystery level you have already cleared gives no extra reward and no penalty, whichever you pick','Mystery levels are rarer: about one level in twenty']},
  {v:'1.45',d:'2026-12-12',items:['Levels keep getting harder the further you go, with no top end','From level 250, tall jars are on every level and there are more of them as you go, and picky jars, no-go jars and wildcard jars can all turn up together']},
  {v:'1.44',d:'2026-12-12',items:['Mystery levels (? on the map) now let you choose: Easy for half the coins, or Hard for double the coins. Super stars on Hard are super duper stars']},
