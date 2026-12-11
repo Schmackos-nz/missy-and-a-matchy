@@ -3083,6 +3083,13 @@ $('adX').onclick=()=>{if(!ad)return;if(ad.done){closeAd(true);return}if(!ad.arme
 $('adClaim').onclick=()=>closeAd(true);
 $('spinGo').onclick=()=>{if(spinning)return;if(spinPrize){sfx.ui();closeModals();return}spinNow()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur==='home')setTimeout(maybeSpin,400)});
+// iOS Safari ignores user-scalable=no: block its pinch gesture and double-tap zoom, and if the page
+// still ends up zoomed in, snap it back by re-applying the viewport tag (no refresh needed)
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+if(window.visualViewport){const vm=document.querySelector('meta[name=viewport]'),vc=vm&&vm.content;let fixing=0;
+ visualViewport.addEventListener('resize',()=>{if(!vm||visualViewport.scale<=1.01||fixing)return;fixing=1;
+  vm.content=vc.replace('maximum-scale=1','maximum-scale=1.01');setTimeout(()=>{vm.content=vc;fixing=0},60)})}
 // keep the board filling the screen when the window changes size (not mid-drop: the path is in pixels)
 addEventListener('resize',()=>{if(!$('spinM').classList.contains('on')||spinning)return;PB=pachiGeo();
  drawPachi(spinBin<0?{x:PB.cx,y:PB.top-PB.rowH*.9,p:{s:0,c:0},rot:0}:null,spinBin>=0?spinBin:null);
