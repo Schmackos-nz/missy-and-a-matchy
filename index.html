@@ -225,6 +225,7 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 @keyframes suppulse{0%,100%{scale:1;filter:drop-shadow(0 0 8px rgba(255,138,216,.8)) brightness(1)}50%{scale:1.14;filter:drop-shadow(0 0 22px rgba(255,214,90,1)) drop-shadow(0 0 8px rgba(159,123,255,.9)) brightness(1.25)}}
 @keyframes rays{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.matchy.on{animation:none;transform:scale(1) rotate(8deg)}.matchy.on span{animation:none;transform:scale(1)}.bigstars.party::before,.bigstars.party svg.on{animation:none}}
+.mysb .primary{justify-content:center}.mysb .mt{display:flex;flex-direction:column;align-items:center;line-height:1.1}.mysb .mt small{font-size:15px;font-weight:700;opacity:.92;margin-top:3px;background:none!important;box-shadow:none!important;padding:0}
 .supban.duper{font-size:30px;letter-spacing:.02em}
 .x2{display:none;position:absolute;right:-6px;top:-10px;padding:2px 9px 3px;border-radius:14px;background:linear-gradient(180deg,#FF7AC6,#C04BFF);color:#fff;font:700 22px/1 Fredoka,Nunito,sans-serif;border:2.5px solid #fff;box-shadow:0 3px 0 #7A2FB0,0 6px 14px rgba(160,60,220,.45);transform:rotate(12deg)}
 .x2.on{display:block;animation:x2in .55s cubic-bezier(.2,1.8,.4,1) both}
@@ -733,6 +734,15 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  </div>
 </div></div><div class="skiphint">Tap to skip</div></div>
 
+<div class="modal" id="mysM"><div class="sheet">
+ <h2 id="mysT">Mystery level</h2>
+ <p>Pick your path. You can choose again every time you play it.</p>
+ <div class="btns mysb">
+  <button class="primary" id="mysEasy" style="--c:#4DBB2F;--e:#2A7414"><span class="mt"><b>Easy</b><small id="mysEasyS">Half coins</small></span></button>
+  <button class="primary" id="mysHard" style="--c:#E0344A;--e:#9A1A2C"><span class="mt"><b>Hard</b><small id="mysHardS">Double coins</small></span></button>
+  <button class="ghost" id="mysBack">Back</button>
+ </div>
+</div></div>
 <div class="modal" id="stuckM"><div class="sheet">
  <h2 id="sTitle">No moves left</h2>
  <p id="sText">Every top piece is blocked and the bank is full. Step back, use a boost, or start fresh.</p>
@@ -847,15 +857,17 @@ const B_STEPS=[4,9,15,22,30,39,89,169];
 // twists and a gentler board; the one in the middle is a full breather
 function reprieve(L){if(L<20)return 0;const b=Math.floor(L/20),st=b*20+1+Math.floor(hsh(b+500,23)*12),len=3+Math.floor(hsh(b+500,24)*5);
  return L<st||L>=st+len?0:L===st+Math.floor(len/2)?2:1}
-function cfgRaw(L,calm=0){
+function cfgRaw(L,calm=0,force=''){
  // B is the level's place on the curve; one more shape and colour than that, so early boards have no decoy sets.
  // It climbs slowly: 2 sets to L4, 3 to L9, 4 to L15, 5 to L22, 6 to L30, 7 to L39, then a long
  // plateau: 8 to L89, 9 to L169, 10 from L170. Full strength (v1.43) is reached around level 250.
  const B=2+B_STEPS.filter(t=>L>t).length,S=Math.min(8,B+1),K=Math.min(8,B+1);
- // about one level in five from 13 on is a mystery: shown as ? on the map, its mood rolled at random
- const mys=L>12&&L%10!==0&&hsh(L,9)<.2,u=hsh(L,1),m2=hsh(L,10);
- let mood=mys?(m2<.3?'rest':m2<.55?'':'spike'):L<=3?'':u<.2?'rest':u>.88?'spike':'';
+ // about one level in five from 13 on is a mystery (? on the map): when you play it you choose Easy
+ // (a breather, half coins) or Hard (a tough one, double coins). force is that choice
+ const mys=L>12&&L%10!==0&&hsh(L,9)<.2,u=hsh(L,1);
+ let mood=mys?'':L<=3?'':u<.2?'rest':u>.88?'spike':'';
  if(calm===2)mood='rest';else if(calm&&mood==='spike')mood='';
+ if(force)mood=force;
  const N=mood==='rest'?Math.max(2,B-1):B;
  const E=(N>=6&&L<120)?3:2;
  const A=(L<=5?0:L<=40?(L-5)*.0105:Math.min(.45,.3675+(L-40)*.0004))*(mood==='rest'?.5:1);
@@ -894,7 +906,7 @@ function cfgRaw(L,calm=0){
  const f=(L<=40?.38+L*.0045:Math.min(.62,.56+(L-40)*.0003))*(mood==='rest'?.72:mood==='spike'?1.12:1)*(calm===1?.9:1)*(.92+hsh(L,2)*.16);
  // move limit: 1.5x par on the easiest levels up to 2.5x on the hardest, where it takes more feeling out
  const hard=Math.max(0,Math.min(1,(B-2)/8*.7+(mood==='spike'?.2:mood==='rest'?-.15:0)+(long?.1:0)+(duds?.1:0)+(pick?.1:0)+(ban?.05:0)+(tab?.06:0)+(pot?.05:0)+(sec?.06:0)-(wild?.05:0)+A*.2));
- return{B,N,S,K,E:E2,A,mood,mys,long,lcap,duds,pick,wild,ban,tab,pot,sec,slack:Math.round((1.5+hard)*100)/100,mess:Math.round((CAP*N+long*(lcap-CAP))*f)};
+ return{B,N,S,K,E:E2,A,mood,mys,calm,force,long,lcap,duds,pick,wild,ban,tab,pot,sec,slack:Math.round((1.5+hard)*100)/100,mess:Math.round((CAP*N+long*(lcap-CAP))*f)};
 }
 function tier(L){const n=cfg(L).B;return n<=2?'Warm-up':n<=4?'Easy':n<=6?'Tricky':n<=8?'Hard':L<45?'Expert':'Master'}
 const dud=p=>p.s<0;
@@ -1004,10 +1016,10 @@ function solve(cols0,caps,N,limit,useBank=false,opt={}){
 // of long matching runs, keeps enough pieces movable so it can keep going, and
 // avoids burying a run under junk, so no column starts half finished. Par is the
 // best solution known: the squeezed reverse walk, or an exact search on small boards.
-function generate(L){
- const k=cfg(L);let top=null;
+function generate(L,force=''){
+ const k=force?cfgRaw(L,cfg(L).calm,force):cfg(L);let top=null;
  for(let at=0;at<60;at++){
-  const r=rng(Math.imul(L,2654435761)^(at*40503+7));
+  const r=rng(Math.imul(L,2654435761)^(at*40503+7)^(force==='spike'?0x5EED1:force==='rest'?0x5EED2:0));
   const sp=shuffle(r,[...Array(k.S).keys()]),cp=shuffle(r,[...Array(k.K).keys()]);
   let si=0,ci=0,id=0;const cols=[],goals=[],caps=[];
   const alt=r()<.5;// early levels split shape sets and colour sets evenly (and teach both rules)
@@ -1129,9 +1141,9 @@ const cbMark=c=>{const n=CO[c][0];return n==='Pink'?'Pk':n==='Purple'?'Pu':n[0]}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SKEY='shapeshade.v1';
 // coins buy boosts; wallet is test money in cents for the coin shop (no real payments yet); rew lists the 10th levels already paid out
-let save={max:1,stars:{},sup:[],best:{},set:{sound:true,vib:true,hints:true,vol:90,fxv:100,mus:50,supa:true,supv:70,full:true},coins:0,wallet:50000,rew:[],tut:false,seen:[],boxN:0,freeB:{},skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic'],mskin:'classic',mskins:['classic'],snd:'classic',snds:['classic'],ui:'gloss',uis:['gloss']};
+let save={max:1,stars:{},sup:[],sup2:[],best:{},set:{sound:true,vib:true,hints:true,vol:90,fxv:100,mus:50,supa:true,supv:70,full:true},coins:0,wallet:50000,rew:[],tut:false,seen:[],boxN:0,freeB:{},skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic'],mskin:'classic',mskins:['classic'],snd:'classic',snds:['classic'],ui:'gloss',uis:['gloss']};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save={max:Math.max(1,s.max|0),stars:s.stars||{},set:{...save.set,...(s.set||{})},
- coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,mapAt:s.mapAt|0,mapMax:s.mapMax|0,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[],sup:Array.isArray(s.sup)?s.sup:[],best:s.best&&typeof s.best==='object'?s.best:{},boxN:s.boxN|0,freeB:s.freeB&&typeof s.freeB==='object'?s.freeB:{},
+ coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,mapAt:s.mapAt|0,mapMax:s.mapMax|0,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[],sup:Array.isArray(s.sup)?s.sup:[],sup2:Array.isArray(s.sup2)?s.sup2:[],best:s.best&&typeof s.best==='object'?s.best:{},boxN:s.boxN|0,freeB:s.freeB&&typeof s.freeB==='object'?s.freeB:{},
  starsV:s.starsV|0,verSeen:typeof s.verSeen==='string'?s.verSeen:'',pid:typeof s.pid==='string'?s.pid:'',fcode:typeof s.fcode==='string'?s.fcode:'',pname:typeof s.pname==='string'?s.pname:'',friends:Array.isArray(s.friends)?s.friends:[],skin:typeof s.skin==='string'?s.skin:'jar',skins:Array.isArray(s.skins)?s.skins:['jar'],pskin:typeof s.pskin==='string'?s.pskin:'classic',pskins:Array.isArray(s.pskins)?s.pskins:['classic'],mskin:typeof s.mskin==='string'?s.mskin:'classic',mskins:Array.isArray(s.mskins)?s.mskins:['classic'],snd:typeof s.snd==='string'?s.snd:'classic',snds:Array.isArray(s.snds)?s.snds:['classic'],ui:typeof s.ui==='string'?s.ui:'gloss',uis:Array.isArray(s.uis)?s.uis:['gloss']};
  // stars got easier (issue #3); old saves never kept move counts, so every cleared level goes up one star, once
  if(save.starsV<2){for(const k in save.stars)save.stars[k]=Math.min(3,(+save.stars[k]||0)+1);save.starsV=2}}catch(e){}
@@ -1759,9 +1771,10 @@ function revealTop(i){const c=stk(i),p=c[c.length-1];if(!p||!p.hide)return;const
  const s=slot(i,c.length-1),r=cv.getBoundingClientRect();burst(r.left+s.x,r.top+s.y,[h==='c'?CO[p.c][1]:'#FFFFFF','#FFD23F','#FFFFFF'],14);
  if(sndOn())[1319,1760].forEach((f,k)=>bell(f,k*.07,.03,.5));
  toast(h==='c'?`It's ${CO[p.c][0].toLowerCase()}!`:`It's a ${SHN[p.s].toLowerCase()}!`,1200)}
-function startLevel(L){
+function startLevel(L,force){
  closeModals();
- const g=generate(L);if(g.k.sec)hideSecrets(g,L);
+ if(!force&&cfg(L).mys){askMystery(L);return}
+ const g=generate(L,force||'');if(g.k.sec)hideSecrets(g,L);
  G={L,rules:g.rules||[],init:clone(g.cols),cols:g.cols,caps0:g.caps.slice(),caps:g.caps.slice(),bank:[],par:g.par,k:g.k,hist:[],moves:0,sel:-1,won:false,done:[],sets:g.sets.filter(x=>!(g.miss||[]).some(p=>x.includes(p.id))).map(x=>x.slice()),sol:g.sol,auto:0,limit:g.limit,par0:g.par,limit0:g.limit,hasBank:false,
   // the melting pot (a jar index, or -1), the pieces still to be moulded, its liquid ({c,n,n0}: colour,
   // pours left, pours it started with) and the moulds, one per shape, each holding at most one new piece
@@ -1783,7 +1796,7 @@ function startLevel(L){
   if(k.pot)msg+=` · A melting pot`;
  }
  if(L>1&&(L-1)%REGION===0)msg=`Welcome to the ${terrainOf(L).name}! `+msg;
- if(G.k.mys&&L>=save.max)msg='Mystery level: it could be anything! '+msg;
+ if(G.k.mys)msg=(G.k.force==='spike'?'Mystery level, Hard: double coins! ':'Mystery level, Easy: half coins. ')+msg;
  if(L%10===0&&L>=save.max&&!save.rew.includes(L))msg+=` · Clear it for ${TENTH_COINS} coins`;
  // the first time something new turns up, explain it on that level before play starts
  const intro=INTROS.find(x=>!save.seen.includes(x.id)&&x.when(k,L));
@@ -2104,9 +2117,9 @@ function renderTiers(){
 function win(){
  if(G.tut){G.won=true;G.sel=-1;save.tut=true;persist();coach();hud();const g0=G;
   setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur==='game'&&G===g0)$('tutM').classList.add('on')},650);return}
- G.won=true;G.sel=-1;G.showing=false;const shown=false,s=starsFor(),L=G.L,prev=save.stars[L]||0,g0=G,sup=supOK(L)&&superFor(),hadSup=save.sup.includes(L),tier=supTier(hadSup,!save.sup.length),duper=sup&&duperL(L);
+ G.won=true;G.sel=-1;G.showing=false;const shown=false,s=starsFor(),L=G.L,prev=save.stars[L]||0,g0=G,sup=supOK(L)&&superFor(),hadSup=save.sup.includes(L),tier=supTier(hadSup,!save.sup.length),duper=sup&&(duperL(L)||skullsOf(G.k)>=2);if(duper&&G.k.mys&&!save.sup2.includes(L))save.sup2.push(L);
  if(sup&&!hadSup)save.sup.push(L);if(!shown)save.best[L]=Math.min(save.best[L]||1e9,G.moves);
- let rew=0;if(L>=save.max&&!save.rew.includes(L)){if(L%10===0)save.rew.push(L);rew=levelCoins(L);save.coins+=rew}
+ let rew=0;if(L>=save.max&&!save.rew.includes(L)){if(L%10===0)save.rew.push(L);rew=levelCoins(L);if(G.k.force==='rest')rew=Math.ceil(rew*.5);else if(G.k.force==='spike')rew*=2;save.coins+=rew}
  save.stars[L]=Math.max(prev,s);save.max=Math.max(save.max,L+1);persist();hud();renderCoins();
  if(save.pid)syncMe().catch(()=>{});
  setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur!=='game'||G!==g0||!G.won)return;
@@ -2152,6 +2165,11 @@ function openStuck(out){$('sUndo').disabled=!G.hist.length;
  $('sText').textContent=out?`That's all ${G.limit} moves for this level. Undo gives moves back, so step back and try another way, use a boost, or start fresh.`:`Every top piece is blocked${G.hasBank?' and the bank is full':''}. Step back, use a boost, or start fresh.`;
  $('stuckM').classList.add('on')}
 // the advert stays up until it is finished or given up on, whatever else happens
+// a mystery level: choose Easy (a breather, half coins) or Hard (a tough one, double coins)
+let mysL=0;
+function askMystery(L){mysL=L;const fresh=L>=save.max&&!save.rew.includes(L),c=levelCoins(L);$('mysT').textContent=`Mystery level ${L}`;
+ $('mysEasyS').textContent=fresh?`A gentle one · ${Math.ceil(c*.5)} coins`:'A gentle one';$('mysHardS').textContent=fresh?`A tough one · ${c*2} coins`:'A tough one · super duper stars';
+ $('mysM').classList.add('on')}
 function closeModals(){skipSuper();document.querySelectorAll('.modal.on:not(#adM)').forEach(m=>m.classList.remove('on'))}
 
 /* ---------- coins, boosts, shop, advert ---------- */
@@ -2165,6 +2183,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.44',d:'2026-12-12',items:['Mystery levels (? on the map) now let you choose: Easy for half the coins, or Hard for double the coins. Super stars on Hard are super duper stars']},
  {v:'1.43',d:'2026-12-12',items:['Pluck now works on finished jars too','Easier going: in every 20 levels there is a stretch of 3 to 7 easy levels with no twists','Fewer twists: plenty of levels are plain, and until level 150 a level has at most one twist','The top difficulty now builds up slowly to around level 250 instead of level 100','More tall jars, all through the game']},
  {v:'1.42',d:'2026-12-12',items:['New from level 100: secret pieces. A silver piece with a ? hides its colour, and a coloured blob with a ? hides its shape, until you pick it up']},
  {v:'1.41',d:'2026-12-12',items:['Melting pots and moulds are gone for now. Levels that had them are now ordinary levels']},
@@ -2461,7 +2480,7 @@ function drawHow(){document.querySelectorAll('[data-mini]').forEach(c=>drawMini(
 /* ---------- menus ---------- */
 // how hard a level is: rating 1-5 from where it sits on the curve, skulls for a twist (tall columns
 // or duds) and more for a tough one, a leaf for a breather; a mystery hides its mood until cleared
-function diffOf(L){const k=cfg(L),mys=!!k.mys&&L>=save.max;
+function diffOf(L){const k=cfg(L),mys=!!k.mys;
  return{mys,rest:!mys&&k.mood==='rest',n:mys?0:Math.min(3,(k.mood==='spike'?2:0)+(k.duds||k.pick||k.ban||k.tab||k.sec?1:0)),r:Math.max(1,(k.B<=2?1:k.B<=4?2:k.B<=6?3:k.B<=8?4:5)-(!mys&&k.mood==='rest'?1:0))}}/* a breather drops a set and is less mixed up, so one star easier */
 function diffHtml(L){const d=diffOf(L);
  const st=`<span class="dr" title="Difficulty ${d.r} of 5">${[1,2,3,4,5].map(i=>`<svg class="${i<=d.r?'on':''}"><use href="#star"/></svg>`).join('')}</span>`;
@@ -2471,7 +2490,7 @@ const totalStars=()=>Object.values(save.stars).reduce((a,b)=>a+(+b||0),0);
 const starSvg=(on,sup)=>`<svg class="${on?'on':''}${sup?' sup':''}"><use href="#star"/></svg>`;
 // a level is really hard when it's a tough one (2+ skulls); super stars there are SUPER DUPER STARS
 // and count double, for the box and everywhere else
-const duperL=L=>skullsOf(cfg(L))>=2;
+const duperL=L=>skullsOf(cfg(L))>=2||save.sup2.includes(L);
 const totalSup=()=>save.sup.reduce((a,L)=>a+(duperL(L)?2:1),0);
 // the logo jar is filled with a jumble of pieces, drawn in the current shape skin
 function drawLogoPile(){const c=$('logoPile');if(!c)return;const W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;
@@ -2676,7 +2695,7 @@ function renderLevels(keep){
  // difficulty: a skull for tall columns or duds, more for a tough one, a leaf for a breather,
 // and ? for a mystery level until it has been cleared
 const diffBadge=L=>{const{mys,rest,n}=diffOf(L);
- if(mys)return'<span class="df mys" title="Mystery level: it could be anything">?</span>';
+ if(mys)return'<span class="df mys" title="Mystery level: choose Easy or Hard">?</span>';
  if(rest)return'<span class="df rest" title="Breather"><svg><use href="#leaf"/></svg></span>';
  if(!n)return'';
  return`<span class="df d${n}" title="${n===1?'A twist':n===2?'Tough one':'Very tough'}">${'<svg><use href="#skull"/></svg>'.repeat(n)}</span>`};
@@ -2955,6 +2974,8 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{sfx.ui();b.c
 ['boostM','shopM'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target.id===id)$(id).classList.remove('on')}));
 $('adX').onclick=()=>{if(!ad)return;if(ad.done){closeAd(true);return}if(!ad.armed){ad.armed=true;$('adX').classList.add('arm');return}closeAd(false)};
 $('adClaim').onclick=()=>closeAd(true);
+$('mysEasy').onclick=()=>{sfx.ui();startLevel(mysL,'rest')};$('mysHard').onclick=()=>{sfx.ui();startLevel(mysL,'spike')};
+$('mysBack').onclick=()=>{sfx.ui();closeModals()};
 $('wNext').onclick=()=>{sfx.ui();mapGo=G.L+1;closeModals();show('levels')};$('wReplay').onclick=()=>{sfx.ui();startLevel(G.L)};$('wMenu').onclick=()=>{sfx.ui();closeModals();show('home')};
 $('sUndo').onclick=undo;$('sBoost').onclick=openBoosts;$('sRestart').onclick=restart;
 $('stuckM').addEventListener('click',e=>{if(e.target.id==='stuckM')closeModals()});
