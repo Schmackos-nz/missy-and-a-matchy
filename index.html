@@ -222,7 +222,13 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 @keyframes suppulse{0%,100%{scale:1;filter:drop-shadow(0 0 8px rgba(255,138,216,.8)) brightness(1)}50%{scale:1.14;filter:drop-shadow(0 0 22px rgba(255,214,90,1)) drop-shadow(0 0 8px rgba(159,123,255,.9)) brightness(1.25)}}
 @keyframes rays{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.matchy.on{animation:none;transform:scale(1) rotate(8deg)}.matchy.on span{animation:none;transform:scale(1)}.bigstars.party::before,.bigstars.party svg.on{animation:none}}
-.bigstars{display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:16px 0 4px;height:72px}
+.supban.duper{font-size:30px;letter-spacing:.02em}
+.x2{display:none;position:absolute;right:-6px;top:-10px;padding:2px 9px 3px;border-radius:14px;background:linear-gradient(180deg,#FF7AC6,#C04BFF);color:#fff;font:700 22px/1 Fredoka,Nunito,sans-serif;border:2.5px solid #fff;box-shadow:0 3px 0 #7A2FB0,0 6px 14px rgba(160,60,220,.45);transform:rotate(12deg)}
+.x2.on{display:block;animation:x2in .55s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes x2in{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(12deg)}}
+.mn .st i.x2s{position:absolute;right:-13px;top:-7px;font:700 10px/1 Fredoka,Nunito,sans-serif;font-style:normal;color:#fff;background:#C04BFF;border:1.5px solid #fff;border-radius:7px;padding:1px 3px}
+@media (prefers-reduced-motion:reduce){.x2.on{animation:none}}
+.bigstars{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:6px;margin:16px 0 4px;height:72px}
 .bigstars svg{width:56px;height:56px;fill:var(--line);transform:scale(0)}
 .bigstars svg:nth-child(2){width:70px;height:70px}
 .bigstars svg.pop{animation:pop .5s cubic-bezier(.2,1.7,.4,1) forwards}
@@ -251,7 +257,7 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 #levels{position:fixed}
 .mapscroll.drag{cursor:grabbing}
 @media (hover:hover){.mapscroll{cursor:grab}}
-.mjump{--c:#FF5A4E;--e:#B02E24;position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateY(24px);opacity:0;visibility:hidden;z-index:5;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;border:2px solid var(--e);color:#fff;font:600 17px Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 var(--e);
+.mjump{--c:#FF5A4E;--e:#B02E24;position:absolute;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateY(24px);opacity:0;visibility:hidden;z-index:5;display:flex;align-items:center;gap:8px;padding:8px 16px 8px 8px;border-radius:999px;border:2px solid var(--e);color:#fff;font:600 17px Fredoka,Nunito,sans-serif;text-shadow:0 2px 0 var(--e);
  background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 50%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:0 4px 0 var(--e),0 10px 18px rgba(0,0,0,.3);transition:transform .25s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
 .mjump.on{transform:none;opacity:1;visibility:visible;pointer-events:auto}
 .mjump>svg:first-child{width:32px;height:32px}
@@ -376,10 +382,16 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 .skcard.prestige b,.skcard.prestige small{color:#2B3440}
 .skcard .ptag{position:absolute;top:8px;left:8px;font:800 10px Nunito,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:linear-gradient(90deg,#7D8796,#B9C3CF,#7D8796);border-radius:99px;padding:2px 8px}
 /* the map's Play button, after a level and whenever the map is open */
-.mplay{position:absolute;left:0;right:0;margin:0 auto;width:min(320px,82%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:6;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
-.mplay:not(.on){transform:translateY(170%)!important;pointer-events:none}
-.mplay .nx{position:absolute;right:18px;top:50%;margin-top:-13px;width:26px;height:26px;stroke-width:3;animation:nudge 1.2s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.mplay .nx,.bigbox.shake{animation:none}}
+/* a small Play tag hangs just under the level Missy is standing on (it moves with her) */
+.mplay{--c:#4DBB2F;--e:#2A7414;position:absolute;left:0;top:0;z-index:3;display:flex;align-items:center;gap:4px;padding:4px 11px 5px 8px;border-radius:999px;border:2px solid var(--e);color:#fff;font:600 15px/1 Fredoka,Nunito,sans-serif;text-shadow:0 1px 0 var(--e);white-space:nowrap;cursor:pointer;
+ background:linear-gradient(color-mix(in srgb,var(--c) 60%,#fff),var(--c) 50%,color-mix(in srgb,var(--c) 84%,#000));box-shadow:0 3px 0 var(--e),0 6px 10px rgba(0,0,0,.22);transition:opacity .2s,scale .2s;transform-origin:50% 0}
+.mplay svg{width:12px;height:12px;fill:#fff;stroke:none}
+.mplay span{animation:pnudge 1.6s ease-in-out infinite}
+.mplay:not(.on){opacity:0;scale:.6;pointer-events:none}
+@media (hover:hover){.mplay:hover{filter:brightness(1.08)}}
+.mplay:active{translate:0 2px}
+@keyframes pnudge{50%{transform:translateY(-1px)}}
+@media (prefers-reduced-motion:reduce){.mplay span,.bigbox.shake{animation:none}}
 .bigstars.sup svg.on,.mn .st svg.on.sup{fill:url(#supg)}
 .bigstars.sup svg.on{filter:drop-shadow(0 0 10px rgba(255,138,216,.8));animation:pop .5s cubic-bezier(.2,1.7,.4,1) forwards,supglow 1.6s ease-in-out .6s infinite}
 .mn .st svg.on.sup{stroke:#7A3FC0;filter:drop-shadow(0 0 4px rgba(255,138,216,.9))}
@@ -626,7 +638,6 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Map</h2><span class="meta"><svg><use href="#star"/></svg><span id="lStars">0</span></span></div>
  <div class="scroll-y mapscroll" id="lvList"></div>
  <div class="mfx" id="mFx" aria-hidden="true"></div>
- <button class="primary mplay" id="mPlay"><span id="mPlayT">Play Level 1</span><svg class="i nx" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6l6 6-6 6M12 6l6 6-6 6"/></svg></button>
  <button class="mjump" id="mJump" aria-label="Back to your level"><svg viewBox="0 0 40 40"><use href="#missy"/></svg><span id="mJumpT">Level 1</span><svg class="i ar" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
 </section>
 
@@ -709,7 +720,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 <div class="sheet">
  <h2 id="wTitle">Level complete</h2>
  <div class="supban" id="wSup" aria-hidden="true">Super stars!</div>
- <div class="bigstars" id="wStars"><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg></div>
+ <div class="bigstars" id="wStars"><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg><span class="x2" id="wX2" aria-hidden="true">×2</span></div>
  <div class="res"><span id="wMoves">0 moves</span><span id="wPar">fewest 0</span></div>
  <p id="wNote"></p>
  <div class="reward" id="wReward"><svg class="cn"><use href="#coin"/></svg><span id="wRewardT">+10 coins</span></div>
@@ -1601,6 +1612,8 @@ function jingle(big){if(!supOn())return;route=supDest();const E=.1,T=.05;
  N.forEach(([f,i],k)=>{const last=k===N.length-1;tone(f,last?1.1:.2,'triangle',.045,0,T+i*E);bell(f,T+i*E,.018,last?1.4:.45)});
  const end=T+N[N.length-1][1]*E;[1047,1319,1568].forEach(f=>tone(f,1.2,'sine',.02,0,end));
  route=null}
+// a party popper going off: the softest little pop, kept well under everything else
+function popSnd(){if(!supOn())return;route=supDest();noise(.05,.01,1600,0,.8);tone(240,.05,'sine',.012,120);route=null}
 function supChime(){if(!supOn())return;route=supDest();[1568,1976,2349,3136].forEach((f,i)=>bell(f,.15+i*.09,.045,.9));route=null}
 /* ---------- music: Shapeville ---------- */
 // Endless, made up as it plays. Shapes going about their day: Circle bounces along as a boing bass,
@@ -1668,12 +1681,38 @@ function explode(p){const c2=FW_COLS[Math.floor(Math.random()*FW_COLS.length)],n
  for(let i=0;i<n;i++){const a=i/n*Math.PI*2+Math.random()*.1,v=sp*(.55+Math.random()*.45);
   parts.push({k:'sp',x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.045,dr:.97,r:Math.random()<.15?7:2.8+Math.random()*1.6,s:4,star:Math.random()<.15,col:i%2?p.col:c2,rot:Math.random()*6,vr:.1,life:1,decay:.011+Math.random()*.008})}
  }
+// SUPER DUPER STARS: party poppers along the bottom of the screen. Each one wiggles, then pops,
+// spraying twinkling glitter and curly streamers that drift down.
+const POP_COLS=['#FF5C8A','#FFD23F','#7AD7FF','#7CF29A','#C08BFF','#FFA24C'];
+function poppers(){const W=innerWidth,H=innerHeight;[[.1,-.35],[.32,-.12],[.68,.12],[.9,.35]].forEach(([fx2,tilt],i)=>
+ parts.push({k:'pp',x:W*fx2,y:H+6,vx:0,vy:0,g:0,r:Math.max(26,Math.min(44,W*.07)),s:0,col:POP_COLS[i%POP_COLS.length],col2:POP_COLS[(i+3)%POP_COLS.length],rot:tilt,vr:0,life:1,decay:0,t:-i*9,popped:false}))}
+function popOff(p){const a0=-Math.PI/2+p.rot,mx=p.x+Math.cos(a0)*p.r*1.5,my=p.y+Math.sin(a0)*p.r*1.5;
+ for(let i=0;i<70;i++){const a=a0+(Math.random()-.5)*.8,v=7+Math.random()*10;
+  parts.push({k:'gl',x:mx,y:my,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.05,dr:.95,r:1.4+Math.random()*2.2,s:0,col:Math.random()<.35?'#FFFFFF':Math.random()<.5?'#FFE27A':POP_COLS[i%POP_COLS.length],rot:Math.random()*6,vr:(Math.random()-.5)*.4,life:1,decay:.005+Math.random()*.004})}
+ for(let i=0;i<9;i++){const a=a0+(Math.random()-.5)*.6,v=8+Math.random()*7;
+  parts.push({k:'sr',x:mx,y:my,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.07,dr:.96,r:22+Math.random()*18,s:0,col:POP_COLS[Math.floor(Math.random()*POP_COLS.length)],rot:a,vr:(Math.random()-.5)*.05,ph:Math.random()*6,life:1,decay:.0045+Math.random()*.002})}
+ popSnd()}
+function drawPopper(p,t){const k=p.t<0?0:Math.min(1,p.t/10),pop=p.popped?Math.max(0,1-(p.t-40)/8):0,
+  wig=!p.popped&&p.t>12?Math.sin(p.t*1.3)*.09*Math.min(1,(p.t-12)/10):0;
+ fctx.save();fctx.globalAlpha=Math.min(1,p.life*1.5);fctx.translate(p.x,p.y);fctx.rotate(p.rot+wig);fctx.scale(k*(1+pop*.12),k*(1-pop*.1));
+ const R=p.r,L=R*1.5;fctx.beginPath();fctx.moveTo(-R*.14,0);fctx.lineTo(-R*.5,-L);fctx.lineTo(R*.5,-L);fctx.lineTo(R*.14,0);fctx.closePath();
+ fctx.fillStyle=p.col;fctx.fill();fctx.save();fctx.clip();fctx.fillStyle=p.col2;for(let j=-2;j<4;j++){fctx.save();fctx.translate(0,-L*.25*j);fctx.rotate(-.5);fctx.fillRect(-R,-R*.09,R*2,R*.18);fctx.restore()}
+ fctx.fillStyle='rgba(255,255,255,.28)';fctx.fillRect(-R*.32,-L,R*.14,L);fctx.restore();
+ fctx.lineWidth=2;fctx.strokeStyle='rgba(60,20,50,.55)';fctx.stroke();
+ fctx.beginPath();fctx.ellipse(0,-L,R*.5,R*.14,0,0,Math.PI*2);fctx.fillStyle=p.popped?'#3A1F33':'#FFD23F';fctx.fill();fctx.stroke();fctx.restore()}
 function drawFx(t){
  const dt=Math.min(3,(t-lastT)/16.7||1);lastT=t;
  if(!parts.length){if(fxDirty){fctx.clearRect(0,0,fx.width,fx.height);fxDirty=false}return}
  fxDirty=true;const[w,h]=fit(fx);fctx.setTransform(DPR,0,0,DPR,0,0);fctx.clearRect(0,0,w,h);
- const born=[];
+ const born=[],pops=[];
  parts=parts.filter(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;p.vx*=p.dr||.99;if(p.dr)p.vy*=p.dr;p.rot+=p.vr*dt;p.life-=p.decay*dt;
+  if(p.k==='pp'){p.t+=dt;if(!p.popped&&p.t>=40){p.popped=true;pops.push(p)}if(p.t>130)p.life-=.03*dt;if(p.life<=0)return false;drawPopper(p,t);return true}
+  if(p.k==='gl'){if(p.life<=0||p.y>h+30)return false;const tw=.5+.5*Math.sin(t/45+p.rot*7);fctx.save();fctx.globalAlpha=Math.min(1,p.life*1.4)*(.35+.65*tw);fctx.fillStyle=p.col;fctx.translate(p.x,p.y);fctx.rotate(p.rot);
+   const r=p.r*(.7+.5*tw);fctx.beginPath();fctx.moveTo(0,-r*1.6);fctx.lineTo(r*.6,0);fctx.lineTo(0,r*1.6);fctx.lineTo(-r*.6,0);fctx.closePath();fctx.fill();fctx.restore();return true}
+  if(p.k==='sr'){if(p.life<=0||p.y>h+60)return false;p.ph+=.18*dt;
+   fctx.save();fctx.globalAlpha=Math.min(1,p.life*1.5);fctx.translate(p.x,p.y);fctx.rotate(p.rot+Math.PI);fctx.beginPath();
+   for(let j=0;j<=12;j++){const u=j/12*p.r,w=Math.sin(j*.9+p.ph)*5;j?fctx.lineTo(u,w):fctx.moveTo(u,w)}
+   fctx.strokeStyle=p.col;fctx.lineWidth=3.2;fctx.lineCap='round';fctx.lineJoin='round';fctx.stroke();fctx.restore();return true}
   if(p.k==='rk'){if(p.vy>=-.8){born.push(p);return false}
    fctx.save();fctx.globalCompositeOperation='lighter';fctx.beginPath();fctx.moveTo(p.x,p.y);fctx.lineTo(p.x-p.vx*4,p.y-p.vy*4);fctx.lineWidth=3;fctx.lineCap='round';fctx.strokeStyle=p.col;fctx.globalAlpha=.8;fctx.stroke();
    fctx.beginPath();fctx.arc(p.x,p.y,2.4,0,Math.PI*2);fctx.fillStyle='#fff';fctx.globalAlpha=1;fctx.fill();fctx.restore();return true}
@@ -1681,7 +1720,7 @@ function drawFx(t){
   if(p.k==='sp'){fctx.save();fctx.globalCompositeOperation='lighter';fctx.globalAlpha=Math.min(1,p.life*1.6)*(.75+.25*Math.sin(t/60+p.rot*9));fctx.fillStyle=p.col;fctx.translate(p.x,p.y);
    if(p.star){fctx.rotate(p.rot);shapePath(fctx,'star',p.r)}else{const r=p.r*(.5+.5*p.life);fctx.beginPath();fctx.arc(0,0,r*2.4,0,Math.PI*2);fctx.globalAlpha*=.22;fctx.fill();fctx.globalAlpha/=.22;fctx.beginPath();fctx.arc(0,0,r,0,Math.PI*2)}fctx.fill();fctx.restore();return true}
   fctx.save();fctx.globalAlpha=Math.min(1,p.life*2);fctx.translate(p.x,p.y);fctx.rotate(p.rot);shapePath(fctx,SH[p.s],p.r);fctx.fillStyle=p.col;fctx.fill();fctx.restore();return true});
- born.forEach(explode);
+ born.forEach(explode);pops.forEach(popOff);
 }
 
 /* ---------- game ---------- */
@@ -2033,7 +2072,7 @@ function renderTiers(){
 function win(){
  if(G.tut){G.won=true;G.sel=-1;save.tut=true;persist();coach();hud();const g0=G;
   setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur==='game'&&G===g0)$('tutM').classList.add('on')},650);return}
- G.won=true;G.sel=-1;G.showing=false;const shown=false,s=starsFor(),L=G.L,prev=save.stars[L]||0,g0=G,sup=supOK(L)&&superFor(),hadSup=save.sup.includes(L),tier=supTier(hadSup,!save.sup.length);
+ G.won=true;G.sel=-1;G.showing=false;const shown=false,s=starsFor(),L=G.L,prev=save.stars[L]||0,g0=G,sup=supOK(L)&&superFor(),hadSup=save.sup.includes(L),tier=supTier(hadSup,!save.sup.length),duper=sup&&duperL(L);
  if(sup&&!hadSup)save.sup.push(L);if(!shown)save.best[L]=Math.min(save.best[L]||1e9,G.moves);
  let rew=0;if(L>=save.max&&!save.rew.includes(L)){if(L%10===0)save.rew.push(L);rew=levelCoins(L);save.coins+=rew}
  save.stars[L]=Math.max(prev,s);save.max=Math.max(save.max,L+1);persist();hud();renderCoins();
@@ -2041,9 +2080,10 @@ function win(){
  setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur!=='game'||G!==g0||!G.won)return;
   $('wTitle').textContent=`Level ${L} complete`;$('wMoves').textContent=`${G.moves} moves`;$('wPar').textContent=`fewest ${G.par0}`;
   $('wReward').classList.remove('on');if(rew){$('wRewardT').textContent=`+${rew} coins for clearing level ${L}`;setTimeout(()=>{$('wReward').classList.add('on');sfx.coin()},1000)}
-  $('wNote').textContent=sup?(hadSup?'Fewest moves again. Super stars!':'Fewest possible moves! Three super stars.'):s===3?(prev===3?'Three stars again.':'Three stars!')+(supOK(L)?` Finish in ${G.par0} moves for super stars.`:''):`Finish in ${threeAt(G.par)} moves or fewer for three stars.`;
-  $('wStars').classList.toggle('sup',sup);$('wSup').classList.remove('on');$('wStars').classList.remove('party');$('wFace').classList.remove('on');if(sup)setTimeout(()=>{if(G===g0&&G.won)superShow(tier)},900);
-  const st=[...$('wStars').children];st.forEach(e=>e.classList.remove('pop','on'));
+  $('wNote').textContent=sup?(duper?(hadSup?'Fewest moves on a tough one, again!':'Fewest possible moves on a tough one! Super duper stars count double.'):hadSup?'Fewest moves again. Super stars!':'Fewest possible moves! Three super stars.'):s===3?(prev===3?'Three stars again.':'Three stars!')+(supOK(L)?` Finish in ${G.par0} moves for super stars.`:''):`Finish in ${threeAt(G.par)} moves or fewer for three stars.`;
+  $('wStars').classList.toggle('sup',sup);$('wSup').classList.remove('on');$('wStars').classList.remove('party');$('wFace').classList.remove('on');$('wSup').textContent=duper?'SUPER DUPER STARS!':'Super stars!';$('wSup').classList.toggle('duper',duper);$('wX2').classList.remove('on');
+  if(sup)setTimeout(()=>{if(G===g0&&G.won)superShow(tier,duper)},900);
+  const st=[...$('wStars').querySelectorAll('svg')];st.forEach(e=>e.classList.remove('pop','on'));
   $('winM').classList.add('on');
   st.forEach((e,i)=>setTimeout(()=>{e.classList.add('pop');if(i<s){e.classList.add('on');tone((sup?880:660)+i*220,.15,'triangle',.12);if(sup&&i===2)setTimeout(()=>{tone(1760,.25,'sine',.08);tone(2200,.3,'sine',.06)},120)}},250+i*230));
  },650);
@@ -2054,7 +2094,8 @@ function win(){
 const supTier=(had,first)=>first?3:had?1:G.par0>=30||G.k.mood==='spike'?3:G.par0>=20?2:1;
 let supTimers=[],SHOW=null;
 const supAt=(f,ms)=>supTimers.push(setTimeout(f,ms));
-function superShow(tier){$('wSup').classList.add('on');$('wStars').classList.add('party');
+function superShow(tier,duper){$('wSup').classList.add('on');$('wStars').classList.add('party');
+ if(duper){supAt(()=>$('wX2').classList.add('on'),700);if(!RM)supAt(poppers,250)}
  if(AC){SHOW=AC.createGain();SHOW.connect(SUP)}
  buzz(tier>2?[40,60,40,60,80]:[30,50,30]);
  if(tier<2){supChime();return}
@@ -2063,7 +2104,7 @@ function superShow(tier){$('wSup').classList.add('on');$('wStars').classList.add
  if(RM)return;const n=tier>2?10:4;for(let i=0;i<n;i++)supAt(rocket,i*330+Math.random()*160);if(tier>2)supAt(confetti,1600)}
 // stop the show: no more rockets, the ones in the air vanish, and every sound fades out fast
 function skipSuper(){supTimers.forEach(clearTimeout);supTimers=[];$('winM').classList.remove('skippable');
- for(let i=parts.length-1;i>=0;i--)if(parts[i].k==='rk'||parts[i].k==='sp')parts.splice(i,1);
+ for(let i=parts.length-1;i>=0;i--)if(['rk','sp','pp','gl','sr'].includes(parts[i].k))parts.splice(i,1);
  if(SHOW&&AC){const sh=SHOW;sh.gain.setTargetAtTime(0,AC.currentTime,.04);setTimeout(()=>sh.disconnect(),400)}SHOW=null}
 function hud(){
  $('gLv').textContent=G.tut?'Tutorial':'Level '+G.L;$('gTier').innerHTML=G.tut?'Learn the ropes':diffHtml(G.L);$('gMoves').textContent=G.moves+'/'+G.limit;renderTiers();$('gMoves').parentNode.classList.toggle('low',G.limit-G.moves<=3);
@@ -2092,6 +2133,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.38',d:'2026-12-11',items:['On the map, the big Play button is now a small Play tag under the level Missy is standing on. You can still tap any level to play it','SUPER DUPER STARS: get super stars on a tough level (two skulls or more) and party poppers go off along the bottom of the screen, with glitter and streamers','Super duper stars count double (×2) towards the super star box, and show a ×2 on the map']},
  {v:'1.37',d:'2026-12-11',items:['Super stars play a little jingle now, and the fireworks are silent']},
  {v:'1.36',d:'2026-12-11',items:['Bigger buttons on phones, easier to hit with a thumb','On phones the game goes full screen when you tap, hiding the address bar. You can turn it off in Settings. On iPhone, add the game to your Home Screen to play full screen']},
  {v:'1.35',d:'2026-12-11',items:['New: melting pot jars, from level 36. Fill one with the shape (or colour) on its sign and the pieces melt into liquid, coloured like most of them','Pot levels are missing a piece or two. Pour the liquid into a mould to make it: only the moulds the level needs light up, the rest are greyed out','Undo works on melting and pouring too']},
@@ -2388,7 +2430,10 @@ function diffHtml(L){const d=diffOf(L);
  return st+ex}
 const totalStars=()=>Object.values(save.stars).reduce((a,b)=>a+(+b||0),0);
 const starSvg=(on,sup)=>`<svg class="${on?'on':''}${sup?' sup':''}"><use href="#star"/></svg>`;
-const totalSup=()=>save.sup.length;
+// a level is really hard when it's a tough one (2+ skulls); super stars there are SUPER DUPER STARS
+// and count double, for the box and everywhere else
+const duperL=L=>skullsOf(cfg(L))>=2;
+const totalSup=()=>save.sup.reduce((a,L)=>a+(duperL(L)?2:1),0);
 // the logo jar is filled with a jumble of pieces, drawn in the current shape skin
 function drawLogoPile(){const c=$('logoPile');if(!c)return;const W=c.clientWidth,H=c.clientHeight;if(!W||!H)return;
  c.width=Math.round(W*DPR);c.height=Math.round(H*DPR);const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);
@@ -2401,9 +2446,9 @@ function renderHome(){requestAnimationFrame(drawLogoPile);
  renderCoins();renderVer();$('hStars').textContent=totalStars();
 }
 /* ---------- super star box ---------- */
-// Every BOX_NEED super stars (three per super-starred level) opens a box on the map: a free boost
+// Every BOX_NEED super stars (three per super-starred level, six for a super duper one) opens a box on the map: a free boost
 // (they stack, and are used before coins), 10-50 coins, or, rarely, a skin you don't own yet.
-const BOX_NEED=15,supStars=()=>save.sup.length*3;
+const BOX_NEED=15,supStars=()=>totalSup()*3;
 const boxReady=()=>Math.max(0,Math.floor(supStars()/BOX_NEED)-save.boxN),boxProg=()=>Math.max(0,supStars()-save.boxN*BOX_NEED);
 function renderBox(){const b=$('mBox');if(!b)return;const n=boxReady();b.classList.toggle('ready',n>0);
  $('mBoxT').textContent=n>1?`Open ×${n}`:n?'Open!':`${boxProg()}/${BOX_NEED}`}
@@ -2444,7 +2489,8 @@ function openBox(){
 // the map's Play button: plays the level Missy is standing on
 let pendingWalk=false;
 function mapPlay(){const b=$('mPlay');if(!b)return;const L=Math.min(save.max,Math.max(1,save.mapAt||save.max));
- $('mPlayT').textContent=save.tut?`Play Level ${L}`:'Play Tutorial';b.classList.toggle('on',!walking&&!pendingWalk&&cur==='levels')}
+ $('mPlayT').textContent=save.tut?'Play':'Tutorial';b.setAttribute('aria-label',save.tut?`Play level ${L}`:'Play the tutorial');
+ if(MAP)b.style.transform=`translate(${MAP.x(L).toFixed(1)}px,${(MAP.y(L)+(L===save.max?42:37)).toFixed(1)}px) translateX(-50%)`;b.classList.toggle('on',!walking&&!pendingWalk&&cur==='levels')}
 /* ---------- world map ---------- */
 // Levels sit on a winding road through ten lands of 10 levels each (1-100), each with its own
 // ground, scenery and pillar stone; past 100 the lands come round again as "II", "III" and so on.
@@ -2595,7 +2641,7 @@ const diffBadge=L=>{const{mys,rest,n}=diffOf(L);
  if(rest)return'<span class="df rest" title="Breather"><svg><use href="#leaf"/></svg></span>';
  if(!n)return'';
  return`<span class="df d${n}" title="${n===1?'A twist':n===2?'Tough one':'Very tough'}">${'<svg><use href="#skull"/></svg>'.repeat(n)}</span>`};
- for(let L=1;L<=top;L++){const s2=save.stars[L]||0,lock=L>save.max,su=save.sup.includes(L),st=lock?'':`<span class="st">${starSvg(s2>0,su)}${starSvg(s2>1,su)}${starSvg(s2>2,su)}</span>`;
+ for(let L=1;L<=top;L++){const s2=save.stars[L]||0,lock=L>save.max,su=save.sup.includes(L),st=lock?'':`<span class="st">${starSvg(s2>0,su)}${starSvg(s2>1,su)}${starSvg(s2>2,su)}${su&&duperL(L)?'<i class="x2s">×2</i>':''}</span>`;
   html+=lock?`<button class="mn lock" disabled style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px" aria-label="Level ${L} locked"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>${diffBadge(L)}</button>`
    :`<button class="mn${L===curL?' cur':''}" data-l="${L}" style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px" aria-label="Level ${L}, ${s2} stars">${st}${L}${diffBadge(L)}</button>`}
  // friends stand beside the level they're on
@@ -2607,6 +2653,7 @@ const diffBadge=L=>{const{mys,rest,n}=diffOf(L);
  // the super star box sits on the ground beside your level, on the side away from the road's bend
  if(save.max>=SUP_FROM||save.sup.length){const bx=Math.max(46,Math.min(W-46,x(curL)+(x(curL)>W/2?-135:135))),by=y(curL)+18;
   html+=`<button class="mbox ${bx<W/2?'sl':'sr'}" id="mBox" style="left:${bx.toFixed(0)}px;top:${by.toFixed(0)}px" aria-label="Super star box"><span class="bxw"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 21h34v19a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#8E5BE8" stroke="#4B2391" stroke-width="2.5" stroke-linejoin="round"/><rect x="21" y="21" width="6" height="22" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><g class="lid"><rect x="4" y="13" width="40" height="9" rx="3" fill="#A97BFF" stroke="#4B2391" stroke-width="2.5"/><rect x="21" y="13" width="6" height="9" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><path d="M24 13c-4-9-15-7-10-.5M24 13c4-9 15-7 10-.5" fill="#FFD23F" stroke="#B97800" stroke-width="2" stroke-linejoin="round"/></g></svg><i></i><i></i><i></i></span><span class="sh"></span><b><svg aria-hidden="true"><use href="#star"/></svg><span id="mBoxT"></span></b><span class="btip" id="mBoxTip"></span></button>`}
+ html+=`<button class="mplay" id="mPlay"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5l8 4.5-8 4.5z"/></svg><span id="mPlayT">Play</span></button>`;
  html+=`<div class="mav" id="mav"><svg viewBox="0 0 40 40"><use href="#missy"/></svg></div>`;
  $('lStars').textContent=totalStars();
  $('lvList').innerHTML=`<div class="map" data-ms="${msk.id}" style="height:${H.toFixed(0)}px;max-width:${W}px"><svg width="${W}" height="${H.toFixed(0)}" viewBox="0 0 ${W} ${H.toFixed(0)}" aria-hidden="true">${svg}</svg>${top2?`<svg class="mtop" width="${W}" height="${H.toFixed(0)}" viewBox="0 0 ${W} ${H.toFixed(0)}" aria-hidden="true">${top2}</svg>`:''}${html}</div>`;
@@ -2797,7 +2844,7 @@ const devHash=t=>{let h=0x811c9dc5;for(const ch of t){h^=ch.charCodeAt(0);h=Math
 let devSkip=0;{const m=/[?&]w=([a-z0-9]{4,8})/.exec(location.search);if(m){for(let L=2;L<=2000;L++)if(devHash('mm~warp~'+L)===m[1]){devSkip=L;break}history.replaceState(null,'',location.pathname)}}
 if(devSkip){for(let L=1;L<devSkip;L++)save.stars[L]=Math.max(save.stars[L]||0,2+(Math.random()<.5?1:0));save.max=Math.max(save.max,devSkip);save.tut=true;persist()}
 let pendingAdd='',mapGo=0;
-$('mPlay').onclick=()=>{if(walking)return;sfx.ui();if(!save.tut){startTutorial();return}startLevel(Math.min(save.max,Math.max(1,save.mapAt||save.max)))};
+function mapPlayGo(){if(walking)return;sfx.ui();if(!save.tut){startTutorial();return}startLevel(Math.min(save.max,Math.max(1,save.mapAt||save.max)))}
 $('bxGo').onclick=()=>{sfx.ui();$('boxM').classList.remove('on');renderBox()};
 // tap anywhere on the win sheet (not a button) to skip the super stars show
 $('winM').addEventListener('pointerdown',e=>{if(supTimers.length&&!e.target.closest('button'))skipSuper()});{const m=/[?&]add=([A-Za-z0-9-]{6,7})/.exec(location.search);if(m){pendingAdd=m[1];history.replaceState(null,'',location.pathname)}}
@@ -2852,7 +2899,7 @@ $('mJump').onclick=()=>{sfx.ui();if(MAP)mapScrollTo(MAP.y(save.max))};
  addEventListener('pointerup',()=>{if(!dn)return;dn=null;el.classList.remove('drag');if(dragged)setTimeout(()=>dragged=false,0)});
  el.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault();dragged=false}},true);
  el.addEventListener('dragstart',e=>e.preventDefault());}
-$('lvList').addEventListener('click',e=>{if(walking)return;if(e.target.closest('#mBox')){openBox();return}if(e.target.closest('#mStart')){sfx.ui();startTutorial();return}const b=e.target.closest('[data-l]');if(b){sfx.ui();const L=+b.dataset.l;walkTo(L,()=>startLevel(L))}});
+$('lvList').addEventListener('click',e=>{if(walking)return;if(e.target.closest('#mBox')){openBox();return}if(e.target.closest('#mStart')){sfx.ui();startTutorial();return}if(e.target.closest('#mPlay')){mapPlayGo();return}const b=e.target.closest('[data-l]');if(b){sfx.ui();const L=+b.dataset.l;walkTo(L,()=>startLevel(L))}});
 document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{save.set[b.dataset.k]=!save.set[b.dataset.k];persist();renderSettings();sfx.ui();if(b.dataset.k==='vib'&&save.set.vib)buzz(20);if(b.dataset.k==='full'){if(save.set.full)goFull();else leaveFull()}if(b.dataset.k==='cb')applyPalette();if((b.dataset.k==='slots'||b.dataset.k==='cb'||b.dataset.k==='cbm')&&setTab==='how')drawHow()});
 let armT=0;$('resetBtn').onclick=()=>{const b=$('resetBtn');
  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase all levels and stars';clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('arm');b.textContent='Reset progress'},3000);return}
