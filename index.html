@@ -841,16 +841,19 @@ function cfg(L){
   for(let k=1;k<=3;k++){const q=cfgMemo.get(l-k);if(!q)continue;const n=skullsOf(q);if(n===3&&k===1)calm=2;else if(n>=k)calm=Math.max(calm,1)}
   cfgMemo.set(l,cfgRaw(l,calm))}
  return cfgMemo.get(L)}
+const B_STEPS=[4,9,15,22,30,39,49,59];
 function cfgRaw(L,calm=0){
- // B is the level's place on the curve; one more shape and colour than that, so early boards have no decoy sets
- const B=Math.min(10,2+Math.floor((L-1)/3)),S=Math.min(8,B+1),K=Math.min(8,B+1);
+ // B is the level's place on the curve; one more shape and colour than that, so early boards have no decoy sets.
+ // It climbs slowly (v1.40, the old curve hit 10 sets by level 25): 2 sets to L4, 3 to L9, 4 to L15,
+ // 5 to L22, 6 to L30, 7 to L39, 8 to L49, 9 to L59, 10 from L60. The hard stretch is levels 30-50.
+ const B=2+B_STEPS.filter(t=>L>t).length,S=Math.min(8,B+1),K=Math.min(8,B+1);
  // about one level in five from 13 on is a mystery: shown as ? on the map, its mood rolled at random
  const mys=L>12&&L%10!==0&&hsh(L,9)<.2,u=hsh(L,1),m2=hsh(L,10);
  let mood=mys?(m2<.3?'rest':m2<.55?'':'spike'):L<=3?'':u<.2?'rest':u>.88?'spike':'';
  if(calm===2)mood='rest';else if(calm&&mood==='spike')mood='';
  const N=mood==='rest'?Math.max(2,B-1):B;
- const E=(N>=6&&L<45)?3:2;
- const A=(L<=5?0:Math.min(.45,(L-5)*.03))*(mood==='rest'?.5:1);
+ const E=(N>=6&&L<55)?3:2;
+ const A=(L<=5?0:Math.min(.45,(L-5)*.012))*(mood==='rest'?.5:1);
  let long=0,lcap=CAP,duds=0;
  if(calm){}
  else if(L===7)long=1;
@@ -875,7 +878,7 @@ function cfgRaw(L,calm=0){
  // duds need somewhere to be parked, so a level with them gets one more spare column; so does a pot
  // level, for the three pieces that are waiting to melt
  const E2=E+(duds?1:0)+(pot?1:0);
- const f=Math.min(.62,.4+L*.012)*(mood==='rest'?.72:mood==='spike'?1.12:1)*(calm===1?.9:1)*(.92+hsh(L,2)*.16);
+ const f=Math.min(.62,.38+L*.0055)*(mood==='rest'?.72:mood==='spike'?1.12:1)*(calm===1?.9:1)*(.92+hsh(L,2)*.16);
  // move limit: 1.5x par on the easiest levels up to 2.5x on the hardest, where it takes more feeling out
  const hard=Math.max(0,Math.min(1,(B-2)/8*.7+(mood==='spike'?.2:mood==='rest'?-.15:0)+(long?.1:0)+(duds?.1:0)+(pick?.1:0)+(ban?.05:0)+(tab?.06:0)+(pot?.05:0)-(wild?.05:0)+A*.2));
  return{B,N,S,K,E:E2,A,mood,mys,long,lcap,duds,pick,wild,ban,tab,pot,slack:Math.round((1.5+hard)*100)/100,mess:Math.round((CAP*N+long*(lcap-CAP))*f)};
@@ -2136,6 +2139,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.40',d:'2026-12-11',items:['A gentler difficulty curve: levels get harder much more slowly. The really hard levels now arrive around levels 30 to 50 instead of by level 25','Level layouts have changed, so a level you already finished may look different if you replay it']},
  {v:'1.39',d:'2026-12-11',items:['The moves counter now matches your button style, and turns red when you are nearly out of moves']},
  {v:'1.38',d:'2026-12-11',items:['On the map, the big Play button is now a small Play tag under the level Missy is standing on. You can still tap any level to play it','SUPER DUPER STARS: get super stars on a tough level (two skulls or more) and party poppers go off along the bottom of the screen, with glitter and streamers','Super duper stars count double (×2) towards the super star box, and show a ×2 on the map']},
  {v:'1.37',d:'2026-12-11',items:['Super stars play a little jingle now, and the fireworks are silent']},
