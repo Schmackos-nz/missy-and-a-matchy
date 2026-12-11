@@ -832,33 +832,39 @@ function hsh(L,salt){let x=Math.imul(L^Math.imul(salt,0x9E3779B1),2654435761)>>>
 // that earn a skull, and a little less mixed); calm 2 = a breather. After a 1-skull level the next
 // is calm, after 2 skulls the next two, after 3 skulls a breather and then two calm levels, so two
 // skull levels never come back to back.
-const skullsOf=k=>Math.min(3,(k.mood==='spike'?2:0)+(k.long||k.duds||k.pick||k.ban||k.tab||k.sec?1:0));
+const skullsOf=k=>Math.min(3,(k.mood==='spike'?2:0)+(k.duds||k.pick||k.ban||k.tab||k.sec?1:0));
 const cfgMemo=new Map();
 function cfg(L){
  if(cfgMemo.has(L))return cfgMemo.get(L);
  let a=L;while(a>1&&!cfgMemo.has(a-1))a--;// work forward from the last level already known
  for(let l=a;l<=L;l++){let calm=0;
   for(let k=1;k<=3;k++){const q=cfgMemo.get(l-k);if(!q)continue;const n=skullsOf(q);if(n===3&&k===1)calm=2;else if(n>=k)calm=Math.max(calm,1)}
+  calm=Math.max(calm,reprieve(l));
   cfgMemo.set(l,cfgRaw(l,calm))}
  return cfgMemo.get(L)}
-const B_STEPS=[4,9,15,22,30,39,49,59];
+const B_STEPS=[4,9,15,22,30,39,89,169];
+// easy stretches: somewhere in every block of 20 levels from 20 on, 3 to 7 levels in a row with no
+// twists and a gentler board; the one in the middle is a full breather
+function reprieve(L){if(L<20)return 0;const b=Math.floor(L/20),st=b*20+1+Math.floor(hsh(b+500,23)*12),len=3+Math.floor(hsh(b+500,24)*5);
+ return L<st||L>=st+len?0:L===st+Math.floor(len/2)?2:1}
 function cfgRaw(L,calm=0){
  // B is the level's place on the curve; one more shape and colour than that, so early boards have no decoy sets.
- // It climbs slowly (v1.40, the old curve hit 10 sets by level 25): 2 sets to L4, 3 to L9, 4 to L15,
- // 5 to L22, 6 to L30, 7 to L39, 8 to L49, 9 to L59, 10 from L60. The hard stretch is levels 30-50.
+ // It climbs slowly: 2 sets to L4, 3 to L9, 4 to L15, 5 to L22, 6 to L30, 7 to L39, then a long
+ // plateau: 8 to L89, 9 to L169, 10 from L170. Full strength (v1.43) is reached around level 250.
  const B=2+B_STEPS.filter(t=>L>t).length,S=Math.min(8,B+1),K=Math.min(8,B+1);
  // about one level in five from 13 on is a mystery: shown as ? on the map, its mood rolled at random
  const mys=L>12&&L%10!==0&&hsh(L,9)<.2,u=hsh(L,1),m2=hsh(L,10);
  let mood=mys?(m2<.3?'rest':m2<.55?'':'spike'):L<=3?'':u<.2?'rest':u>.88?'spike':'';
  if(calm===2)mood='rest';else if(calm&&mood==='spike')mood='';
  const N=mood==='rest'?Math.max(2,B-1):B;
- const E=(N>=6&&L<55)?3:2;
- const A=(L<=5?0:Math.min(.45,(L-5)*.012))*(mood==='rest'?.5:1);
+ const E=(N>=6&&L<120)?3:2;
+ const A=(L<=5?0:L<=40?(L-5)*.0105:Math.min(.45,.3675+(L-40)*.0004))*(mood==='rest'?.5:1);
+ // tall jars are a regular part of the game (about half the levels from 8, easy stretches included),
+ // not a twist: they don't count towards the twist limit or earn a skull
  let long=0,lcap=CAP,duds=0;
- if(calm){}
- else if(L===7)long=1;
- else if(L>7&&mood!=='rest'&&hsh(L,3)<.3)long=N>=6&&hsh(L,4)<.4?2:1;
- if(long)lcap=L<15||hsh(L,5)<.5?6:7;
+ if(L===7)long=1;
+ else if(L>7&&hsh(L,3)<(calm||mood==='rest'?.45:.6))long=calm||mood==='rest'?1:N>=9&&hsh(L,4)<.2?3:N>=6&&hsh(L,4)<.45?2:1;
+ if(long)lcap=L<15||calm||hsh(L,5)<.5?6:7;
  if(calm){}
  else if(L===11)duds=1;
  else if(L>11&&mood!=='rest'&&hsh(L,6)<.3)duds=1+Math.floor(hsh(L,7)*Math.min(3,1+L/30));
@@ -867,20 +873,25 @@ function cfgRaw(L,calm=0){
  let pick=0;
  if(!calm&&L>=25&&mood!=='rest'&&hsh(L,11)<.4)pick=N>=7&&hsh(L,12)<.45?2:1;
  // after 25, about a third of levels swap one spare jar for a wildcard jar (anything, any order)
- const wild=L>25&&hsh(L,13)<.35?1:0;
+ let wild=!calm&&L>25&&hsh(L,13)<.35?1:0;
  // after 30, most levels have a no-go jar or two: each refuses one shape or one colour
- const ban=!calm&&L>30&&hsh(L,14)<.75?(N>=8&&hsh(L,15)<.5?2:1):0;
+ let ban=!calm&&L>30&&hsh(L,14)<.75?(N>=8&&hsh(L,15)<.5?2:1):0;
  // after 40, some levels have no-touch pieces: each can never sit right next to one shape
- const tab=!calm&&L>40&&mood!=='rest'&&hsh(L,16)<.4?(N>=7?3:2):0;
+ let tab=!calm&&L>40&&mood!=='rest'&&hsh(L,16)<.4?(N>=7?3:2):0;
  // melting pots are switched off (v1.41: the user found the pot and moulds didn't work in play).
  // The pot code is still here but never runs while this is 0.
  const pot=0;
  // from 100, most levels hide a few pieces' shape or colour until you first pick them up
- const sec=L===100?4:!calm&&L>100&&mood!=='rest'&&hsh(L,19)<.6?Math.min(8,3+Math.floor(hsh(L,20)*(2+L/60))):0;
+ let sec=L===100?4:!calm&&L>100&&mood!=='rest'&&hsh(L,19)<.6?Math.min(8,3+Math.floor(hsh(L,20)*(2+L/60))):0;
+ // not every level needs a twist: about 1 in 8 has none on top of the easy stretches, and a level keeps at most one until 150,
+ // two until 230, three after. A level that introduces a twist keeps just that one
+ {const T={duds,pick,wild,ban,tab,sec},keys=Object.keys(T),intro=L===11?'duds':L===100?'sec':'';
+  const max=intro?0:hsh(L,21)<.12?0:L<150?1:L<230?2:3,have=keys.filter(x=>T[x]&&x!==intro).sort((a,b)=>hsh(L,30+keys.indexOf(a))-hsh(L,30+keys.indexOf(b)));
+  have.slice(max).forEach(x=>T[x]=0);({duds,pick,wild,ban,tab,sec}=T)}
  // duds need somewhere to be parked, so a level with them gets one more spare column; so does a pot
  // level, for the three pieces that are waiting to melt
  const E2=E+(duds?1:0)+(pot?1:0);
- const f=Math.min(.62,.38+L*.0055)*(mood==='rest'?.72:mood==='spike'?1.12:1)*(calm===1?.9:1)*(.92+hsh(L,2)*.16);
+ const f=(L<=40?.38+L*.0045:Math.min(.62,.56+(L-40)*.0003))*(mood==='rest'?.72:mood==='spike'?1.12:1)*(calm===1?.9:1)*(.92+hsh(L,2)*.16);
  // move limit: 1.5x par on the easiest levels up to 2.5x on the hardest, where it takes more feeling out
  const hard=Math.max(0,Math.min(1,(B-2)/8*.7+(mood==='spike'?.2:mood==='rest'?-.15:0)+(long?.1:0)+(duds?.1:0)+(pick?.1:0)+(ban?.05:0)+(tab?.06:0)+(pot?.05:0)+(sec?.06:0)-(wild?.05:0)+A*.2));
  return{B,N,S,K,E:E2,A,mood,mys,long,lcap,duds,pick,wild,ban,tab,pot,sec,slack:Math.round((1.5+hard)*100)/100,mess:Math.round((CAP*N+long*(lcap-CAP))*f)};
@@ -2004,7 +2015,6 @@ function tap(i){
 function pluckAt(i,y){
  const col=i>=0?G.cols[i]:null;
  if(!col||!col.length){toast('Tap a piece in a jar',1400);return}
- if(G.done[i]){toast('That jar is finished. Pick another piece',1600);return}
  let j=0,bd=1e9;col.forEach((_,k)=>{const d=Math.abs(slot(i,k).y-y);if(d<bd){bd=d;j=k}});
  const p=col[j],from=slot(i,j);
  if(j<col.length-1){col.splice(j,1);col.push(p);G.hist=[];col.forEach((q,k)=>{if(k>=j&&q!==p)addAnim(q,slot(i,k+1),slot(i,k))});addAnim(p,from,slot(i,col.length-1))}
@@ -2155,6 +2165,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.43',d:'2026-12-12',items:['Pluck now works on finished jars too','Easier going: in every 20 levels there is a stretch of 3 to 7 easy levels with no twists','Fewer twists: plenty of levels are plain, and until level 150 a level has at most one twist','The top difficulty now builds up slowly to around level 250 instead of level 100','More tall jars, all through the game']},
  {v:'1.42',d:'2026-12-12',items:['New from level 100: secret pieces. A silver piece with a ? hides its colour, and a coloured blob with a ? hides its shape, until you pick it up']},
  {v:'1.41',d:'2026-12-12',items:['Melting pots and moulds are gone for now. Levels that had them are now ordinary levels']},
  {v:'1.40',d:'2026-12-11',items:['A gentler difficulty curve: levels get harder much more slowly. The really hard levels now arrive around levels 30 to 50 instead of by level 25','Level layouts have changed, so a level you already finished may look different if you replay it']},
@@ -2451,7 +2462,7 @@ function drawHow(){document.querySelectorAll('[data-mini]').forEach(c=>drawMini(
 // how hard a level is: rating 1-5 from where it sits on the curve, skulls for a twist (tall columns
 // or duds) and more for a tough one, a leaf for a breather; a mystery hides its mood until cleared
 function diffOf(L){const k=cfg(L),mys=!!k.mys&&L>=save.max;
- return{mys,rest:!mys&&k.mood==='rest',n:mys?0:Math.min(3,(k.mood==='spike'?2:0)+(k.long||k.duds||k.pick||k.ban||k.tab||k.sec?1:0)),r:Math.max(1,(k.B<=2?1:k.B<=4?2:k.B<=6?3:k.B<=8?4:5)-(!mys&&k.mood==='rest'?1:0))}}/* a breather drops a set and is less mixed up, so one star easier */
+ return{mys,rest:!mys&&k.mood==='rest',n:mys?0:Math.min(3,(k.mood==='spike'?2:0)+(k.duds||k.pick||k.ban||k.tab||k.sec?1:0)),r:Math.max(1,(k.B<=2?1:k.B<=4?2:k.B<=6?3:k.B<=8?4:5)-(!mys&&k.mood==='rest'?1:0))}}/* a breather drops a set and is less mixed up, so one star easier */
 function diffHtml(L){const d=diffOf(L);
  const st=`<span class="dr" title="Difficulty ${d.r} of 5">${[1,2,3,4,5].map(i=>`<svg class="${i<=d.r?'on':''}"><use href="#star"/></svg>`).join('')}</span>`;
  const ex=d.mys?'<span class="dx mys" title="Mystery level">?</span>':d.rest?'<span class="dx rest" title="Breather"><svg><use href="#leaf"/></svg></span>':d.n?`<span class="dx d${d.n}" title="${d.n===1?'A twist':d.n===2?'Tough one':'Very tough'}">${'<svg><use href="#skull"/></svg>'.repeat(d.n)}</span>`:'';
