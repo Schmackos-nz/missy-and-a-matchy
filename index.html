@@ -2971,6 +2971,8 @@ function shareCode(){
 // Developer skip: ?w=<code> jumps to a level. Codes are an FNV-1a hash of a salted level number,
 // so they can't be guessed by typing a level in. Every earlier level gets 2 or 3 stars.
 const devHash=t=>{let h=0x811c9dc5;for(const ch of t){h^=ch.charCodeAt(0);h=Math.imul(h,0x01000193)>>>0}return h.toString(36)};
+// ?spin=<code> (a dev code, like ?w) clears today's daily spin so the wheel can be tested again
+let devSpin=false;{const m=/[?&]spin=([a-z0-9]{4,8})/.exec(location.search);if(m&&devHash('mm~respin')===m[1]){devSpin=true;history.replaceState(null,'',location.pathname)}}
 let devSkip=0;{const m=/[?&]w=([a-z0-9]{4,8})/.exec(location.search);if(m){for(let L=2;L<=2000;L++)if(devHash('mm~warp~'+L)===m[1]){devSkip=L;break}history.replaceState(null,'',location.pathname)}}
 if(devSkip){for(let L=1;L<devSkip;L++)save.stars[L]=Math.max(save.stars[L]||0,2+(Math.random()<.5?1:0));save.max=Math.max(save.max,devSkip);save.tut=true;persist()}
 let pendingAdd='',mapGo=0;
@@ -3071,7 +3073,7 @@ addEventListener('pointerup',goFull,true);addEventListener('touchend',goFull,tru
 const iosTab=/iP(hone|od)/.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches;
 if(iosTab&&touchy&&!save.seen.includes('iosfs')&&save.tut)setTimeout(()=>{if(cur!=='home')return;save.seen.push('iosfs');persist();toast('Tip: tap Share, then Add to Home Screen, to play full screen without the address bar',6000)},1500);
 function frame(t){if(ad)adTick(t);else if(cur==='game')drawBoard(t);else if(cur==='home')drawHero(t);drawFx(t);requestAnimationFrame(frame)}
-applyPalette();applyUi();renderHome();requestAnimationFrame(frame);if(!devSkip&&!pendingAdd)setTimeout(maybeSpin,700);if(devSkip)setTimeout(()=>startLevel(devSkip),200);if(pendingAdd)setTimeout(openFriends,300);
+applyPalette();applyUi();renderHome();requestAnimationFrame(frame);if(devSpin){save.spinDay='';persist()}if(!devSkip&&!pendingAdd)setTimeout(maybeSpin,700);if(devSkip)setTimeout(()=>startLevel(devSkip),200);if(pendingAdd)setTimeout(openFriends,300);
 }
 }
 </script>
