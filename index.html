@@ -832,7 +832,7 @@ function hsh(L,salt){let x=Math.imul(L^Math.imul(salt,0x9E3779B1),2654435761)>>>
 // that earn a skull, and a little less mixed); calm 2 = a breather. After a 1-skull level the next
 // is calm, after 2 skulls the next two, after 3 skulls a breather and then two calm levels, so two
 // skull levels never come back to back.
-const skullsOf=k=>Math.min(3,(k.mood==='spike'?2:0)+(k.long||k.duds||k.pick||k.ban||k.tab?1:0));
+const skullsOf=k=>Math.min(3,(k.mood==='spike'?2:0)+(k.long||k.duds||k.pick||k.ban||k.tab||k.sec?1:0));
 const cfgMemo=new Map();
 function cfg(L){
  if(cfgMemo.has(L))return cfgMemo.get(L);
@@ -875,13 +875,15 @@ function cfgRaw(L,calm=0){
  // melting pots are switched off (v1.41: the user found the pot and moulds didn't work in play).
  // The pot code is still here but never runs while this is 0.
  const pot=0;
+ // from 100, most levels hide a few pieces' shape or colour until you first pick them up
+ const sec=L===100?4:!calm&&L>100&&mood!=='rest'&&hsh(L,19)<.6?Math.min(8,3+Math.floor(hsh(L,20)*(2+L/60))):0;
  // duds need somewhere to be parked, so a level with them gets one more spare column; so does a pot
  // level, for the three pieces that are waiting to melt
  const E2=E+(duds?1:0)+(pot?1:0);
  const f=Math.min(.62,.38+L*.0055)*(mood==='rest'?.72:mood==='spike'?1.12:1)*(calm===1?.9:1)*(.92+hsh(L,2)*.16);
  // move limit: 1.5x par on the easiest levels up to 2.5x on the hardest, where it takes more feeling out
- const hard=Math.max(0,Math.min(1,(B-2)/8*.7+(mood==='spike'?.2:mood==='rest'?-.15:0)+(long?.1:0)+(duds?.1:0)+(pick?.1:0)+(ban?.05:0)+(tab?.06:0)+(pot?.05:0)-(wild?.05:0)+A*.2));
- return{B,N,S,K,E:E2,A,mood,mys,long,lcap,duds,pick,wild,ban,tab,pot,slack:Math.round((1.5+hard)*100)/100,mess:Math.round((CAP*N+long*(lcap-CAP))*f)};
+ const hard=Math.max(0,Math.min(1,(B-2)/8*.7+(mood==='spike'?.2:mood==='rest'?-.15:0)+(long?.1:0)+(duds?.1:0)+(pick?.1:0)+(ban?.05:0)+(tab?.06:0)+(pot?.05:0)+(sec?.06:0)-(wild?.05:0)+A*.2));
+ return{B,N,S,K,E:E2,A,mood,mys,long,lcap,duds,pick,wild,ban,tab,pot,sec,slack:Math.round((1.5+hard)*100)/100,mess:Math.round((CAP*N+long*(lcap-CAP))*f)};
 }
 function tier(L){const n=cfg(L).B;return n<=2?'Warm-up':n<=4?'Easy':n<=6?'Tricky':n<=8?'Hard':L<45?'Expert':'Master'}
 const dud=p=>p.s<0;
@@ -1245,12 +1247,15 @@ function sprite(s,c,size){
  let cv=spr.get(key);if(cv)return cv;
  if(spr.size>700)spr.clear();
  cv=document.createElement('canvas');const pad=Math.ceil(px*(sk.pad||.14));cv.width=cv.height=px+pad*2;
- const g=cv.getContext('2d'),r=px/2*.9,col=s<0?'#3B3646':CO[c][1],d=Math.max(2,px*.08),lw=Math.max(1.2,px*.045),P=()=>shapePath(g,s<0?'dud':SH[s],r);
+ const g=cv.getContext('2d'),r=px/2*.9,col=c===-2?'#B4ADC4':s<0&&c<0?'#3B3646':CO[c][1],d=Math.max(2,px*.08),lw=Math.max(1.2,px*.045),P=()=>shapePath(g,s<0?'dud':SH[s],r);
  g.translate(cv.width/2,cv.height/2-d/2);g.lineJoin='round';
  sk.draw(g,s,c,r,px,col,P,d,lw);
  spr.set(key,cv);return cv;
 }
-function drawPiece(g,p,x,y,size){const cv=sprite(p.s,p.c,size),w=cv.width/DPR;g.drawImage(cv,x-w/2,y-w/2,w,w);if(p.nt>=0)noTouch(g,p.nt,x,y,size);if(save.set.cbm&&p.s>=0)colourMark(g,p.c,x,y,size)}
+function drawPiece(g,p,x,y,size){const h=p.hide,cv=sprite(h==='s'?-2:p.s,h==='c'?-2:p.c,size),w=cv.width/DPR;g.drawImage(cv,x-w/2,y-w/2,w,w);if(p.nt>=0)noTouch(g,p.nt,x,y,size);if(h){secretMark(g,x,y,size);return}if(save.set.cbm&&p.s>=0)colourMark(g,p.c,x,y,size)}
+// a secret piece wears a big question mark until it's first picked up
+function secretMark(g,x,y,size){const r=size*.25;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fillStyle='rgba(30,22,40,.8)';g.fill();g.lineWidth=Math.max(1.5,size*.045);g.strokeStyle='#fff';g.stroke();
+ g.fillStyle='#fff';g.font=`800 ${Math.round(r*1.45)}px Nunito,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('?',x,y+r*.08)}
 // colour marks (a setting): the colour's letter on a dark badge in the piece's lower right corner
 function colourMark(g,c,x,y,size){const t=cbMark(c),r=Math.max(6,size*.2),bx=x+size*.31,by=y+size*.31;
  g.beginPath();g.arc(bx,by,r,0,Math.PI*2);g.fillStyle='rgba(22,16,32,.9)';g.fill();g.lineWidth=Math.max(1,size*.035);g.strokeStyle='#fff';g.stroke();
@@ -1619,7 +1624,7 @@ function jingle(big){if(!supOn())return;route=supDest();const E=.1,T=.05;
  const end=T+N[N.length-1][1]*E;[1047,1319,1568].forEach(f=>tone(f,1.2,'sine',.02,0,end));
  route=null}
 // a party popper going off: the softest little pop, kept well under everything else
-function popSnd(){if(!supOn())return;route=supDest();noise(.05,.01,1600,0,.8);tone(240,.05,'sine',.012,120);route=null}
+function popperSnd(){if(!supOn())return;route=supDest();noise(.05,.01,1600,0,.8);tone(240,.05,'sine',.012,120);route=null}
 function supChime(){if(!supOn())return;route=supDest();[1568,1976,2349,3136].forEach((f,i)=>bell(f,.15+i*.09,.045,.9));route=null}
 /* ---------- music: Shapeville ---------- */
 // Endless, made up as it plays. Shapes going about their day: Circle bounces along as a boing bass,
@@ -1697,7 +1702,7 @@ function popOff(p){const a0=-Math.PI/2+p.rot,mx=p.x+Math.cos(a0)*p.r*1.5,my=p.y+
   parts.push({k:'gl',x:mx,y:my,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.05,dr:.95,r:1.4+Math.random()*2.2,s:0,col:Math.random()<.35?'#FFFFFF':Math.random()<.5?'#FFE27A':POP_COLS[i%POP_COLS.length],rot:Math.random()*6,vr:(Math.random()-.5)*.4,life:1,decay:.005+Math.random()*.004})}
  for(let i=0;i<9;i++){const a=a0+(Math.random()-.5)*.6,v=8+Math.random()*7;
   parts.push({k:'sr',x:mx,y:my,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.07,dr:.96,r:22+Math.random()*18,s:0,col:POP_COLS[Math.floor(Math.random()*POP_COLS.length)],rot:a,vr:(Math.random()-.5)*.05,ph:Math.random()*6,life:1,decay:.0045+Math.random()*.002})}
- popSnd()}
+ popperSnd()}
 function drawPopper(p,t){const k=p.t<0?0:Math.min(1,p.t/10),pop=p.popped?Math.max(0,1-(p.t-40)/8):0,
   wig=!p.popped&&p.t>12?Math.sin(p.t*1.3)*.09*Math.min(1,(p.t-12)/10):0;
  fctx.save();fctx.globalAlpha=Math.min(1,p.life*1.5);fctx.translate(p.x,p.y);fctx.rotate(p.rot+wig);fctx.scale(k*(1+pop*.12),k*(1-pop*.1));
@@ -1733,9 +1738,19 @@ function drawFx(t){
 const cv=$('board'),ctx=cv.getContext('2d');
 let G=null,LAY=null,anims=[],shakes={},doneAt={},cur='home';
 const clone=cols=>cols.map(c=>c.map(p=>({...p})));
+// secret pieces: buried pieces (never the top one, never a dud or no-touch piece) hide their shape or
+// their colour, half of each, until they're first picked up. Only what you see changes, not the rules
+function hideSecrets(g,L){const r=rng(L*7717+13),pool=[];g.cols.forEach(c=>c.forEach((p,j)=>{if(j<c.length-1&&p.s>=0&&!(p.nt>=0))pool.push(p)}));
+ for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+ pool.slice(0,g.k.sec).forEach((p,i)=>p.hide=i%2?'c':'s')}
+// picking a secret piece up shows what it is, for the rest of the try (a restart hides it again)
+function revealTop(i){const c=stk(i),p=c[c.length-1];if(!p||!p.hide)return;const h=p.hide;delete p.hide;
+ const s=slot(i,c.length-1),r=cv.getBoundingClientRect();burst(r.left+s.x,r.top+s.y,[h==='c'?CO[p.c][1]:'#FFFFFF','#FFD23F','#FFFFFF'],14);
+ if(sndOn())[1319,1760].forEach((f,k)=>bell(f,k*.07,.03,.5));
+ toast(h==='c'?`It's ${CO[p.c][0].toLowerCase()}!`:`It's a ${SHN[p.s].toLowerCase()}!`,1200)}
 function startLevel(L){
  closeModals();
- const g=generate(L);
+ const g=generate(L);if(g.k.sec)hideSecrets(g,L);
  G={L,rules:g.rules||[],init:clone(g.cols),cols:g.cols,caps0:g.caps.slice(),caps:g.caps.slice(),bank:[],par:g.par,k:g.k,hist:[],moves:0,sel:-1,won:false,done:[],sets:g.sets.filter(x=>!(g.miss||[]).some(p=>x.includes(p.id))).map(x=>x.slice()),sol:g.sol,auto:0,limit:g.limit,par0:g.par,limit0:g.limit,hasBank:false,
   // the melting pot (a jar index, or -1), the pieces still to be moulded, its liquid ({c,n,n0}: colour,
   // pours left, pours it started with) and the moulds, one per shape, each holding at most one new piece
@@ -1753,6 +1768,7 @@ function startLevel(L){
   if(k.wild)msg+=' · A wildcard jar';
   if(k.ban)msg+=` · ${k.ban>1?'2 no-go jars':'A no-go jar'}`;
   if(k.tab)msg+=` · ${k.tab} no-touch pieces`;
+  if(k.sec)msg+=` · ${k.sec} secret pieces`;
   if(k.pot)msg+=` · A melting pot`;
  }
  if(L>1&&(L-1)%REGION===0)msg=`Welcome to the ${terrainOf(L).name}! `+msg;
@@ -1774,6 +1790,8 @@ const INTROS=[
   text:k=>`${k.pick>1?'Jars with a sign of three colours (or three shapes) only take':'The jar with a sign of three colours (or three shapes) only takes'} pieces with one of those. Everything else stays out, so plan where each set will go.`},
  {id:'wild',tag:'New',title:'Wildcard jar',when:k=>k.wild>0,
   text:()=>'The rainbow jar takes any piece, in any order: nothing has to match. Use it to dig pieces out, but it still has to end up empty or holding a set.'},
+ {id:'sec',tag:'New',title:'Secret pieces',when:k=>k.sec>0,
+  text:()=>'Some pieces are keeping a secret. A silver piece with a ? hides its colour, and a coloured blob with a ? hides its shape. Pick one up to find out what it really is.'},
  {id:'tab',tag:'New',title:'No-touch pieces',when:k=>k.tab>0,
   text:()=>'A piece with a crossed-out shape on it can never sit right next to that shape: not on top of one, and not under one. Even the rainbow jar keeps them apart.'},
  {id:'ban',tag:'New',title:'No-go jars',when:k=>k.ban>0,
@@ -1870,7 +1888,7 @@ function drawBoard(t){
    g.save();g.globalAlpha=.55+.2*pulse;g.shadowColor=`hsl(${hue%360} 95% 60%)`;g.shadowBlur=ps*.5;g.strokeStyle=gr;g.lineWidth=Math.max(4,ps*.12);rr(g,c.cx+ox-tw/2-5,c.top-6,tw+10,th+12,tw*.35);g.stroke();g.restore()}
   // the pot glows warm, like it's heating up
   if(potJar(R)){g.save();g.globalAlpha=.45+.2*pulse;g.shadowColor='#FF7A1A';g.shadowBlur=ps*.6;g.strokeStyle='#FF9A3C';g.lineWidth=Math.max(3,ps*.08);rr(g,c.cx+ox-tw/2-4,c.top-4,tw+8,th+8,tw*.35);g.stroke();g.restore()}
-  tube(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel,pulse});const hov=i===hovI;if(fx)g.restore();
+  tube(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i)&&!(col.length&&col[col.length-1].hide),sel:i===G.sel,pulse});const hov=i===hovI;if(fx)g.restore();
   // the pot: pieces that just melted sink and fade, and the liquid rises in their place
   if(potJar(R)){const mf=G.meltFx&&G.meltFx.i===i?G.meltFx:null,e=mf?(t-mf.t0)/900:1;
    if(mf&&e<1)mf.pieces.forEach((p,j)=>{if(e<0&&j===mf.pieces.length-1)return;const s=slot(i,j),k=Math.max(0,e);g.save();g.globalAlpha=1-k;drawPiece(g,p,s.x+ox,s.y+k*ps*.5,ps*PIN*(1-k*.6));g.restore()});
@@ -1879,7 +1897,7 @@ function drawBoard(t){
   if(doneAt[i]!==undefined){const e=(t-doneAt[i])/700;if(e>=0&&e<1){g.save();g.globalAlpha=1-e;g.strokeStyle=P.ok;g.lineWidth=4;const s=e*ps*.6;rr(g,c.cx-tw/2-s,c.top-s,tw+s*2,th+s*2,tw*.4+s);g.stroke();g.restore()}else if(e>=1)delete doneAt[i]}
   // a piece touching a piece it matches (above or below) glows and pulses, in a wave up the column;
   // finished sets have their own green glow, and a lifted piece no longer touches anything
-  const n=i===G.sel?col.length-1:col.length,pal2=(x,y)=>!dud(x)&&match(x,y);
+  const n=i===G.sel?col.length-1:col.length,pal2=(x,y)=>!dud(x)&&!x.hide&&!y.hide&&match(x,y);
   col.forEach((p,j)=>{if(moving.has(p.id)||j>=n)return;const s=slot(i,j);
    const good=!G.done[i]&&((j>0&&pal2(p,col[j-1]))||(j<n-1&&pal2(p,col[j+1])));
    if(!good){drawPiece(g,p,s.x+ox,s.y,ps*PIN);return}
@@ -1888,7 +1906,7 @@ function drawBoard(t){
    g.save();g.beginPath();g.rect(x-ps*.45,s.y-ps*.43,ps*.9,ps*.86);g.clip();g.globalAlpha=.45+.55*w;g.fillStyle=gl;g.fillRect(x-ps*.5,s.y-ps*.5,ps,ps);g.restore();
    drawPiece(g,p,x,s.y-(RM?0:w*ps*.035),ps*PIN*(RM?1.03:1+.08*w))});
   if(fx){g.save();g.globalAlpha=.45}
-  glass(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i),sel:i===G.sel,hov});if(fx)g.restore();
+  glass(g,P,c.cx+ox,c.top,tw,th,{done:!!G.done[i],hint:hint&&canMove(G.sel,i)&&!(col.length&&col[col.length-1].hide),sel:i===G.sel,hov});if(fx)g.restore();
   if(potJar(R))flames(g,c.cx+ox,c.top+th,ps,t);
   if(G.done[i])badge(g,P,c.cx,c.top-ps*.5,ps,G.done[i],col);
   else if(fx){if(G.sel!==i)fadeTag(g,P,c.cx+ox,c.top-ps*.5,ps)}
@@ -1968,7 +1986,7 @@ function tap(i){
  if(G.moves>=G.limit){G.sel=-1;openStuck(true);return}
  if(isMD(i)){mouldTap(mdS(i));return}
  if(G.sel===-1&&i===G.pot&&G.liq){shake(i);toast('Tap a glowing mould below to pour the liquid',1700);return}
- if(G.sel===-1){if(!stk(i).length){shake(i);return}G.sel=i;sfx.pick();buzz(8);return}
+ if(G.sel===-1){if(!stk(i).length){shake(i);return}G.sel=i;revealTop(i);sfx.pick();buzz(8);return}
  if(G.sel===i){G.sel=-1;sfx.drop();return}
  if(canMove(G.sel,i)){move(G.sel,i);return}
  const R=G.rules[i],p=stk(G.sel)[stk(G.sel).length-1];
@@ -1990,7 +2008,7 @@ function pluckAt(i,y){
  let j=0,bd=1e9;col.forEach((_,k)=>{const d=Math.abs(slot(i,k).y-y);if(d<bd){bd=d;j=k}});
  const p=col[j],from=slot(i,j);
  if(j<col.length-1){col.splice(j,1);col.push(p);G.hist=[];col.forEach((q,k)=>{if(k>=j&&q!==p)addAnim(q,slot(i,k+1),slot(i,k))});addAnim(p,from,slot(i,col.length-1))}
- G.pluck=false;G.sel=i;refreshDone();sfx.pick();buzz(8);hud();
+ G.pluck=false;G.sel=i;revealTop(i);refreshDone();sfx.pick();buzz(8);hud();
 }
 // Invert jar: the chosen jar's pieces swap ends, top to bottom, each one sliding to its new slot
 function flipAt(i){
@@ -2137,6 +2155,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.42',d:'2026-12-12',items:['New from level 100: secret pieces. A silver piece with a ? hides its colour, and a coloured blob with a ? hides its shape, until you pick it up']},
  {v:'1.41',d:'2026-12-12',items:['Melting pots and moulds are gone for now. Levels that had them are now ordinary levels']},
  {v:'1.40',d:'2026-12-11',items:['A gentler difficulty curve: levels get harder much more slowly. The really hard levels now arrive around levels 30 to 50 instead of by level 25','Level layouts have changed, so a level you already finished may look different if you replay it']},
  {v:'1.39',d:'2026-12-11',items:['The moves counter now matches your button style, and turns red when you are nearly out of moves']},
@@ -2330,6 +2349,8 @@ let holdP=null,holdT=0,nameT=0;
 function pieceAt(i,y){if(i===BK)return G.bank[0]?{p:G.bank[0],...slot(BK,0)}:null;if(isMD(i)){const p=G.mo[mdS(i)][0];return p?{p,...slot(i,0)}:null}const col=i>=0?G.cols[i]:null;if(!col||!col.length)return null;
  let j=-1,bd=LAY.gap*.75;col.forEach((_,k)=>{const d=Math.abs(slot(i,k).y-y);if(d<bd){bd=d;j=k}});return j<0?null:{p:col[j],...slot(i,j)}}
 function nameText(p){if(p.s<0)return['#3B3646','A dud','It matches nothing'];
+ if(p.hide==='c')return['#B4ADC4',`A secret-coloured ${SHN[p.s].toLowerCase()}`,'Pick it up to see its colour'];
+ if(p.hide==='s')return[CO[p.c][1],`A ${CO[p.c][0].toLowerCase()} secret shape`,'Pick it up to see its shape'];
  return[CO[p.c][1],`${CO[p.c][0]} ${SHN[p.s].toLowerCase()}`,p.nt>=0?`Can never touch a ${SHN[p.nt].toLowerCase()}`:'']}
 function showName(q){const[c,t,sub]=nameText(q.p),el=$('pcName'),r=cv.getBoundingClientRect();
  el.innerHTML=`<i style="background:${c}"></i><div>${t}${sub?`<small>${sub}</small>`:''}</div>`;
@@ -2430,7 +2451,7 @@ function drawHow(){document.querySelectorAll('[data-mini]').forEach(c=>drawMini(
 // how hard a level is: rating 1-5 from where it sits on the curve, skulls for a twist (tall columns
 // or duds) and more for a tough one, a leaf for a breather; a mystery hides its mood until cleared
 function diffOf(L){const k=cfg(L),mys=!!k.mys&&L>=save.max;
- return{mys,rest:!mys&&k.mood==='rest',n:mys?0:Math.min(3,(k.mood==='spike'?2:0)+(k.long||k.duds||k.pick||k.ban||k.tab?1:0)),r:Math.max(1,(k.B<=2?1:k.B<=4?2:k.B<=6?3:k.B<=8?4:5)-(!mys&&k.mood==='rest'?1:0))}}/* a breather drops a set and is less mixed up, so one star easier */
+ return{mys,rest:!mys&&k.mood==='rest',n:mys?0:Math.min(3,(k.mood==='spike'?2:0)+(k.long||k.duds||k.pick||k.ban||k.tab||k.sec?1:0)),r:Math.max(1,(k.B<=2?1:k.B<=4?2:k.B<=6?3:k.B<=8?4:5)-(!mys&&k.mood==='rest'?1:0))}}/* a breather drops a set and is less mixed up, so one star easier */
 function diffHtml(L){const d=diffOf(L);
  const st=`<span class="dr" title="Difficulty ${d.r} of 5">${[1,2,3,4,5].map(i=>`<svg class="${i<=d.r?'on':''}"><use href="#star"/></svg>`).join('')}</span>`;
  const ex=d.mys?'<span class="dx mys" title="Mystery level">?</span>':d.rest?'<span class="dx rest" title="Breather"><svg><use href="#leaf"/></svg></span>':d.n?`<span class="dx d${d.n}" title="${d.n===1?'A twist':d.n===2?'Tough one':'Very tough'}">${'<svg><use href="#skull"/></svg>'.repeat(d.n)}</span>`:'';
