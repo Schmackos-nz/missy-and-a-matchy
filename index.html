@@ -170,6 +170,12 @@ html[data-ui] .moves.low{--c:#FF5A4E;--e:#B02E24}html[data-ui] .moves.low b{colo
 /* Missy rides the bar: she slides a little with every move */
 .smeter .sk{position:absolute;bottom:-1px;left:18px;width:24px;height:24px;margin-left:-12px;transition:left .4s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 2px 0 rgba(0,0,0,.3));pointer-events:none}
 .smeter .sk svg{width:100%;height:100%}
+.audp{position:absolute;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(127,127,127,.18);z-index:3}
+.home-in>.audp{top:66px;right:20px}.goals{position:relative}.goals>.audp{right:12px;top:50%;margin-top:4px;transform:translateY(-50%)}
+.audp button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--ink,#fff);transition:background .15s,opacity .15s}
+.audp button:hover{background:rgba(255,255,255,.12)}
+.audp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.audp .sl{display:none;stroke:#FF5C6E;stroke-width:2.6}.audp button.off{opacity:.6}.audp button.off .sl{display:inline}.audp button.off .on{display:none}
 .goals{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 14px 0;font-weight:800;font-size:14px;color:var(--muted);flex-wrap:wrap}
 .pips{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
 .pip{width:20px;height:20px;border-radius:50%;border:2.5px solid var(--line);display:grid;place-items:center;transition:background .25s,border-color .25s,transform .25s}
@@ -628,6 +634,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  
  <canvas id="homeCv"></canvas>
  <div class="home-in">
+  <div class="audp" role="group" aria-label="Sound"><button data-mute="mOff" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="sl" d="M3.5 3.5l17 17"/></svg></button><button data-mute="fOff" aria-label="Sound effects"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="sl" d="M3.5 3.5l17 17"/></svg></button></div>
   <div class="homebar"><button class="coinpill skinpill" id="hSkins" aria-label="Jar skins"><svg class="i" viewBox="0 0 24 24"><path d="M7 3.5h10M8 3.5v3.2c0 .8-.6 1.3-1.2 1.9C5.7 9.6 5 11 5 12.8V18a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18v-5.2c0-1.8-.7-3.2-1.8-4.2-.6-.6-1.2-1.1-1.2-1.9V3.5"/><path d="M5.3 13.5h13.4"/></svg><b>Skins</b></button><span class="starpill" aria-label="Stars"><svg><use href="#star"/></svg><b id="hStars">0</b></span><button class="coinpill" id="hCoins" aria-label="Coins: open the coin shop"><svg class="cn"><use href="#coin"/></svg><b id="hCoinN">0</b><span class="pls">+</span></button></div>
   <div class="brand">
    <h1 class="logo" aria-label="Missy a Matchy"><span class="l1" aria-hidden="true"><span class="pj" style="--cap:#EE3B3B;--pin:#B51F1F"><b>M</b></span><span class="pj" style="--cap:#FF8A1E;--pin:#C25A00"><b>i</b></span><span class="pj" style="--cap:#FFC61A;--pin:#A87A00"><b>s</b></span><span class="pj" style="--cap:#22B86A;--pin:#137A44"><b>s</b></span><span class="pj" style="--cap:#22A7E5;--pin:#0F6E9E"><b>y</b></span><span class="pj sm" style="--cap:#4257D8;--pin:#2A3A9E"><b>a</b></span></span><span class="l2" aria-hidden="true"><span class="pj" style="--cap:#9447D0;--pin:#62268F"><b>M</b></span><span class="pj" style="--cap:#F2559F;--pin:#B02A6A"><b><svg class="face" viewBox="0 0 40 40" aria-hidden="true"><path class="fbody" d="M38 20A18 18 0 1 1 2 20A18 18 0 1 1 38 20Z" fill="#FFD23F" stroke="#B97800" stroke-width="2.5" stroke-linejoin="round"/><path d="M9.5 12a13 13 0 0 1 8.5-5.6" stroke="#FFF3B8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="9.6" cy="23.4" r="3.2" fill="#FF7A7A" opacity=".55"/><circle cx="30.4" cy="23.4" r="3.2" fill="#FF7A7A" opacity=".55"/><ellipse cx="13.6" cy="15.8" rx="2.4" ry="3.3" fill="#3A1F33"/><path d="M22.6 16.6q3.6-3.8 7.4 0" stroke="#3A1F33" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M21.6 27.3q.2 6 4.8 5 3.2-.9 1.8-7.3z" fill="#FF5C86" stroke="#3A1F33" stroke-width="1.9" stroke-linejoin="round"/><path d="M24.3 28.2l.6 2.4" stroke="#C2305A" stroke-width="1.4" stroke-linecap="round"/><path d="M11.4 23.2q8.6 9.4 17.4-1.6" stroke="#3A1F33" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></b></span><span class="pj" style="--cap:#EE3B3B;--pin:#B51F1F"><b>t</b></span><span class="pj" style="--cap:#FF8A1E;--pin:#C25A00"><b>c</b></span><span class="pj" style="--cap:#FFC61A;--pin:#A87A00"><b>h</b></span><span class="pj" style="--cap:#22B86A;--pin:#137A44"><b>y</b></span></span><canvas class="lpile" id="logoPile" aria-hidden="true"></canvas><svg class="ls" style="--r:-14deg;--d:0s;left:-.5em;top:.1em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.6 2.5 5.8 4.7 3.6 7.4 3.6c1.9 0 3.6 1 4.6 2.6 1-1.6 2.7-2.6 4.6-2.6 2.7 0 4.9 2.2 4.9 5 0 3.4-2.5 6.9-9.5 11.9z" fill="#FF7AB6" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:12deg;--d:-.7s;right:-.45em;top:-.12em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.95 6.05 6.65.85-4.9 4.6 1.25 6.6L12 17.3l-5.95 3.2 1.25-6.6-4.9-4.6 6.65-.85z" fill="#FFD23F" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:-8deg;--d:-1.4s;left:-.62em;top:1.25em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l9.5 16.5h-19z" fill="#4FB3FF" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:10deg;--d:-2.1s;right:-.6em;top:1.2em" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 9.5-8 9.5-8-9.5z" fill="#5BE08A" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:0deg;--d:-1s;left:42%;top:-.42em;width:.3em;height:.3em" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#B784FF" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="ls" style="--r:18deg;--d:-1.8s;right:18%;bottom:-.28em;width:.32em;height:.32em" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="#FF9D2E" stroke="rgba(40,10,30,.35)" stroke-width="1.6" stroke-linejoin="round"/></svg></h1>
@@ -673,25 +680,29 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 </section>
 <section id="settings" class="screen">
  <div class="top"><button class="ibtn" data-back aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Settings</h2></div>
- <div class="sktabs sttabs" role="tablist"><button role="tab" data-st="set" class="on" aria-selected="true">Settings</button><button role="tab" data-st="how" aria-selected="false">How to play</button></div>
+ <div class="sktabs sttabs" role="tablist"><button role="tab" data-st="snd" class="on" aria-selected="true">Sound</button><button role="tab" data-st="play" aria-selected="false">Gameplay</button><button role="tab" data-st="col" aria-selected="false">Colour help</button><button role="tab" data-st="how" aria-selected="false">How to play</button></div>
  <div class="scroll-y" id="stScroll">
-  <div class="stpane" data-pane="set">
+  <div class="stpane" data-pane="snd">
   <div class="set"><div><b>Sound</b><small>Pops, chimes and fanfares</small></div><button class="sw" role="switch" data-k="sound" aria-label="Sound"></button></div>
   <div class="set vol"><label for="vMaster"><b>Master volume</b><output id="oMaster"></output></label><input type="range" id="vMaster" min="0" max="100" step="1" data-v="vol"></div>
   <div class="set vol"><label for="vFx"><b>Effects volume</b><output id="oFx"></output></label><input type="range" id="vFx" min="0" max="100" step="1" data-v="fxv"></div>
   <div class="set vol"><label for="vMus"><b>Music volume</b><output id="oMus"></output></label><input type="range" id="vMus" min="0" max="100" step="1" data-v="mus"></div>
   <div class="set vol"><label for="vSupV"><b>Super stars volume</b><output id="oSupV"></output></label><input type="range" id="vSupV" min="0" max="100" step="1" data-v="supv"></div>
   <div class="set"><div><b>Super stars sounds</b><small>A little jingle when you get super stars</small></div><button class="sw" role="switch" data-k="supa" aria-label="Super stars sounds"></button></div>
+  </div>
+  <div class="stpane" data-pane="play" hidden>
   <div class="set touchonly"><div><b>Full screen</b><small>Hide the browser's address bar while you play</small></div><button class="sw" role="switch" data-k="full" aria-label="Full screen"></button></div>
   <div class="set"><div><b>Vibration</b><small>A little buzz on each move</small></div><button class="sw" role="switch" data-k="vib" aria-label="Vibration"></button></div>
   <div class="set"><div><b>Show where it fits</b><small>Outline the jars a lifted piece can go to</small></div><button class="sw" role="switch" data-k="hints" aria-label="Show where it fits"></button></div>
   <div class="set"><div><b>Slot windows</b><small>A little window for every slot, on any jar skin</small></div><button class="sw" role="switch" data-k="slots" aria-label="Slot windows"></button></div>
-  <h3 class="sethd">Colour help</h3>
+  <button class="danger" id="resetBtn">Reset progress</button>
+  <p class="note">Levels never run out. Every level is built from its number, so level 40 is the same puzzle for everyone.</p>
+  </div>
+  <div class="stpane" data-pane="col" hidden>
+  <p class="note" style="margin-top:0">Extra help telling the colours apart.</p>
   <div class="set"><div><b>Colour-blind colours</b><small>A palette that stays clear with red-green or blue-yellow colour blindness</small></div><button class="sw" role="switch" data-k="cb" aria-label="Colour-blind colours"></button></div>
   <div class="set"><div><b>Colour letters</b><small>Each piece shows its colour's letter in the corner</small></div><button class="sw" role="switch" data-k="cbm" aria-label="Colour letters"></button></div>
   <div class="set"><div><b>Hold to name</b><small>Press and hold a piece to see its colour and shape</small></div><button class="sw" role="switch" data-k="hold" aria-label="Hold to name"></button></div>
-  <button class="danger" id="resetBtn">Reset progress</button>
-  <p class="note">Levels never run out. Every level is built from its number, so level 40 is the same puzzle for everyone.</p>
   </div>
   <div class="stpane" data-pane="how" hidden>
   <button class="ghost tutbtn" id="howTut" style="width:100%;margin:4px 0 14px">Play the tutorial</button>
@@ -718,7 +729,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <div class="moves"><b id="gMoves">0</b><span>moves</span></div>
  </header>
  <div class="smeter" id="gPar" aria-label="Star targets"></div>
- <div class="goals"><span id="gGoal">Sets 0 / 2</span><div class="pips" id="gPips"></div></div>
+ <div class="goals"><div class="audp" role="group" aria-label="Sound"><button data-mute="mOff" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18V5.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="sl" d="M3.5 3.5l17 17"/></svg></button><button data-mute="fOff" aria-label="Sound effects"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="sl" d="M3.5 3.5l17 17"/></svg></button></div><span id="gGoal">Sets 0 / 2</span><div class="pips" id="gPips"></div></div>
  <div class="boardwrap"><canvas id="board"></canvas><div class="toast" id="toast"></div><div class="coach" id="coach" aria-live="polite"></div></div>
  <footer class="tools">
   <div class="peekbar" id="peekBar" aria-live="polite"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>The finished board<small>Tap anywhere to go back</small></span></div>
@@ -1168,7 +1179,7 @@ const cbMark=c=>{const n=CO[c][0];return n==='Pink'?'Pk':n==='Purple'?'Pu':n[0]}
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SKEY='shapeshade.v1';
 // coins buy boosts; wallet is test money in cents for the coin shop (no real payments yet); rew lists the 10th levels already paid out
-let save={max:1,stars:{},sup:[],sup2:[],spinDay:'',best:{},set:{sound:true,vib:true,hints:true,vol:90,fxv:100,mus:50,supa:true,supv:70,full:true},coins:0,wallet:50000,rew:[],tut:false,seen:[],boxN:0,freeB:{},skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic'],mskin:'classic',mskins:['classic'],snd:'classic',snds:['classic'],ui:'gloss',uis:['gloss']};
+let save={max:1,stars:{},sup:[],sup2:[],spinDay:'',best:{},set:{sound:true,mOff:false,fOff:false,vib:true,hints:true,vol:90,fxv:100,mus:50,supa:true,supv:70,full:true},coins:0,wallet:50000,rew:[],tut:false,seen:[],boxN:0,freeB:{},skin:'jar',skins:['jar'],pskin:'classic',pskins:['classic'],mskin:'classic',mskins:['classic'],snd:'classic',snds:['classic'],ui:'gloss',uis:['gloss']};
 try{const s=JSON.parse(localStorage.getItem(SKEY));if(s&&typeof s==='object')save={max:Math.max(1,s.max|0),stars:s.stars||{},set:{...save.set,...(s.set||{})},
  coins:Math.max(0,s.coins|0),wallet:typeof s.wallet==='number'?s.wallet:50000,tut:!!s.tut||(s.max|0)>1,mapAt:s.mapAt|0,mapMax:s.mapMax|0,seen:Array.isArray(s.seen)?s.seen:[],rew:Array.isArray(s.rew)?s.rew:[],sup:Array.isArray(s.sup)?s.sup:[],sup2:Array.isArray(s.sup2)?s.sup2:[],spinDay:typeof s.spinDay==='string'?s.spinDay:'',best:s.best&&typeof s.best==='object'?s.best:{},boxN:s.boxN|0,freeB:s.freeB&&typeof s.freeB==='object'?s.freeB:{},
  starsV:s.starsV|0,verSeen:typeof s.verSeen==='string'?s.verSeen:'',pid:typeof s.pid==='string'?s.pid:'',fcode:typeof s.fcode==='string'?s.fcode:'',pname:typeof s.pname==='string'?s.pname:'',friends:Array.isArray(s.friends)?s.friends:[],skin:typeof s.skin==='string'?s.skin:'jar',skins:Array.isArray(s.skins)?s.skins:['jar'],pskin:typeof s.pskin==='string'?s.pskin:'classic',pskins:Array.isArray(s.pskins)?s.pskins:['classic'],mskin:typeof s.mskin==='string'?s.mskin:'classic',mskins:Array.isArray(s.mskins)?s.mskins:['classic'],snd:typeof s.snd==='string'?s.snd:'classic',snds:Array.isArray(s.snds)?s.snds:['classic'],ui:typeof s.ui==='string'?s.ui:'gloss',uis:Array.isArray(s.uis)?s.uis:['gloss']};
@@ -1566,7 +1577,7 @@ function unlockAudio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudi
   MASTER=AC.createGain();SFX=AC.createGain();MUS=AC.createGain();SUP=AC.createGain();SUP.connect(SFX);SFX.connect(MASTER);MUS.connect(MASTER);MASTER.connect(lim).connect(AC.destination);setVolumes()}catch(e){AC=null}}
  if(AC&&AC.state==='suspended'&&!document.hidden)AC.resume().catch(()=>{});music.start()}
 const vol=k=>{const v=save.set[k];return Math.max(0,Math.min(100,typeof v==='number'?v:80))/100};
-function setVolumes(){if(!AC)return;const t=AC.currentTime;MASTER.gain.setTargetAtTime(vol('vol')**2,t,.03);SFX.gain.setTargetAtTime(vol('fxv')**2,t,.03);MUS.gain.setTargetAtTime(vol('mus')**2,t,.03);SUP.gain.setTargetAtTime(vol('supv')**2,t,.03)}
+function setVolumes(){if(!AC)return;const t=AC.currentTime;MASTER.gain.setTargetAtTime(vol('vol')**2,t,.03);SFX.gain.setTargetAtTime(save.set.fOff?0:vol('fxv')**2,t,.03);MUS.gain.setTargetAtTime(save.set.mOff?0:vol('mus')**2,t,.03);SUP.gain.setTargetAtTime(vol('supv')**2,t,.03)}
 const sndOn=()=>(save.set.sound||sndForce)&&!!AC;
 function tone(f,d,type,v,f2,delay){
  if(!sndOn())return;
@@ -2285,6 +2296,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.48',d:'2026-12-12',items:['Quick mute buttons for music and sound effects, on the home screen and in every level','Settings split into tabs: Sound, Gameplay, Colour help and How to play']},
  {v:'1.47',d:'2026-12-12',items:['Daily drop: the first time you open the game each day, drop a piece down the pachinko board for coins or a free boost (or nothing at all!). Two rare jackpots: 500 coins, or ten free boosts']},
  {v:'1.46',d:'2026-12-12',items:['Mystery levels show their rewards clearly: Easy pays half coins, Hard pays double, and Hard super stars count ×2','Replaying a mystery level you have already cleared gives no extra reward and no penalty, whichever you pick','Mystery levels are rarer: about one level in twenty']},
  {v:'1.45',d:'2026-12-12',items:['Levels keep getting harder the further you go, with no top end','From level 250, tall jars are on every level and there are more of them as you go, and picky jars, no-go jars and wildcard jars can all turn up together']},
@@ -3017,6 +3029,11 @@ $('bxGo').onclick=()=>{sfx.ui();$('boxM').classList.remove('on');renderBox()};
 $('winM').addEventListener('pointerdown',e=>{if(supTimers.length&&!e.target.closest('button'))skipSuper()});{const m=/[?&]add=([A-Za-z0-9-]{6,7})/.exec(location.search);if(m){pendingAdd=m[1];history.replaceState(null,'',location.pathname)}}
 function renderSettings(){document.querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-checked',String(!!save.set[b.dataset.k])));
  document.querySelectorAll('[data-v]').forEach(r=>{const v=Math.round(vol(r.dataset.v)*100);r.value=v;r.style.setProperty('--p',v+'%');r.parentNode.querySelector('output').textContent=v?v+'%':'Off'})}
+// quick mute toggles (home + in level): music and effects separately; the sliders keep their levels
+function renderAud(){document.querySelectorAll('[data-mute]').forEach(b=>{const off=!!save.set[b.dataset.mute],m=b.dataset.mute==='mOff';
+ b.classList.toggle('off',off);b.setAttribute('aria-pressed',String(off));b.title=(m?'Music':'Sound effects')+(off?' off (tap to turn on)':' on (tap to mute)')})}
+document.querySelectorAll('[data-mute]').forEach(b=>b.onclick=e=>{e.stopPropagation();const k=b.dataset.mute;save.set[k]=!save.set[k];persist();unlockAudio();setVolumes();renderAud();if(k==='fOff'&&!save.set.fOff)sfx.ui()});
+renderAud();
 document.querySelectorAll('[data-v]').forEach(r=>{r.oninput=()=>{save.set[r.dataset.v]=+r.value;renderSettings();setVolumes()};r.onchange=()=>{persist();unlockAudio();if(r.dataset.v!=='mus')sfx.ui()}});
 function show(n){
  if(n!=='game'&&G&&G.peek)endPeek();
@@ -3047,7 +3064,7 @@ $('frShare').onclick=shareCode;
 $('frList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;
  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Remove?';setTimeout(()=>{b.classList.remove('arm');b.textContent='✕'},2500);return}
  removeFriend(b.dataset.rm)});
-let setTab='set';
+let setTab='snd';
 function settingsTab(t){setTab=t;document.querySelectorAll('.sttabs button').forEach(b=>{const on=b.dataset.st===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
  document.querySelectorAll('.stpane').forEach(p=>p.hidden=p.dataset.pane!==t);$('stScroll').scrollTop=0;if(t==='how')requestAnimationFrame(drawHow)}
 document.querySelectorAll('.sttabs button').forEach(b=>b.onclick=()=>{sfx.ui();settingsTab(b.dataset.st)});
