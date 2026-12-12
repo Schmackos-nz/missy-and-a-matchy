@@ -235,6 +235,12 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 @keyframes suppulse{0%,100%{scale:1;filter:drop-shadow(0 0 8px rgba(255,138,216,.8)) brightness(1)}50%{scale:1.14;filter:drop-shadow(0 0 22px rgba(255,214,90,1)) drop-shadow(0 0 8px rgba(159,123,255,.9)) brightness(1.25)}}
 @keyframes rays{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.matchy.on{animation:none;transform:scale(1) rotate(8deg)}.matchy.on span{animation:none;transform:scale(1)}.bigstars.party::before,.bigstars.party svg.on{animation:none}}
+.lvsheet h2{margin-top:2px}.lvd{margin:4px 0 8px}.lvd .dw{display:inline-block;padding:3px 12px;border-radius:99px;background:var(--dc);color:#fff;font:700 14px/1.2 Fredoka,Nunito,sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.25)}.lvd .dw.mys{background:linear-gradient(135deg,#8F6BFF,#FF5FC8)}
+.lvst{display:flex;justify-content:center;align-items:flex-end;gap:4px;margin:6px 0 12px}.lvst svg{width:46px;height:46px;fill:rgba(0,0,0,.14);stroke:rgba(0,0,0,.12);stroke-width:1}.lvst svg.mid{width:58px;height:58px;margin-bottom:8px}.lvst svg.on{fill:#FFD23F;stroke:#C98A00;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}.lvst svg.b{width:34px;height:34px}.lvst svg.b.on{fill:url(#supg);stroke:#B0307A}
+.lvgoal{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 12px;border-radius:18px;background:rgba(0,0,0,.06);font:700 18px/1.25 Fredoka,Nunito,sans-serif}.lvgoal b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+.lvx{list-style:none;margin:10px 0 4px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.lvx li{padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.07);font:700 13px/1.2 Nunito,sans-serif}.lvx li.rw{background:#FFE7A3;color:#6A3D00}.lvx li.sp{background:#FFD9EE;color:#8A1F5C}.lvx svg.cn{width:15px;height:15px;vertical-align:-3px;margin-right:3px}
+.lvgo{font-size:24px;min-width:200px;justify-content:center}
+.mbox{transition:left .45s cubic-bezier(.3,1.2,.5,1),top .45s cubic-bezier(.3,1.2,.5,1)}
 .mysb .primary{justify-content:center}.mysb .rw{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 12px 3px 6px;border-radius:999px;background:rgba(0,0,0,.22);font:700 17px Fredoka,Nunito,sans-serif}.mysb .rw svg.cn{width:22px;height:22px;vertical-align:0}.mysb .rw i{font-style:normal;font-size:13px;opacity:.9}.mysb .mt{display:flex;flex-direction:column;align-items:center;line-height:1.1}.mysb .mt small{font-size:15px;font-weight:700;opacity:.92;margin-top:3px;background:none!important;box-shadow:none!important;padding:0}
 #spinM{padding:12px}
 #spinM .sheet{overflow:hidden;width:min(560px,100%);height:calc(100dvh - 24px);max-height:none;display:flex;flex-direction:column;padding:18px 14px 14px}
@@ -775,6 +781,15 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <button class="primary" id="mysHard" style="--c:#E0344A;--e:#9A1A2C"><span class="mt"><b>Hard</b><small id="mysHardS">Double coins</small></span></button>
   <button class="ghost" id="mysBack">Back</button>
  </div>
+</div></div>
+<div class="modal" id="lvM"><div class="sheet lvsheet">
+ <button class="ibtn x" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <h2 id="lvT">Level 1</h2>
+ <div class="lvd" id="lvD"></div>
+ <div class="lvst" id="lvS"></div>
+ <div class="lvgoal"><b>Goal</b><span id="lvG"></span></div>
+ <ul class="lvx" id="lvX"></ul>
+ <div class="btns"><button class="primary lvgo" id="lvGo">Play</button></div>
 </div></div>
 <div class="modal" id="stuckM"><div class="sheet">
  <h2 id="sTitle">No moves left</h2>
@@ -2291,6 +2306,21 @@ function askMystery(L){mysL=L;const fresh=L>=save.max&&!save.rew.includes(L),c=l
  $('mysEasyS').innerHTML=fresh?`A gentle board<br><span class="rw">${cn}${Math.ceil(c*.5)} <i>half coins</i></span>`:'A gentle board';
  $('mysHardS').innerHTML=fresh?`A tough board<br><span class="rw">${cn}${c*2} <i>double coins</i></span>${supNew?'<br><span class="rw">★ <i>fewest moves = 5 stars</i></span>':''}`:'A tough board';
  $('mysM').classList.add('on')}
+// tapping a level on the map opens its card: stars so far, difficulty, the goal and what it pays, then Play
+let lvL=0;
+function openLvl(L){if(!save.tut){startTutorial();return}lvL=L;const k=cfg(L),s=save.stars[L]||0,su=save.sup.includes(L),du=duperL(L),fresh=L>=save.max&&!save.rew.includes(L);
+ $('lvT').textContent='Level '+L;$('lvD').innerHTML=diffHtml(L);
+ const star=(on,b)=>`<svg class="${on?'on':''}${b?' b':''}"><use href="#star"/></svg>`;
+ $('lvS').innerHTML=star(s>0)+star(s>1).replace('<svg class="','<svg class="mid ')+star(s>2)+(supOK(L)?star(su,1)+(du?star(su,1):''):'');
+ $('lvG').textContent=k.mys?'A mystery: pick Easy or Hard when you play':`Finish ${k.N} sets`;
+ const x=[];const cn='<svg class="cn"><use href="#coin"/></svg>';
+ if(k.long)x.push(k.long>1?'Tall jars':'A tall jar');if(k.duds)x.push(k.duds>1?k.duds+' duds':'A dud');if(k.pick)x.push(k.pick>1?'Picky jars':'A picky jar');
+ if(k.wild)x.push('A wildcard jar');if(k.ban)x.push(k.ban>1?'No-go jars':'A no-go jar');if(k.tab)x.push('No-touch pieces');if(k.sec)x.push('Secret pieces');if(k.pot)x.push('A melting pot');
+ let h=x.map(t=>`<li>${t}</li>`).join('');
+ if(fresh&&!k.mys)h+=`<li class="rw">${cn}${levelCoins(L)} coins</li>`;
+ if(supOK(L)&&!su)h+=`<li class="sp">★ Fewest moves = ${du?5:4} stars</li>`;
+ if(save.best[L])h+=`<li>Best: ${save.best[L]} moves</li>`;
+ $('lvX').innerHTML=h;$('lvM').classList.add('on')}
 function closeModals(){skipSuper();document.querySelectorAll('.modal.on:not(#adM)').forEach(m=>m.classList.remove('on'))}
 
 /* ---------- coins, boosts, shop, advert ---------- */
@@ -2304,6 +2334,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.50',d:'2026-12-12',items:['Tap a level on the map for its card: your stars, difficulty, goal and reward, then Play','The star box now sits beside whichever level you have selected']},
  {v:'1.49',d:'2026-12-12',items:['Super stars are now 4 stars, and super duper stars are 5 stars (fewest moves on a very hard level)','Difficulty is shown in words: Easy, Hard, Very hard and Extreme','Slot windows are on by default']},
  {v:'1.48',d:'2026-12-12',items:['Quick mute buttons for music and sound effects, on the home screen and in every level','Settings split into tabs: Sound, Gameplay, Colour help and How to play']},
  {v:'1.47',d:'2026-12-12',items:['Daily drop: the first time you open the game each day, drop a piece down the pachinko board for coins or a free boost (or nothing at all!). Two rare jackpots: 500 coins, or ten free boosts']},
@@ -2634,6 +2665,10 @@ function renderHome(){requestAnimationFrame(drawLogoPile);
 // (they stack, and are used before coins), 10-50 coins, or, rarely, a skin you don't own yet.
 const BOX_NEED=5,supStars=()=>totalSup(); // bonus stars: the 4th star on a level, and the 5th
 const boxReady=()=>Math.max(0,Math.floor(supStars()/BOX_NEED)-save.boxN),boxProg=()=>Math.max(0,supStars()-save.boxN*BOX_NEED);
+// the box sits on the ground beside whichever level Missy is standing on, on the side away from the road's bend
+function placeBox(L){const b=$('mBox');if(!b||!MAP)return;const W=MAP.W,cx=MAP.x(L);
+ const bx=Math.max(46,Math.min(W-46,cx+(cx>W/2?-135:135))),by=MAP.y(L)+18;b.style.left=bx.toFixed(0)+'px';b.style.top=by.toFixed(0)+'px';
+ b.classList.toggle('sl',bx<W/2);b.classList.toggle('sr',bx>=W/2)}
 function renderBox(){const b=$('mBox');if(!b)return;const n=boxReady();b.classList.toggle('ready',n>0);
  $('mBoxT').textContent=n>1?`Open ×${n}`:n?'Open!':`${boxProg()}/${BOX_NEED}`}
 const SKIN_KINDS={jar:['jar skin',()=>SKINS,()=>save.skins],shape:['shape skin',()=>SHAPE_SKINS,()=>save.pskins],map:['map skin',()=>MAP_SKINS,()=>save.mskins],sound:['sound pack',()=>SOUNDS,()=>save.snds],ui:['button style',()=>UI_SKINS,()=>save.uis]};
@@ -2834,8 +2869,8 @@ const diffBadge=L=>{const{mys,rest,n}=diffOf(L);
  html+=`<button class="mstart" id="mStart" style="left:${x(1).toFixed(0)}px;top:${(y(1)+165).toFixed(0)}px">Tutorial</button>`;/* below the first land's sign */
 
  // the super star box sits on the ground beside your level, on the side away from the road's bend
- if(save.max>=SUP_FROM||save.sup.length){const bx=Math.max(46,Math.min(W-46,x(curL)+(x(curL)>W/2?-135:135))),by=y(curL)+18;
-  html+=`<button class="mbox ${bx<W/2?'sl':'sr'}" id="mBox" style="left:${bx.toFixed(0)}px;top:${by.toFixed(0)}px" aria-label="Star box"><span class="bxw"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 21h34v19a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#8E5BE8" stroke="#4B2391" stroke-width="2.5" stroke-linejoin="round"/><rect x="21" y="21" width="6" height="22" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><g class="lid"><rect x="4" y="13" width="40" height="9" rx="3" fill="#A97BFF" stroke="#4B2391" stroke-width="2.5"/><rect x="21" y="13" width="6" height="9" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><path d="M24 13c-4-9-15-7-10-.5M24 13c4-9 15-7 10-.5" fill="#FFD23F" stroke="#B97800" stroke-width="2" stroke-linejoin="round"/></g></svg><i></i><i></i><i></i></span><span class="sh"></span><b><svg aria-hidden="true"><use href="#star"/></svg><span id="mBoxT"></span></b><span class="btip" id="mBoxTip"></span></button>`}
+ if(save.max>=SUP_FROM||save.sup.length){
+  html+=`<button class="mbox" id="mBox" aria-label="Star box"><span class="bxw"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 21h34v19a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#8E5BE8" stroke="#4B2391" stroke-width="2.5" stroke-linejoin="round"/><rect x="21" y="21" width="6" height="22" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><g class="lid"><rect x="4" y="13" width="40" height="9" rx="3" fill="#A97BFF" stroke="#4B2391" stroke-width="2.5"/><rect x="21" y="13" width="6" height="9" fill="#FFD23F" stroke="#B97800" stroke-width="1.5"/><path d="M24 13c-4-9-15-7-10-.5M24 13c4-9 15-7 10-.5" fill="#FFD23F" stroke="#B97800" stroke-width="2" stroke-linejoin="round"/></g></svg><i></i><i></i><i></i></span><span class="sh"></span><b><svg aria-hidden="true"><use href="#star"/></svg><span id="mBoxT"></span></b><span class="btip" id="mBoxTip"></span></button>`}
  html+=`<button class="mplay" id="mPlay"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.5l8 4.5-8 4.5z"/></svg><span id="mPlayT">Play</span></button>`;
  html+=`<div class="mav" id="mav"><svg viewBox="0 0 40 40"><use href="#missy"/></svg></div>`;
  $('lStars').textContent=totalStars();
@@ -2849,7 +2884,7 @@ const diffBadge=L=>{const{mys,rest,n}=diffOf(L);
  // after a win the map opens and she walks on to the next level (a replay's next level too)
  const goTo=!keep&&from<save.max&&save.max>(save.mapMax||0)?save.max:!keep&&mapGo&&mapGo!==from?Math.min(save.max,mapGo):0;mapGo=0;
  if(goTo){pendingWalk=true;setTimeout(()=>{pendingWalk=false;if(cur==='levels')walkTo(goTo);else mapPlay()},450)}
- renderBox();mapPlay();
+ placeBox(from);renderBox();mapPlay();
  if(save.mapMax!==save.max){save.mapMax=save.max;persist()}
 }
 // the current level's spot on screen: show the jump-back button when it is out of view
@@ -2864,12 +2899,12 @@ function placeAvatar(L,dx,dy){const a=$('mav');if(!a)return;const p=dx===undefin
 function walkTo(L,then){
  if(walking||!MAP)return;const from=Math.min(save.max,Math.max(1,save.mapAt||save.max));
  const stops=[];if(Math.abs(L-from)<=8){const d=Math.sign(L-from);for(let i=from+d;d&&i!==L+d;i+=d)stops.push(i)}else stops.push(L);
- if(!stops.length){save.mapAt=L;persist();if(then)then();return}
+ if(!stops.length){save.mapAt=L;persist();placeBox(L);if(then)then();return}
  walking=true;mapPlay();let i=0,prev=from;const el=$('lvList');
  const hop=()=>{const to=stops[i],a=avPos(prev),b=avPos(to),dur=RM?1:stops.length>1?190:520,t0=performance.now();tone(520+((i*3)%7)*60,.06,'sine',.06);
   const step=t=>{const e=Math.min(1,(t-t0)/dur),k=ease(e);placeAvatar(0,a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k-Math.sin(Math.PI*e)*(stops.length>1?16:40));
    const want=a.y+(b.y-a.y)*k-el.clientHeight*.5;el.scrollTop+=(want-el.scrollTop)*.12;
-   if(e<1)requestAnimationFrame(step);else{prev=to;i++;if(i<stops.length)hop();else{walking=false;save.mapAt=L;persist();placeAvatar(L);mapJump();if(then)setTimeout(then,160);else mapPlay()}}};
+   if(e<1)requestAnimationFrame(step);else{prev=to;i++;if(i<stops.length)hop();else{walking=false;save.mapAt=L;persist();placeAvatar(L);placeBox(L);mapJump();if(then)setTimeout(then,160);else mapPlay()}}};
   requestAnimationFrame(step)};
  hop();
 }
@@ -3031,7 +3066,7 @@ let devSpin=false;{const m=/[?&]spin=([a-z0-9]{4,8})/.exec(location.search);if(m
 let devSkip=0;{const m=/[?&]w=([a-z0-9]{4,8})/.exec(location.search);if(m){for(let L=2;L<=2000;L++)if(devHash('mm~warp~'+L)===m[1]){devSkip=L;break}history.replaceState(null,'',location.pathname)}}
 if(devSkip){for(let L=1;L<devSkip;L++)save.stars[L]=Math.max(save.stars[L]||0,2+(Math.random()<.5?1:0));save.max=Math.max(save.max,devSkip);save.tut=true;persist()}
 let pendingAdd='',mapGo=0;
-function mapPlayGo(){if(walking)return;sfx.ui();if(!save.tut){startTutorial();return}startLevel(Math.min(save.max,Math.max(1,save.mapAt||save.max)))}
+function mapPlayGo(){if(walking)return;sfx.ui();if(!save.tut){startTutorial();return}openLvl(Math.min(save.max,Math.max(1,save.mapAt||save.max)))}
 $('bxGo').onclick=()=>{sfx.ui();$('boxM').classList.remove('on');renderBox()};
 // tap anywhere on the win sheet (not a button) to skip the super stars show
 $('winM').addEventListener('pointerdown',e=>{if(supTimers.length&&!e.target.closest('button'))skipSuper()});{const m=/[?&]add=([A-Za-z0-9-]{6,7})/.exec(location.search);if(m){pendingAdd=m[1];history.replaceState(null,'',location.pathname)}}
@@ -3091,7 +3126,8 @@ $('mJump').onclick=()=>{sfx.ui();if(MAP)mapScrollTo(MAP.y(save.max))};
  addEventListener('pointerup',()=>{if(!dn)return;dn=null;el.classList.remove('drag');if(dragged)setTimeout(()=>dragged=false,0)});
  el.addEventListener('click',e=>{if(dragged){e.stopPropagation();e.preventDefault();dragged=false}},true);
  el.addEventListener('dragstart',e=>e.preventDefault());}
-$('lvList').addEventListener('click',e=>{if(walking)return;if(e.target.closest('#mBox')){openBox();return}if(e.target.closest('#mStart')){sfx.ui();startTutorial();return}if(e.target.closest('#mPlay')){mapPlayGo();return}const b=e.target.closest('[data-l]');if(b){sfx.ui();const L=+b.dataset.l;walkTo(L,()=>startLevel(L))}});
+$('lvList').addEventListener('click',e=>{if(walking)return;if(e.target.closest('#mBox')){openBox();return}if(e.target.closest('#mStart')){sfx.ui();startTutorial();return}if(e.target.closest('#mPlay')){mapPlayGo();return}const b=e.target.closest('[data-l]');if(b){sfx.ui();const L=+b.dataset.l;walkTo(L,()=>openLvl(L))}});
+$('lvGo').onclick=()=>{sfx.ui();startLevel(lvL)};
 document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{save.set[b.dataset.k]=!save.set[b.dataset.k];persist();renderSettings();sfx.ui();if(b.dataset.k==='vib'&&save.set.vib)buzz(20);if(b.dataset.k==='full'){if(save.set.full)goFull();else leaveFull()}if(b.dataset.k==='cb')applyPalette();if((b.dataset.k==='slots'||b.dataset.k==='cb'||b.dataset.k==='cbm')&&setTab==='how')drawHow()});
 let armT=0;$('resetBtn').onclick=()=>{const b=$('resetBtn');
  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase all levels and stars';clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('arm');b.textContent='Reset progress'},3000);return}
