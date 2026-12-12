@@ -470,6 +470,11 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 .mn .st svg{width:17px;height:17px;fill:rgba(0,0,0,.28);stroke:#fff;stroke-width:1.6;paint-order:stroke}
 .mn .st svg:nth-child(2){width:21px;height:21px;margin-bottom:4px}
 .mn .st svg.on{fill:#FFC23A;stroke:#8A5A00;stroke-width:1.2}
+/* a 4-star level: all three stars turn pink; a 5-star level glows too */
+.mn .st.s4 svg.on,.mn .st.s5 svg.on{fill:url(#supg);stroke:#7A3FC0}
+.mn .st.s5{filter:drop-shadow(0 0 3px rgba(255,138,216,1)) drop-shadow(0 0 7px rgba(255,210,80,.85));animation:s5glow 1.6s ease-in-out infinite}
+@keyframes s5glow{50%{filter:drop-shadow(0 0 5px rgba(255,138,216,1)) drop-shadow(0 0 12px rgba(255,210,80,1))}}
+@media (prefers-reduced-motion:reduce){.mn .st.s5{animation:none}}
 .mn .st svg.b{width:15px;height:15px;fill:url(#supg);stroke:#7A3FC0;filter:drop-shadow(0 0 3px rgba(255,138,216,.9))}
 .mban{position:absolute;left:50%;transform:translate(-50%,-50%);z-index:1;background:linear-gradient(#A8713C,#8A5A2B);border:3px solid #5E3A16;border-radius:14px;color:#FFF3D6;text-shadow:0 2px 0 #5E3A16;padding:6px 18px 7px;text-align:center;box-shadow:0 5px 0 #5E3A16,0 10px 16px rgba(0,0,0,.3);white-space:nowrap}
 .mban b{display:block;font:700 22px/1.1 Fredoka,Nunito,sans-serif}
@@ -2334,6 +2339,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.51',d:'2026-12-12',items:['On the map, a 4-star level shows its three stars in pink, and a 5-star level glows']},
  {v:'1.50',d:'2026-12-12',items:['Tap a level on the map for its card: your stars, difficulty, goal and reward, then Play','The star box now sits beside whichever level you have selected']},
  {v:'1.49',d:'2026-12-12',items:['Super stars are now 4 stars, and super duper stars are 5 stars (fewest moves on a very hard level)','Difficulty is shown in words: Easy, Hard, Very hard and Extreme','Slot windows are on by default']},
  {v:'1.48',d:'2026-12-12',items:['Quick mute buttons for music and sound effects, on the home screen and in every level','Settings split into tabs: Sound, Gameplay, Colour help and How to play']},
@@ -2859,7 +2865,7 @@ const diffBadge=L=>{const{mys,rest,n}=diffOf(L);
  if(mys)return'<span class="df mys" title="Mystery level: choose Easy or Hard">?</span>';
  if(!n&&!rest)return''; // plain levels are Easy; only breathers get the green tag, to keep the map tidy
  const[w,c]=DIFF[n];return`<span class="df dw" style="--dc:${c}">${w}</span>`};
- for(let L=1;L<=top;L++){const s2=save.stars[L]||0,lock=L>save.max,su=save.sup.includes(L),st=lock?'':`<span class="st">${starSvg(s2>0)}${starSvg(s2>1)}${starSvg(s2>2)}${su?'<svg class="on b"><use href="#star"/></svg>':''}${su&&duperL(L)?'<svg class="on b"><use href="#star"/></svg>':''}</span>`;
+ for(let L=1;L<=top;L++){const s2=save.stars[L]||0,lock=L>save.max,su=save.sup.includes(L),st=lock?'':`<span class="st${su?duperL(L)?' s5':' s4':''}">${starSvg(s2>0||su)}${starSvg(s2>1||su)}${starSvg(s2>2||su)}</span>`;
   html+=lock?`<button class="mn lock" disabled style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px" aria-label="Level ${L} locked"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>${diffBadge(L)}</button>`
    :`<button class="mn${L===curL?' cur':''}" data-l="${L}" style="left:${x(L).toFixed(0)}px;top:${y(L).toFixed(0)}px" aria-label="Level ${L}, ${s2} stars">${st}${L}${diffBadge(L)}</button>`}
  // friends stand beside the level they're on
