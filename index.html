@@ -193,6 +193,7 @@ html[data-ui] .moves.low{--c:#FF5A4E;--e:#B02E24}html[data-ui] .moves.low b{colo
 .tool:disabled{filter:grayscale(.85);opacity:.55}
 .tool:disabled:active{transform:none}
 .tool .cnt{position:absolute;top:-10px;right:-6px;background:linear-gradient(#FF7A6E,#D9261C);color:#fff;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.25);border-radius:99px;font:700 13px Nunito,sans-serif;font-style:normal;text-shadow:0 1px 0 #8E140C;min-width:24px;height:24px;display:grid;place-items:center;padding:0 6px}
+#gUndoC.free{background:linear-gradient(#6DD84A,#2E9A16);text-shadow:0 1px 0 #1E6A0C;font-size:11px}
 #gBoostN{background:linear-gradient(#FFE07A,#E09A00);text-shadow:0 1px 0 #8A5A00}
 .coach{position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:6px;background:var(--card);color:var(--ink);border:3px solid var(--rim);border-radius:18px;padding:10px 16px;font-weight:800;font-size:16px;line-height:1.3;max-width:92%;width:max-content;text-align:center;box-shadow:0 4px 0 var(--rim),0 10px 20px var(--shadow);display:none;z-index:3}
 .coach.on{display:block;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
@@ -730,7 +731,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
   <div class="card"><canvas data-mini="4"></canvas><div><h3>The bank</h3><p>A boost: one spare spot under the board that takes any single piece. Tap the bank to park a lifted piece, and tap it again to pick it back up.</p></div></div>
   <div class="card"><canvas data-mini="5"></canvas><div><h3>Tall jars</h3><p>Some levels have a jar that holds 6 or 7. It only counts as a set when every spot is filled, so you need the extras. The purple tag shows how full it is.</p></div></div>
   <div class="card"><canvas data-mini="6"></canvas><div><h3>Black duds</h3><p>Duds have no shape and no colour. A dud can be dropped on anything, but nothing except another dud stacks on top of one, and they never count toward a set. Park them where they won't block you.</p></div></div>
-  <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets glowing at the same time, with every coloured piece in a set. Levels add shapes and colours as you climb, with the odd breather and the odd tough one along the way. The star targets under your move count show how many moves earn SUPER!, three stars and two. Each level also has a move limit, from 1.5 to 2.5 times the fewest moves depending on how hard it is. Undo is free and gives the move back.</p></div></div>
+  <div class="card wide"><div><h3>Finish the level</h3><p>Each level asks for 2 to 10 sets glowing at the same time, with every coloured piece in a set. Levels add shapes and colours as you climb, with the odd breather and the odd tough one along the way. The star targets under your move count show how many moves earn SUPER!, three stars and two. Each level also has a move limit, from 1.5 to 2.5 times the fewest moves depending on how hard it is. Undo gives your last move back for free; undoing further back costs a move each, and every new move makes the next undo free again.</p></div></div>
   <div class="card wide"><div><h3>Coins and boosts</h3><p>Stuck? Tap Boosts to spend coins on a bank that holds one piece, easier stars, breathing room (easier stars and many more moves), or two sets finished for you. Boosts never cost you a star. Earn coins by clearing every 10th level, by watching an advert, or in the coin shop.</p></div></div>
   </div>
  </div>
@@ -750,7 +751,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <div class="boardwrap"><canvas id="board"></canvas><div class="toast" id="toast"></div><div class="coach" id="coach" aria-live="polite"></div></div>
  <footer class="tools">
   <div class="peekbar" id="peekBar" aria-live="polite"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span>The finished board<small>Tap anywhere to go back</small></span></div>
-  <button class="tool" id="gUndo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+  <button class="tool" id="gUndo"><svg class="i" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo<i class="cnt" id="gUndoC"></i></button>
   <button class="tool" id="gRestart"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg>Restart</button>
   <button class="tool" id="gBoost"><svg class="i" viewBox="0 0 24 24"><path d="M13.5 2.8L5 13.6h6l-1 7.6 8.5-10.8h-6z"/></svg>Boosts<i class="cnt" id="gBoostN">0</i><i class="fb" id="gFree">FREE</i></button>
  </footer>
@@ -866,7 +867,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 <div class="modal" id="tutM"><div class="sheet">
  <h2>You've got it!</h2>
  <p>Every level asks for a number of sets, shown by the circles at the top.</p>
- <p>Under your move count is what each rating needs: <b>★★★★</b> (four stars) for the fewest possible moves, or <b>★★★★★</b> on a very hard level, then three stars, then two. The counter shows your moves and the <b>move limit</b>: run out and the level is lost, but Undo is free and gives moves back.</p>
+ <p>Under your move count is what each rating needs: <b>★★★★</b> (four stars) for the fewest possible moves, or <b>★★★★★</b> on a very hard level, then three stars, then two. The counter shows your moves and the <b>move limit</b>: run out and the level is lost. Undo gives your last move back for free, but each undo further back costs a move.</p>
  <p>Stuck? <b>Boosts</b> spend coins on a bank, more moves, or sets finished for you.</p>
  <div class="btns"><button class="primary" id="tGo" style="justify-content:center">Play level 1</button></div>
 </div></div>
@@ -2109,7 +2110,7 @@ function flipAt(i){
 function shake(i){shakes[i]=performance.now();sfx.bad();buzz([16,40,16])}
 function move(a,b){
  const from=liftP(a),p=stk(a).pop(),q=stk(b)[stk(b).length-1];stk(b).push(p);addAnim(p,from,slot(b,stk(b).length-1));
- G.sel=-1;G.moves++;G.hist.push([a,b]);if(b===G.pot&&stk(b).length>=G.caps[b])melt(b);refreshDone();buzz(10);
+ G.sel=-1;G.moves++;G.hist.push([a,b]);G.freeU=true;if(b===G.pot&&stk(b).length>=G.caps[b])melt(b);refreshDone();buzz(10);
  const h=stk(b).length-1,ss=q&&q.s===p.s&&!dud(p),sc=q&&q.c===p.c&&!dud(p);
  if(ss)sfx.shape(p.s+h);if(sc)sfx.colour(p.c+h);if(!ss&&!sc)sfx.place();
  if(b>=0&&G.done[b]){
@@ -2141,13 +2142,16 @@ function pour(s){const j=G.miss.findIndex(p=>p.s===s),nm=SHN[s].toLowerCase();
  if(j<0){shake(MD(s));toast(`Nothing here needs a ${nm}. Only the pink moulds can be used`,1800);return}
  if(!G.liq){shake(MD(s));toast('Fill the melting pot first: its pieces melt when it\'s full',1900);return}
  const m=G.miss.splice(j,1)[0],was={...G.liq};G.mo[s].push({...m,c:G.liq.c});if(--G.liq.n<=0)G.liq=null;
- G.moves++;G.hist.push({pour:s,p:m,liq:was});G.sel=-1;G.pourFx={s,c:was.c,t0:performance.now()};
+ G.moves++;G.hist.push({pour:s,p:m,liq:was});G.freeU=true;G.sel=-1;G.pourFx={s,c:was.c,t0:performance.now()};
  pourSnd();setTimeout(mouldSnd,RM?0:520);buzz(12);
  if(G.L===36&&!G.toldMould){G.toldMould=true;setTimeout(()=>{if(G&&!G.won)toast(`A ${CO[was.c][0].toLowerCase()} ${nm}! Tap the mould, then a jar to move it`,2400)},800)}
  settle()}
 function undo(){
  if(!G||G.won||G.showing||!G.hist.length)return;closeModals();
- const h=G.hist.pop();G.moves=Math.max(0,G.moves-1);G.sel=-1;// undo is free: the move comes back off the count
+ // the first undo after a move is free and gives that move back; undoing further back costs a move each
+ const paid=!G.freeU;if(paid&&G.moves>=G.limit){sfx.bad();toast('No moves left to pay for this undo',1800);return}
+ const h=G.hist.pop();G.moves=paid?G.moves+1:Math.max(0,G.moves-1);G.freeU=false;G.sel=-1;
+ if(paid)toast('Undo cost 1 move',1200);
  if(h.pour!==undefined){G.mo[h.pour].pop();G.miss.push(h.p);G.liq={...h.liq};G.pourFx=null;refreshDone();sfx.undo();hud();return}
  const[a,b,m]=h;if(m&&m.melt){G.cols[b]=m.melt.slice();G.liq=null;G.meltFx=null}
  const from=slot(b,stk(b).length-1),p=stk(b).pop();stk(a).push(p);
@@ -2222,13 +2226,13 @@ function hud(){
  const d=Math.min(G.k.N,G.done.filter(Boolean).length+G.auto);$('gGoal').textContent=`Sets ${d} / ${G.k.N}`;
  const pips=$('gPips');if(pips.children.length!==G.k.N)pips.innerHTML=Array.from({length:G.k.N},()=>'<span class="pip"><svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>').join('');
  [...pips.children].forEach((e,i)=>e.classList.toggle('on',i<d));
- $('gUndo').disabled=!G.hist.length||G.won||!!G.tut||!!G.showing;$('gBoost').disabled=G.won||!!G.tut||!!G.showing;$('gRestart').disabled=!!G.showing;$('gBoostN').textContent=save.coins;
+ $('gUndo').disabled=!G.hist.length||G.won||!!G.tut||!!G.showing;{const c=$('gUndoC');c.textContent=G.freeU?'Free':'+1';c.classList.toggle('free',!!G.freeU);c.style.display=$('gUndo').disabled?'none':''}$('gBoost').disabled=G.won||!!G.tut||!!G.showing;$('gRestart').disabled=!!G.showing;$('gBoostN').textContent=save.coins;
 }
 let toastT=0;
 function toast(m,ms){if(G&&G.tut)return;const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms||1600)}
-function openStuck(out){$('sUndo').disabled=!G.hist.length;
+function openStuck(out){$('sUndo').disabled=!G.hist.length||(!G.freeU&&G.moves>=G.limit);
  $('sTitle').textContent=out?'Out of moves':'No moves left';
- $('sText').textContent=out?`That's all ${G.limit} moves for this level. Undo gives moves back, so step back and try another way, use a boost, or start fresh.`:`Every top piece is blocked${G.hasBank?' and the bank is full':''}. Step back, use a boost, or start fresh.`;
+ $('sText').textContent=out?`That's all ${G.limit} moves for this level. ${G.freeU?'Undo gives your last move back for free, so step back and try another way':'Undoing further back costs a move each, so step back if you can'}, use a boost, or start fresh.`:`Every top piece is blocked${G.hasBank?' and the bank is full':''}. Step back, use a boost, or start fresh.`;
  $('stuckM').classList.add('on')}
 // the advert stays up until it is finished or given up on, whatever else happens
 /* ---------- daily drop ---------- */
@@ -2339,6 +2343,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.52',d:'2026-12-19',items:['Undo is free for your last move only. Undoing further back costs a move each time, and every new move makes the next undo free again','The Undo button shows Free or +1 so you know what it will cost']},
  {v:'1.51',d:'2026-12-12',items:['On the map, a 4-star level shows its three stars in pink, and a 5-star level glows']},
  {v:'1.50',d:'2026-12-12',items:['Tap a level on the map for its card: your stars, difficulty, goal and reward, then Play','The star box now sits beside whichever level you have selected']},
  {v:'1.49',d:'2026-12-12',items:['Super stars are now 4 stars, and super duper stars are 5 stars (fewest moves on a very hard level)','Difficulty is shown in words: Easy, Hard, Very hard and Extreme','Slot windows are on by default']},
