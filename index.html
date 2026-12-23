@@ -210,6 +210,16 @@ html[data-ui] .moves.low{--c:#FF5A4E;--e:#B02E24}html[data-ui] .moves.low b{colo
 .tipl.on .tipbox{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
 .tipbox b{display:block;font:700 20px/1.15 Fredoka,Nunito,sans-serif}.tipbox span{display:block;font-weight:800;font-size:15px;line-height:1.3;margin-top:3px;text-wrap:balance}
 .tipbox canvas{display:block;margin:7px auto 4px}.tipbox svg{fill:#FFC23A;width:40px;height:40px;display:block;margin:5px auto 2px}
+/* from the tutorial into the first real level: a circle closes over the screen, names the level, and opens again */
+.lvwipe{position:fixed;inset:0;z-index:40;display:none;place-content:center;justify-items:center;gap:6px;text-align:center;color:#fff;background:radial-gradient(circle at 50% 45%,#A97BFF,#6A35C9 60%,#4B2391);clip-path:circle(0 at 50% 50%)}
+.lvwipe.on{display:grid;animation:lvwipe 1.9s ease-in-out both}
+.lvwipe svg{width:110px;height:110px;filter:drop-shadow(0 5px 0 rgba(0,0,0,.25))}
+.lvwipe b{font:700 54px/1 Fredoka,Nunito,sans-serif;text-shadow:0 4px 0 rgba(0,0,0,.25)}.lvwipe span{font-weight:800;font-size:19px}
+.lvwipe.on svg{animation:lvhop .45s ease-in-out infinite alternate}.lvwipe.on b{animation:pop .45s .35s cubic-bezier(.2,1.6,.4,1) backwards}
+@keyframes lvwipe{0%{clip-path:circle(0 at 50% 50%)}24%,76%{clip-path:circle(75% at 50% 50%)}100%{clip-path:circle(0 at 50% 50%)}}
+@keyframes lvhop{from{transform:translateY(5px) rotate(-7deg)}to{transform:translateY(-12px) rotate(7deg)}}
+@keyframes lvfade{0%,100%{opacity:0}20%,80%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lvwipe.on{clip-path:none;animation-name:lvfade}.lvwipe.on svg,.lvwipe.on b{animation:none}}
 /* the tour at the end of the tutorial: taps only move it on */
 .tipl.tour.on{pointer-events:auto;cursor:pointer}
 .tipbox .tipft{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font:800 13px Nunito,sans-serif;color:var(--muted)}
@@ -869,6 +879,7 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <div class="btns"><button class="primary" id="bxGo" style="justify-content:center">Collect</button></div>
 </div></div>
 
+<div class="lvwipe" id="lvWipe" role="status"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#missy"/></svg><b id="lvWipeT"></b><span>Here we go!</span></div>
 <div class="tipl" id="tip"><svg class="dim" aria-hidden="true"><path id="tipDim" fill="rgba(20,10,30,.62)" fill-rule="evenodd"/></svg><div id="tipRings"></div>
  <div class="tiparr" id="tipArr" aria-hidden="true"><svg viewBox="0 0 38 42"><path d="M13 3h12v17h10L19 39 3 20h10z" fill="#FFC23A" stroke="#7A4A00" stroke-width="3" stroke-linejoin="round"/></svg></div>
  <div class="tipbox" id="tipBox" role="status" aria-live="polite"></div></div>
@@ -1938,7 +1949,10 @@ function tour(n){const g0=G,last=n===TOUR.length-1;if(!n)$('gUndo').disabled=$('
  openTip({...TOUR[n],foot:`<i class="tipft">${TOUR.map((_,k)=>`<u${k===n?' class="on"':''}></u>`).join('')}<em>${last?'Tap to play':'Tap for more'}</em></i>`},()=>{
   if(G!==g0||cur!=='game')return;if(!last){tour(n+1);return}
   // the tour has just shown the coins, so the next level needn't
-  if(!save.seen.includes('coins')){save.seen.push('coins');persist()}startLevel(Math.max(1,save.max))})}
+  if(!save.seen.includes('coins')){save.seen.push('coins');persist()}levelWipe(Math.max(1,save.max))})}
+// the level is dealt while the circle covers the screen (24% to 76% of 1.9s)
+function levelWipe(L){const g0=G,w=$('lvWipe');$('lvWipeT').textContent='Level '+L;w.classList.add('on');sfx.ui();
+ setTimeout(()=>{if(G===g0&&cur==='game')startLevel(L)},1150);setTimeout(()=>w.classList.remove('on'),1900)}
 
 // A hand-built board: three columns, a set of reds and a set of stars, finished in five moves.
 // Each step names the column to lift from and the column to drop on, with what to say.
@@ -2379,6 +2393,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.56',d:'2026-12-23',items:['Finishing the tutorial now sweeps you into Level 1 with a proper transition']},
  {v:'1.55',d:'2026-12-23',items:['The tutorial now ends with a quick tour that points at the sets, stars, moves, Undo and Boosts, in place of a page of text']},
  {v:'1.54',d:'2026-12-23',items:['New things are now shown, not told: a spotlight, an arrow and a small picture hint point at the real jar or piece the first time you meet it','Special jars and pieces flash when a level starts, in place of the long line of text']},
  {v:'1.53',d:'2026-12-19',items:['Simpler undo: it gives your last move back for free, then greys out until you make another move']},
