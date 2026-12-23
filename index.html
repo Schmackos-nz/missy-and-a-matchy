@@ -210,6 +210,10 @@ html[data-ui] .moves.low{--c:#FF5A4E;--e:#B02E24}html[data-ui] .moves.low b{colo
 .tipl.on .tipbox{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
 .tipbox b{display:block;font:700 20px/1.15 Fredoka,Nunito,sans-serif}.tipbox span{display:block;font-weight:800;font-size:15px;line-height:1.3;margin-top:3px;text-wrap:balance}
 .tipbox canvas{display:block;margin:7px auto 4px}.tipbox svg{fill:#FFC23A;width:40px;height:40px;display:block;margin:5px auto 2px}
+/* the tour at the end of the tutorial: taps only move it on */
+.tipl.tour.on{pointer-events:auto;cursor:pointer}
+.tipbox .tipft{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;font:800 13px Nunito,sans-serif;color:var(--muted)}
+.tipft u{width:8px;height:8px;border-radius:50%;background:var(--muted);opacity:.4}.tipft u.on{background:#FFC23A;opacity:1}.tipft em{font-style:normal;margin-left:5px}
 @media (prefers-reduced-motion:reduce){.tipring,.tiparr svg,.tipl.on .tipbox{animation:none}}
 .tutbtn{--c:#4DBB2F;--e:#2A7414}
 .toast{position:absolute;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 24px);top:6px;transform:translateY(-8px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:18px;font-weight:800;font-size:15px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:92%;width:max-content;text-align:center;z-index:2}
@@ -868,14 +872,6 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
 <div class="tipl" id="tip"><svg class="dim" aria-hidden="true"><path id="tipDim" fill="rgba(20,10,30,.62)" fill-rule="evenodd"/></svg><div id="tipRings"></div>
  <div class="tiparr" id="tipArr" aria-hidden="true"><svg viewBox="0 0 38 42"><path d="M13 3h12v17h10L19 39 3 20h10z" fill="#FFC23A" stroke="#7A4A00" stroke-width="3" stroke-linejoin="round"/></svg></div>
  <div class="tipbox" id="tipBox" role="status" aria-live="polite"></div></div>
-
-<div class="modal" id="tutM"><div class="sheet">
- <h2>You've got it!</h2>
- <p>Every level asks for a number of sets, shown by the circles at the top.</p>
- <p>Under your move count is what each rating needs: <b>★★★★</b> (four stars) for the fewest possible moves, or <b>★★★★★</b> on a very hard level, then three stars, then two. The counter shows your moves and the <b>move limit</b>: run out and the level is lost. Undo gives your last move back, one move at a time.</p>
- <p>Stuck? <b>Boosts</b> spend coins on a bank, more moves, or sets finished for you.</p>
- <div class="btns"><button class="primary" id="tGo" style="justify-content:center">Play level 1</button></div>
-</div></div>
 
 <canvas id="fx"></canvas>
 
@@ -1894,19 +1890,19 @@ const INTROS=[
 ];
 let tip=null,flashT=0;
 // where a target is on the screen
-function tipRect(a){if(typeof a==='string'){const r=document.querySelector(a).getBoundingClientRect();const up=a==='#gBoost'?14:4;return{x:r.left-4,y:r.top-up,w:r.width+8,h:r.height+up+4}}
+function tipRect(a){if(typeof a==='string'){const r=document.querySelector(a).getBoundingClientRect();const up=a==='#gBoost'?14:4;const x=Math.max(9,r.left-4);return{x,y:r.top-up,w:Math.min(innerWidth-9,r.right+4)-x,h:r.height+up+4}}
  const b=cv.getBoundingClientRect(),c=LAY.cols[a.jar],ps=LAY.ps;
  if(a.j!==undefined){const s=slot(a.jar,a.j),d=ps*1.04;return{x:b.left+s.x-d/2,y:b.top+s.y-d/2,w:d,h:d}}
  const w=LAY.tw+12,up=ps*.85;return{x:b.left+c.cx-w/2,y:b.top+c.top-up,w,h:c.th+up+8}}
 function openTip(x,then){const at=x.at();if(!at.length||!LAY)return false;clearTimeout(flashT);
- tip={at,then,t0:performance.now()};const B=$('tipBox');
- B.innerHTML=`<b>${x.title}</b>${x.coin?'<svg><use href="#coin"/></svg>':x.star?'<svg><use href="#star"/></svg>':x.pic?'<canvas></canvas>':''}<span>${x.text()}</span>`;
+ tip={at,then,tour:!!x.foot,t0:performance.now()};const B=$('tipBox');
+ B.innerHTML=`<b>${x.title}</b>${x.coin?'<svg><use href="#coin"/></svg>':x.star?'<svg><use href="#star"/></svg>':x.pic?'<canvas></canvas>':''}<span>${x.text()}</span>${x.foot||''}`;
  if(x.pic)drawTipPic(B.querySelector('canvas'),x.pic());
  // two-line text leaves the box wider than it needs to be: shrink it to the words, so it hides less
- B.style.width='';const q=document.createRange();q.selectNodeContents(B.lastElementChild);
- const need=Math.max(q.getBoundingClientRect().width,x.pic?B.querySelector('canvas').offsetWidth:0,130);B.style.width=Math.ceil(need+40)+'px';
- $('tip').className='tipl on';placeTip();sfx.ui();return true}
-function closeTip(){if(!tip)return;const f=tip.then;tip=null;clearTimeout(flashT);$('tip').classList.remove('on');if(f)setTimeout(f,200)}
+ B.style.width='';const wide=s=>{const q=document.createRange();q.selectNodeContents(B.querySelector(s));return q.getBoundingClientRect().width};
+ const need=Math.max(wide('span'),wide('b'),x.foot?wide('.tipft'):0,x.pic?B.querySelector('canvas').offsetWidth:0,130);B.style.width=Math.ceil(need+40)+'px';
+ $('tip').className='tipl on'+(x.foot?' tour':'');placeTip();sfx.ui();return true}
+function closeTip(){if(!tip)return;const f=tip.then,now=tip.tour;tip=null;clearTimeout(flashT);$('tip').classList.remove('on');if(f)now?f():setTimeout(f,200)}
 // a level with special jars or pieces the player has met before: they flash for a moment
 function flashTwists(then){const at=[...jarsBy(i=>G.rules[i]),...pcsBy(p=>p.nt>=0||p.hide||dud(p))];if(!at.length||!LAY)return false;
  tip={at,then,flash:true,t0:performance.now()};$('tip').className='tipl on flash';placeTip();clearTimeout(flashT);flashT=setTimeout(closeTip,1800);return true}
@@ -1930,6 +1926,20 @@ function drawTipPic(c,gs){const s=30,gap=s*1.02,mark=24,pad=16,wd=q=>q.row?q.p.l
   x+=pad})}
 
 /* ---------- tutorial ---------- */
+// once the tutorial board is solved, a tour points out the screen one thing at a time, then level 1 starts
+const TOUR=[
+ {title:'Sets',text:()=>'Fill every circle to win',at:()=>['#gPips']},
+ {title:'Stars',text:()=>'Fewer moves, more stars',star:true,at:()=>['#gPar']},
+ {title:'Moves',text:()=>"Your moves and your limit. Don't run out!",at:()=>['.moves']},
+ {title:'Undo',text:()=>'Takes back your last move',at:()=>['#gUndo']},
+ {title:'Boosts',text:()=>'Clear levels for coins, spend them here when stuck',coin:true,at:()=>['#gBoost']},
+];
+function tour(n){const g0=G,last=n===TOUR.length-1;if(!n)$('gUndo').disabled=$('gBoost').disabled=false;
+ openTip({...TOUR[n],foot:`<i class="tipft">${TOUR.map((_,k)=>`<u${k===n?' class="on"':''}></u>`).join('')}<em>${last?'Tap to play':'Tap for more'}</em></i>`},()=>{
+  if(G!==g0||cur!=='game')return;if(!last){tour(n+1);return}
+  // the tour has just shown the coins, so the next level needn't
+  if(!save.seen.includes('coins')){save.seen.push('coins');persist()}startLevel(Math.max(1,save.max))})}
+
 // A hand-built board: three columns, a set of reds and a set of stars, finished in five moves.
 // Each step names the column to lift from and the column to drop on, with what to say.
 const TUT_COLS=[[[0,0],[1,0],[2,0],[4,5]],[[4,2],[4,3],[4,6],[6,0]],[[3,0],[4,1]]];
@@ -2211,7 +2221,7 @@ function renderTiers(){
 }
 function win(){
  if(G.tut){G.won=true;G.sel=-1;save.tut=true;persist();coach();hud();const g0=G;
-  setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();if(cur==='game'&&G===g0)$('tutM').classList.add('on')},650);return}
+  setTimeout(()=>{sfx.win();buzz([30,60,40]);confetti();setTimeout(()=>{if(cur==='game'&&G===g0&&!document.querySelector('.modal.on'))tour(0)},1100)},650);return}
  G.won=true;G.sel=-1;G.showing=false;const shown=false,s=starsFor(),L=G.L,prev=save.stars[L]||0,g0=G,sup=supOK(L)&&superFor(),hadSup=save.sup.includes(L),tier=supTier(hadSup,!save.sup.length),duper=sup&&(duperL(L)||skullsOf(G.k)>=2);if(duper&&G.k.mys&&!hadSup&&!save.sup2.includes(L))save.sup2.push(L);
  if(sup&&!hadSup)save.sup.push(L);if(!shown)save.best[L]=Math.min(save.best[L]||1e9,G.moves);
  let rew=0;if(L>=save.max&&!save.rew.includes(L)){if(L%10===0)save.rew.push(L);rew=levelCoins(L);if(G.k.force==='rest')rew=Math.ceil(rew*.5);else if(G.k.force==='spike')rew*=2;save.coins+=rew}
@@ -2369,6 +2379,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.55',d:'2026-12-23',items:['The tutorial now ends with a quick tour that points at the sets, stars, moves, Undo and Boosts, in place of a page of text']},
  {v:'1.54',d:'2026-12-23',items:['New things are now shown, not told: a spotlight, an arrow and a small picture hint point at the real jar or piece the first time you meet it','Special jars and pieces flash when a level starts, in place of the long line of text']},
  {v:'1.53',d:'2026-12-19',items:['Simpler undo: it gives your last move back for free, then greys out until you make another move']},
  {v:'1.52',d:'2026-12-19',items:['Undo is free for your last move only. Undoing further back costs a move each time, and every new move makes the next undo free again','The Undo button shows Free or +1 so you know what it will cost']},
@@ -3126,10 +3137,9 @@ function show(n){
 }
 $('playBtn').onclick=()=>{sfx.ui();if(G&&!G.won){show('game');hud();coach()}else if(!save.tut)startTutorial();else startLevel(save.max)};
 $('howTut').onclick=()=>{sfx.ui();startTutorial()};
-$('tGo').onclick=()=>{sfx.ui();startLevel(Math.max(1,save.max===1?1:save.max))};
 // any tap closes the hint and still does what it was for; the short wait stops a stray tap from the last screen
 addEventListener('pointerdown',()=>{if(tip&&!tip.flash&&performance.now()-tip.t0>500)closeTip()},true);
-addEventListener('keydown',()=>closeTip(),true);
+addEventListener('keydown',()=>{if(tip&&!(tip.tour&&performance.now()-tip.t0<500))closeTip()},true);
 addEventListener('resize',()=>{if(tip)requestAnimationFrame(placeTip)});
 $('verBtn').onclick=()=>{sfx.ui();renderLog();$('logM').classList.add('on');save.verSeen=VERSION;persist();renderVer()};
 $('gFb').onclick=openFeedback;$('hFb').onclick=openFeedback;$('fbForm').addEventListener('submit',sendFeedback);
