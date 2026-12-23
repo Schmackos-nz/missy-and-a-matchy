@@ -197,9 +197,20 @@ html[data-ui] .moves.low{--c:#FF5A4E;--e:#B02E24}html[data-ui] .moves.low b{colo
 .coach{position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:6px;background:var(--card);color:var(--ink);border:3px solid var(--rim);border-radius:18px;padding:10px 16px;font-weight:800;font-size:16px;line-height:1.3;max-width:92%;width:max-content;text-align:center;box-shadow:0 4px 0 var(--rim),0 10px 20px var(--shadow);display:none;z-index:3}
 .coach.on{display:block;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
 .coach b{color:var(--accent)}
-.newtag{display:inline-block;background:linear-gradient(#FFE07A,#FFC23A);color:#6B4300;border:2px solid #B97800;border-radius:99px;padding:2px 12px;font:800 13px Nunito,sans-serif;letter-spacing:.08em;margin-bottom:8px;box-shadow:0 2px 0 #B97800}
-.icv{width:200px;height:156px;display:block;margin:12px auto 0}
-#iCoin{display:none;width:84px;height:84px;margin:12px auto 0}
+/* hints: a spotlight with pulsing rings, a bouncing arrow and a small picture box, never in the way of a tap */
+.tipl{position:fixed;inset:0;z-index:15;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.tipl.on{opacity:1;visibility:visible;transition:opacity .25s}
+.tipl>svg.dim{position:absolute;inset:0;width:100%;height:100%}.tipl.flash .dim,.tipl.flash .tiparr,.tipl.flash .tipbox{display:none}
+.tipring{position:absolute;border:4px solid #FFC23A;border-radius:16px;box-shadow:0 0 0 2px rgba(80,45,0,.55),0 0 18px 4px rgba(255,194,58,.75);animation:tipring .8s ease-in-out infinite alternate}
+@keyframes tipring{from{transform:scale(1);opacity:1}to{transform:scale(1.06);opacity:.6}}
+.tiparr{position:absolute;width:38px;height:42px;margin-left:-19px}.tiparr svg{width:100%;height:100%;display:block;animation:tiparr .5s ease-in-out infinite alternate;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
+.tiparr.up{transform:scaleY(-1)}
+@keyframes tiparr{from{transform:none}to{transform:translateY(-9px)}}
+.tipbox{position:absolute;width:max-content;max-width:min(300px,calc(100vw - 20px));background:var(--card);color:var(--ink);border:3px solid #FFC23A;border-radius:20px;padding:10px 16px 11px;text-align:center;box-shadow:0 4px 0 #B97800,0 12px 26px rgba(0,0,0,.35)}
+.tipl.on .tipbox{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+.tipbox b{display:block;font:700 20px/1.15 Fredoka,Nunito,sans-serif}.tipbox span{display:block;font-weight:800;font-size:15px;line-height:1.3;margin-top:3px;text-wrap:balance}
+.tipbox canvas{display:block;margin:7px auto 4px}.tipbox svg{fill:#FFC23A;width:40px;height:40px;display:block;margin:5px auto 2px}
+@media (prefers-reduced-motion:reduce){.tipring,.tiparr svg,.tipl.on .tipbox{animation:none}}
 .tutbtn{--c:#4DBB2F;--e:#2A7414}
 .toast{position:absolute;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 24px);top:6px;transform:translateY(-8px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:18px;font-weight:800;font-size:15px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:92%;width:max-content;text-align:center;z-index:2}
 .toast.on{opacity:1;transform:none}
@@ -352,7 +363,6 @@ svg.morph{animation:fmorph .45s cubic-bezier(.3,1.6,.5,1)}@keyframes fmorph{35%{
 /* super stars: the fewest-moves finish */
 .skiphint{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center;color:#fff;font:800 14px Nunito,sans-serif;opacity:0;transition:opacity .3s;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
 #winM.skippable .skiphint{opacity:.9}
-.isup{display:none;justify-content:center;margin:10px 0 0}.isup svg{width:54px;height:54px}
 /* super star box: a gift box sitting on the map beside your level, hopping on the spot */
 .mbox{position:absolute;width:76px;height:84px;margin:-58px 0 0 -38px;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .mbox .bxw{position:relative;width:58px;height:58px;transform-origin:50% 100%;animation:bxhop 1.8s ease-in-out infinite}
@@ -855,13 +865,9 @@ svg.cn{width:20px;height:20px;flex:none;vertical-align:-4px}
  <div class="btns"><button class="primary" id="bxGo" style="justify-content:center">Collect</button></div>
 </div></div>
 
-<div class="modal" id="introM"><div class="sheet">
- <span class="newtag" id="iTag">NEW</span>
- <h2 id="iTitle"></h2>
- <canvas id="iCv" class="icv"></canvas><svg id="iCoin"><use href="#coin"/></svg><div class="bigstars sup isup" id="iSup"><svg class="on"><use href="#star"/></svg><svg class="on"><use href="#star"/></svg><svg class="on"><use href="#star"/></svg></div>
- <p id="iText"></p>
- <div class="btns"><button class="primary" id="iOk" style="justify-content:center">Got it</button></div>
-</div></div>
+<div class="tipl" id="tip"><svg class="dim" aria-hidden="true"><path id="tipDim" fill="rgba(20,10,30,.62)" fill-rule="evenodd"/></svg><div id="tipRings"></div>
+ <div class="tiparr" id="tipArr" aria-hidden="true"><svg viewBox="0 0 38 42"><path d="M13 3h12v17h10L19 39 3 20h10z" fill="#FFC23A" stroke="#7A4A00" stroke-width="3" stroke-linejoin="round"/></svg></div>
+ <div class="tipbox" id="tipBox" role="status" aria-live="polite"></div></div>
 
 <div class="modal" id="tutM"><div class="sheet">
  <h2>You've got it!</h2>
@@ -1848,58 +1854,80 @@ function startLevel(L,force){
  show('game');layout();hud();
  $('coach').classList.remove('on');
  const k=G.k,prev=cfg(L-1);let msg=`Finish ${k.N} sets in ${G.limit} moves`;
- {
-  if(k.mood==='rest')msg+=' · A breather';else if(k.mood==='spike')msg+=' · A tough one';
-  if(k.S>prev.S)msg+=` · New shape: ${SHN[k.S-1]}`;else if(k.K>prev.K)msg+=` · New colour: ${CO[k.K-1][0]}`;
-  if(k.long)msg+=` · ${k.long>1?'Tall jars need':'Tall jar needs'} ${k.lcap}`;
-  if(k.duds)msg+=` · ${k.duds>1?k.duds+' duds':'1 dud'}`;
-  if(k.pick)msg+=` · ${k.pick>1?k.pick+' picky jars':'A picky jar'}`;
-  if(k.wild)msg+=' · A wildcard jar';
-  if(k.ban)msg+=` · ${k.ban>1?k.ban+' no-go jars':'A no-go jar'}`;
-  if(k.tab)msg+=` · ${k.tab} no-touch pieces`;
-  if(k.sec)msg+=` · ${k.sec} secret pieces`;
-  if(k.pot)msg+=` · A melting pot`;
- }
+ if(k.S>prev.S)msg+=` · New shape: ${SHN[k.S-1]}`;else if(k.K>prev.K)msg+=` · New colour: ${CO[k.K-1][0]}`;
  if(L>1&&(L-1)%REGION===0)msg=`Welcome to the ${terrainOf(L).name}! `+msg;
  if(G.k.mys)msg=(G.k.force==='spike'?'Mystery level, Hard: double coins! ':'Mystery level, Easy: half coins. ')+msg;
  if(L%10===0&&L>=save.max&&!save.rew.includes(L))msg+=` · Clear it for ${TENTH_COINS} coins`;
- // the first time something new turns up, explain it on that level before play starts
- const intro=INTROS.find(x=>!save.seen.includes(x.id)&&x.when(k,L));
- if(intro){save.seen.push(intro.id);persist();openIntro(intro,k,()=>toast(msg,2600))}
- else setTimeout(()=>toast(msg,2600),260);
+ // the first time something new turns up, a spotlight shows it on the board; after that the
+ // level's special jars and pieces just flash, so there's nothing to read
+ const g0=G,intro=INTROS.find(x=>!save.seen.includes(x.id)&&x.when(k,L)),say=()=>{if(G===g0&&cur==='game')toast(msg,2600)};
+ setTimeout(()=>{if(G!==g0||cur!=='game'||G.moves||G.sel!==-1||document.querySelector('.modal.on')){say();return}
+  if(intro){if(openTip(intro,say)){save.seen.push(intro.id);persist()}else say()}
+  else if(!flashTwists(say))say()},380);
 }
+// at: what to spotlight (jars, pieces or a HUD element). pic: a little picture, as groups of
+// {p:pieces top to bottom, ok:tick or cross, to:what it turns into}. The words stay short on purpose.
+const jarsBy=f=>G.cols.map((_,i)=>i).filter(f).map(i=>({jar:i})),rule=t=>jarsBy(i=>G.rules[i]&&G.rules[i].t===t);
+const pcsBy=f=>G.cols.flatMap((c,i)=>c.map((p,j)=>f(p)?{jar:i,j}:null).filter(Boolean)),pcOf=f=>G.cols.flat().find(f);
+const ruleP=(c,v)=>c?{s:-2,c:v}:{s:v,c:-2};
 const INTROS=[
- {id:'sup',tag:'New',title:'4 and 5 stars',sups:true,when:(k,L)=>L>=SUP_FROM,
-  text:()=>`From here on, finish a level in the fewest possible moves (the first mark on the star bar) for four stars, or five on a Very hard or Extreme level. Every ${BOX_NEED} of those 4th and 5th stars opens a reward box on the map: a free boost, coins, or, if you're very lucky, a new skin.`},
- {id:'tall',tag:'New',title:'Tall jars',mini:5,when:k=>k.long>0,
-  text:k=>`This level has ${k.long>1?'jars that hold':'a jar that holds'} ${k.lcap}. A tall jar only counts as a set when every spot is filled, so you need ${k.lcap} matching pieces for it. The purple tag above shows how full it is.`},
- {id:'dud',tag:'New',title:'Black duds',mini:6,when:k=>k.duds>0,
-  text:()=>'Duds have no shape and no colour. You can drop a dud on anything, but nothing except another dud stacks on top of one, and they never count toward a set. Park them where they won\'t block you: levels with duds get an extra empty jar to help.'},
- {id:'pick',tag:'New',title:'Picky jars',when:k=>k.pick>0,
-  text:k=>`${k.pick>1?'Jars with a sign of three colours (or three shapes) only take':'The jar with a sign of three colours (or three shapes) only takes'} pieces with one of those. Everything else stays out, so plan where each set will go.`},
- {id:'wild',tag:'New',title:'Wildcard jar',when:k=>k.wild>0,
-  text:()=>'The rainbow jar takes any piece, in any order: nothing has to match. Use it to dig pieces out, but it still has to end up empty or holding a set.'},
- {id:'sec',tag:'New',title:'Secret pieces',when:k=>k.sec>0,
-  text:()=>'Some pieces are keeping a secret. A silver piece with a ? hides its colour, and a coloured blob with a ? hides its shape. Pick one up to find out what it really is.'},
- {id:'tab',tag:'New',title:'No-touch pieces',when:k=>k.tab>0,
-  text:()=>'A piece with a crossed-out shape on it can never sit right next to that shape: not on top of one, and not under one. Even the rainbow jar keeps them apart.'},
- {id:'ban',tag:'New',title:'No-go jars',when:k=>k.ban>0,
-  text:k=>`${k.ban>1?'Jars':'A jar'} with a crossed-out sign won't take that one shape or colour, ever. Everything else works as usual.`},
- {id:'rest',tag:'Heads up',title:'A breather',when:k=>k.mood==='rest',
-  text:()=>'Not every level is harder than the last. This one has fewer sets and a gentler shuffle, so catch your breath.'},
- {id:'spike',tag:'Heads up',title:'A tough one',when:k=>k.mood==='spike',
-  text:()=>'Now and then a level is shuffled deeper than usual. You get a roomier move limit to match, and Boosts are there if you need them.'},
- {id:'coins',tag:'New',title:'Coins',coin:true,when:()=>true,
-  text:()=>`Every new level you clear pays ${LEVEL_COINS} coins, and every 10th level pays ${TENTH_COINS}. Spend them on Boosts when a level gets tricky, or on new looks in Skins.`},
+ {id:'sup',title:'4 and 5 stars',text:()=>`Finish in ${G.par0} moves or fewer to win them`,star:true,when:(k,L)=>L>=SUP_FROM,at:()=>['#gPar .sg']},
+ {id:'tall',title:'Tall jar',when:k=>k.long>0,at:()=>jarsBy(i=>G.caps[i]>CAP),
+  text:()=>`Fill all ${Math.max(...G.caps)} spots to make a set`,
+  pic:()=>[{row:true,p:Array.from({length:Math.max(...G.caps)},(_,i)=>({s:i%G.k.S,c:0})),ok:1}]},
+ {id:'dud',title:'Black dud',text:()=>'It goes on anything, but only duds go on it',when:k=>k.duds>0,at:()=>pcsBy(dud),
+  pic:()=>[{p:[{s:-1,c:-1},{s:0,c:0}],ok:1},{p:[{s:0,c:0},{s:-1,c:-1}],ok:0}]},
+ {id:'pick',title:'Picky jar',text:()=>'It only takes what its sign shows',when:k=>k.pick>0,at:()=>jarsBy(i=>G.rules[i]&&'cs'.includes(G.rules[i].t)),
+  pic:()=>{const R=G.rules.find(r=>r&&'cs'.includes(r.t)),c=R.t==='c',no=[0,1,2,3,4,5,6,7].find(v=>!R.v.includes(v)&&v<(c?G.k.K:G.k.S));
+   return[{row:true,p:R.v.map(v=>ruleP(c,v)),ok:1},...(no===undefined?[]:[{p:[ruleP(c,no)],ok:0}])]}},
+ {id:'wild',title:'Wildcard jar',text:()=>'Takes anything, in any order',when:k=>k.wild>0,at:()=>rule('w'),
+  pic:()=>[{p:[{s:4,c:2},{s:1,c:5}],ok:1},{p:[{s:0,c:0},{s:2,c:3}],ok:1}]},
+ {id:'sec',title:'Secret piece',text:()=>'Pick it up to see what it is',when:k=>k.sec>0,at:()=>pcsBy(p=>p.hide),
+  pic:()=>[{p:[{s:4,c:0,hide:'c'}],to:{s:4,c:0}},{p:[{s:6,c:5,hide:'s'}],to:{s:6,c:5}}]},
+ {id:'tab',title:'No-touch piece',text:()=>'Keep it away from its crossed-out shape',when:k=>k.tab>0,at:()=>pcsBy(p=>p.nt>=0),
+  pic:()=>{const p=pcOf(q=>q.nt>=0),a={s:p.s,c:p.c,nt:p.nt},b={s:p.nt,c:p.c};return[{p:[a,b],ok:0},{p:[b,a],ok:0}]}},
+ {id:'ban',title:'No-go jar',text:()=>'It never takes what its sign shows',when:k=>k.ban>0,at:()=>rule('n'),
+  pic:()=>{const R=G.rules.find(r=>r&&r.t==='n');return[{p:[ruleP(R.a==='c',R.v)],ok:0}]}},
+ {id:'rest',title:'A breather',text:()=>'An easier one. Enjoy!',when:k=>k.mood==='rest',at:()=>['#gTier>*']},
+ {id:'spike',title:'A tough one',text:()=>'You get extra moves to help',when:k=>k.mood==='spike',at:()=>['#gTier>*']},
+ {id:'coins',title:'Coins',text:()=>'Clear levels to earn them, spend them here',coin:true,when:()=>true,at:()=>['#gBoost']},
 ];
-let introDone=null;
-function openIntro(x,k,then){
- $('iTag').textContent=x.tag;$('iTitle').textContent=x.title;$('iText').textContent=x.text(k);
- $('iCv').style.display=x.mini!==undefined?'block':'none';$('iCoin').style.display=x.coin?'block':'none';$('iSup').style.display=x.sups?'flex':'none';
- introDone=then;$('introM').classList.add('on');
- if(x.mini!==undefined)requestAnimationFrame(()=>drawMini($('iCv'),MINI[x.mini]));
-}
-function closeIntro(){$('introM').classList.remove('on');sfx.ui();const f=introDone;introDone=null;if(f)setTimeout(f,200)}
+let tip=null,flashT=0;
+// where a target is on the screen
+function tipRect(a){if(typeof a==='string'){const r=document.querySelector(a).getBoundingClientRect();const up=a==='#gBoost'?14:4;return{x:r.left-4,y:r.top-up,w:r.width+8,h:r.height+up+4}}
+ const b=cv.getBoundingClientRect(),c=LAY.cols[a.jar],ps=LAY.ps;
+ if(a.j!==undefined){const s=slot(a.jar,a.j),d=ps*1.04;return{x:b.left+s.x-d/2,y:b.top+s.y-d/2,w:d,h:d}}
+ const w=LAY.tw+12,up=ps*.85;return{x:b.left+c.cx-w/2,y:b.top+c.top-up,w,h:c.th+up+8}}
+function openTip(x,then){const at=x.at();if(!at.length||!LAY)return false;clearTimeout(flashT);
+ tip={at,then,t0:performance.now()};const B=$('tipBox');
+ B.innerHTML=`<b>${x.title}</b>${x.coin?'<svg><use href="#coin"/></svg>':x.star?'<svg><use href="#star"/></svg>':x.pic?'<canvas></canvas>':''}<span>${x.text()}</span>`;
+ if(x.pic)drawTipPic(B.querySelector('canvas'),x.pic());
+ // two-line text leaves the box wider than it needs to be: shrink it to the words, so it hides less
+ B.style.width='';const q=document.createRange();q.selectNodeContents(B.lastElementChild);
+ const need=Math.max(q.getBoundingClientRect().width,x.pic?B.querySelector('canvas').offsetWidth:0,130);B.style.width=Math.ceil(need+40)+'px';
+ $('tip').className='tipl on';placeTip();sfx.ui();return true}
+function closeTip(){if(!tip)return;const f=tip.then;tip=null;clearTimeout(flashT);$('tip').classList.remove('on');if(f)setTimeout(f,200)}
+// a level with special jars or pieces the player has met before: they flash for a moment
+function flashTwists(then){const at=[...jarsBy(i=>G.rules[i]),...pcsBy(p=>p.nt>=0||p.hide||dud(p))];if(!at.length||!LAY)return false;
+ tip={at,then,flash:true,t0:performance.now()};$('tip').className='tipl on flash';placeTip();clearTimeout(flashT);flashT=setTimeout(closeTip,1800);return true}
+// rings go round every target; the arrow and box go to the first, on whichever side hides the least
+function placeTip(){if(!tip||!G||!LAY)return;const rs=tip.at.map(tipRect),W=innerWidth,H=innerHeight;
+ $('tipRings').innerHTML=rs.map(r=>`<i class="tipring" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px"></i>`).join('');
+ if(tip.flash)return;
+ $('tipDim').setAttribute('d',`M0 0H${W}V${H}H0Z`+rs.map(r=>`M${r.x} ${r.y}h${r.w}v${r.h}h${-r.w}z`).join(''));
+ const B=$('tipBox'),A=$('tipArr'),w=B.offsetWidth,h=B.offsetHeight,AH=54;let best=null;
+ rs.forEach((r,n)=>[1,0].forEach(up=>{const cx=r.x+r.w/2,x=Math.max(10,Math.min(W-w-10,cx-w/2)),y0=up?r.y-AH-h:r.y+r.h+AH,y=Math.max(8,Math.min(H-h-12,y0));
+  let bad=Math.abs(y-y0)*400+n;rs.forEach(q=>{bad+=Math.max(0,Math.min(x+w,q.x+q.w)-Math.max(x,q.x))*Math.max(0,Math.min(y+h,q.y+q.h)-Math.max(y,q.y))});
+  if(!best||bad<best.bad)best={bad,x,y,up,cx,r}}));
+ const{x,y,up,cx,r}=best;B.style.left=x+'px';B.style.top=y+'px';A.className='tiparr'+(up?'':' up');A.style.left=cx+'px';A.style.top=(up?r.y-46:r.y+r.h+4)+'px'}
+function drawTipPic(c,gs){const s=30,gap=s*1.02,mark=24,pad=16,wd=q=>q.row?q.p.length*gap:gap,W=gs.reduce((a,q)=>a+wd(q)+(q.to?gap+22:mark),0)+pad*(gs.length-1)+4,H=Math.max(...gs.map(q=>q.row?1:q.p.length))*gap+6;
+ c.width=W*DPR;c.height=H*DPR;c.style.width=W+'px';c.style.height=H+'px';const g=c.getContext('2d');g.scale(DPR,DPR);let x=2;g.lineCap=g.lineJoin='round';
+ // -2 stands for "any shape" or "any colour", drawn as a plain blob or in silver
+ const pc=(p,px,py)=>{if(p.s===-2||p.c===-2){const v=sprite(p.s,p.c,s),w=v.width/DPR;g.drawImage(v,px-w/2,py-w/2,w,w)}else drawPiece(g,p,px,py,s)};
+ gs.forEach(q=>{const n=q.row?1:q.p.length;q.p.forEach((p,i)=>pc(p,x+gap*(q.row?i+.5:.5),H/2+(q.row?0:(i-(n-1)/2)*gap)));x+=wd(q);const y=H/2;
+  if(q.to){g.lineWidth=3.5;g.strokeStyle='#FFB61E';g.beginPath();g.moveTo(x+4,y);g.lineTo(x+17,y);g.moveTo(x+11,y-6);g.lineTo(x+17,y);g.lineTo(x+11,y+6);g.stroke();x+=22;pc(q.to,x+gap/2,y);x+=gap}
+  else{const m=x+13;g.beginPath();g.arc(m,y,10,0,7);g.fillStyle=q.ok?'#22B86A':'#EE3B3B';g.fill();g.lineWidth=3;g.strokeStyle='#fff';g.beginPath();if(q.ok){g.moveTo(m-4.5,y+.5);g.lineTo(m-1,y+4);g.lineTo(m+5,y-3.5)}else{g.moveTo(m-4,y-4);g.lineTo(m+4,y+4);g.moveTo(m+4,y-4);g.lineTo(m-4,y+4)}g.stroke();x+=mark}
+  x+=pad})}
 
 /* ---------- tutorial ---------- */
 // A hand-built board: three columns, a set of reds and a set of stars, finished in five moves.
@@ -2328,7 +2356,7 @@ function openLvl(L){if(!save.tut){startTutorial();return}lvL=L;const k=cfg(L),s=
  if(supOK(L)&&!su)h+=`<li class="sp">★ Fewest moves = ${du?5:4} stars</li>`;
  if(save.best[L])h+=`<li>Best: ${save.best[L]} moves</li>`;
  $('lvX').innerHTML=h;$('lvM').classList.add('on')}
-function closeModals(){skipSuper();document.querySelectorAll('.modal.on:not(#adM)').forEach(m=>m.classList.remove('on'))}
+function closeModals(){if(tip){tip.then=null;closeTip()}skipSuper();document.querySelectorAll('.modal.on:not(#adM)').forEach(m=>m.classList.remove('on'))}
 
 /* ---------- coins, boosts, shop, advert ---------- */
 // coins for clearing a level the first time: every 10th level pays more
@@ -2341,6 +2369,7 @@ const levelCoins=L=>L%10===0?TENTH_COINS:LEVEL_COINS;
 // falls back to copying the message.
 // Newest first. Bump the top entry's v for every release; it is the game's version everywhere.
 const CHANGELOG=[
+ {v:'1.54',d:'2026-12-23',items:['New things are now shown, not told: a spotlight, an arrow and a small picture hint point at the real jar or piece the first time you meet it','Special jars and pieces flash when a level starts, in place of the long line of text']},
  {v:'1.53',d:'2026-12-19',items:['Simpler undo: it gives your last move back for free, then greys out until you make another move']},
  {v:'1.52',d:'2026-12-19',items:['Undo is free for your last move only. Undoing further back costs a move each time, and every new move makes the next undo free again','The Undo button shows Free or +1 so you know what it will cost']},
  {v:'1.51',d:'2026-12-12',items:['On the map, a 4-star level shows its three stars in pink, and a 5-star level glows']},
@@ -3089,6 +3118,7 @@ document.querySelectorAll('[data-mute]').forEach(b=>b.onclick=e=>{e.stopPropagat
 renderAud();
 document.querySelectorAll('[data-v]').forEach(r=>{r.oninput=()=>{save.set[r.dataset.v]=+r.value;renderSettings();setVolumes()};r.onchange=()=>{persist();unlockAudio();if(r.dataset.v!=='mus')sfx.ui()}});
 function show(n){
+ if(n!=='game'&&tip){tip.then=null;closeTip()}
  if(n!=='game'&&G&&G.peek)endPeek();
  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===n));cur=n;
  if(n==='home')renderHome();if(n==='skins'){renderSkins();renderCoins();requestAnimationFrame(skinLoop)}if(n==='levels'){renderLevels();if(save.pid)fr('list').then(j=>{const a=JSON.stringify(save.friends);save.friends=j.friends;persist();if(cur==='levels'&&JSON.stringify(j.friends)!==a)renderLevels(true)}).catch(()=>{})}if(n==='settings')renderSettings();if(n==='settings'&&setTab==='how')requestAnimationFrame(drawHow);
@@ -3097,7 +3127,10 @@ function show(n){
 $('playBtn').onclick=()=>{sfx.ui();if(G&&!G.won){show('game');hud();coach()}else if(!save.tut)startTutorial();else startLevel(save.max)};
 $('howTut').onclick=()=>{sfx.ui();startTutorial()};
 $('tGo').onclick=()=>{sfx.ui();startLevel(Math.max(1,save.max===1?1:save.max))};
-$('iOk').onclick=closeIntro;
+// any tap closes the hint and still does what it was for; the short wait stops a stray tap from the last screen
+addEventListener('pointerdown',()=>{if(tip&&!tip.flash&&performance.now()-tip.t0>500)closeTip()},true);
+addEventListener('keydown',()=>closeTip(),true);
+addEventListener('resize',()=>{if(tip)requestAnimationFrame(placeTip)});
 $('verBtn').onclick=()=>{sfx.ui();renderLog();$('logM').classList.add('on');save.verSeen=VERSION;persist();renderVer()};
 $('gFb').onclick=openFeedback;$('hFb').onclick=openFeedback;$('fbForm').addEventListener('submit',sendFeedback);
 document.querySelectorAll('.fbseg [data-k]').forEach(b=>b.onclick=()=>{fbKind=b.dataset.k;sfx.ui();fbRender()});
